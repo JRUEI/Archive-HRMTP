@@ -18,13 +18,16 @@ import TranscriptMode from './TranscriptMode';
 export default function EpisodeViewer({ episode }: { episode: EpisodeData }) {
   const [viewType, setViewType] = useState<'summary' | 'lossless' | 'clips' | 'transcript'>('summary');
   const [isCardMode, setIsCardMode] = useState(false);
-  // 精華分頁的「播放」「查看圖卡」帶過去的起點；自己點分頁或切圖卡／文字就清掉，下次進去從頭
-  const [startAt, setStartAt] = useState<number>();
+  // 精華分頁的「查看圖卡」帶過去的起點；自己點分頁或切圖卡／文字就清掉，下次進去從頭
   const [cardStartClip, setCardStartClip] = useState<number>();
+  // 逐字稿看過一次就不卸載，切去別的分頁只是藏起來：卸載會連 YouTube 播放器一起銷毀，回來就從 0 開始
+  const [transcriptVisited, setTranscriptVisited] = useState(false);
+  // 精華「播放」、段落時間碼 → 切到逐字稿、跳到那一秒開播。n 遞增，同一處連點也會再跳一次
+  const [seekRequest, setSeekRequest] = useState<{ sec: number; n: number } | null>(null);
 
   const pickView = (view: typeof viewType) => {
+    if (view === 'transcript') setTranscriptVisited(true);
     setViewType(view);
-    setStartAt(undefined);
     setCardStartClip(undefined);
   };
   const pickCardMode = (on: boolean) => {
@@ -70,6 +73,20 @@ export default function EpisodeViewer({ episode }: { episode: EpisodeData }) {
       setTimeout(tryScroll, 300);
     }
   };
+
+  const goTranscript = () => {
+    pickView('transcript');
+    setTimeout(scrollToPlayerStage, 100);
+  };
+
+  // 從 mm:ss 那一列的確切時間（可到 0.1 秒）開播；從整秒開始會先閃一下上一列
+  const canPlay = !!episode.youtubeUrl && (episode.transcript?.length ?? 0) > 0;
+  const playFrom = (time: string) => {
+    const sec = episode.transcript?.find(l => l.time === time)?.seconds ?? toSeconds(time);
+    setSeekRequest(prev => ({ sec, n: (prev?.n ?? 0) + 1 }));
+    goTranscript();
+  };
+  const onSeekSection = canPlay ? playFrom : undefined;
 
   return (
     <div className="mx-auto pt-4 sm:pt-5 pb-10 px-4 transition-all duration-300 max-w-4xl">
@@ -147,10 +164,7 @@ export default function EpisodeViewer({ episode }: { episode: EpisodeData }) {
               </button>
             )}
             <button
-              onClick={() => {
-                pickView('transcript');
-                setTimeout(scrollToPlayerStage, 100);
-              }}
+              onClick={goTranscript}
               className={`flex-1 sm:flex-none px-3 sm:px-4 lg:px-3 py-2 rounded-lg font-bold transition-all text-sm border ${viewType === 'transcript' ? 'bg-[#ebdfff] dark:bg-brand-purple/20 text-brand-purple shadow-sm border-transparent dark:border-brand-purple/20' : 'border-transparent text-zinc-600 dark:text-zinc-400 hover:text-zinc-900 dark:hover:text-zinc-200'}`}
             >
               逐字稿
@@ -181,26 +195,27 @@ export default function EpisodeViewer({ episode }: { episode: EpisodeData }) {
 
       {/* Content Area */}
       <div className="w-full flex justify-center">
-        {viewType === 'transcript' ? (
-          <TranscriptMode episode={episode} startAt={startAt} />
-        ) : isCardMode ? (
-          <CardMode key={viewType} episode={episode} view={viewType} startClip={cardStartClip} />
+        {transcriptVisited && (
+          <TranscriptMode
+            episode={episode}
+            active={viewType === 'transcript'}
+            onReturn={goTranscript}
+            seekRequest={seekRequest}
+          />
+        )}
+        {viewType === 'transcript' ? null : isCardMode ? (
+          <CardMode key={viewType} episode={episode} view={viewType} startClip={cardStartClip} onSeekSection={onSeekSection} />
         ) : viewType === 'clips' ? (
           <ClipsMode
             episode={episode}
-            onPlay={(clip) => {
-              // 片段第一列的確切時間（可到 0.1 秒）；從整秒開始播會先閃一下上一列
-              setStartAt(episode.transcript?.find(l => l.time === clip.start)?.seconds ?? toSeconds(clip.start));
-              setViewType('transcript');
-              setTimeout(scrollToPlayerStage, 100);
-            }}
+            onPlay={(clip) => playFrom(clip.start)}
             onCards={(index) => {
               setCardStartClip(index);
               setIsCardMode(true);
             }}
           />
         ) : (
-          <TextMode episode={episode} isLossless={viewType === 'lossless'} />
+          <TextMode episode={episode} isLossless={viewType === 'lossless'} onSeekSection={onSeekSection} />
         )}
       </div>
     </div>
