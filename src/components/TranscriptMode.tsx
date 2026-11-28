@@ -53,16 +53,26 @@ const VOICE = {
 // 抽屜的時間戳：MM:SS 固定 5 字，給固定寬讓每列內文左緣對齊；高 22px 等於人名標籤的高
 const TIME_TAG = 'shrink-0 inline-flex items-center justify-center w-12 h-[22px] rounded-md border font-mono text-xs font-bold transition-colors';
 
-/** startAt：從精華分頁按「播放」進來時的起點秒數，播放器一準備好就跳過去播 */
-export default function TranscriptMode({ episode, startAt }: { episode: EpisodeData; startAt?: number }) {
+/**
+ * 進過一次就不卸載，切去別的分頁只是藏起來（active=false）：卸載會連播放器一起銷毀，回來就從 0 開始。
+ * seekRequest：精華「播放」或段落時間碼帶過來的秒數，n 遞增，同一處連點也會再跳一次。
+ * onReturn：藏起來時角落「回逐字稿」鈕按下去要做的事。
+ */
+export default function TranscriptMode({ episode, active = true, onReturn, seekRequest }: {
+  episode: EpisodeData;
+  active?: boolean;
+  onReturn?: () => void;
+  seekRequest?: { sec: number; n: number } | null;
+}) {
   const videoId = extractYouTubeId(episode.youtubeUrl);
 
   // 帶著起點進來時，字幕群一開始就停在那一句，不用等播放器
   const [activeIndex, setActiveIndex] = useState<number>(() =>
-    startAt === undefined ? -1 : (episode.transcript ?? []).findLastIndex(l => l.seconds <= startAt),
+    seekRequest ? (episode.transcript ?? []).findLastIndex(l => l.seconds <= seekRequest.sec) : -1,
   );
-  // 只認掛載當下的起點：之後上層把它清掉也不會讓播放器重來
-  const startAtRef = useRef(startAt);
+  // 播放器 onReady 之前 seekTo／playVideo 都沒用：第一次跳過來時播放器還沒生出來，先記著，ready 了再跳
+  const playerReadyRef = useRef(false);
+  const pendingSeekRef = useRef<number | null>(seekRequest?.sec ?? null);
   const [autoScroll, setAutoScroll] = useState<boolean>(true);
   const [searchKeyword, setSearchKeyword] = useState<string>('');
   const [isDrawerOpen, setIsDrawerOpen] = useState<boolean>(false);
@@ -275,6 +285,16 @@ export default function TranscriptMode({ episode, startAt }: { episode: EpisodeD
     }
   }, []);
 
+  // 外面要求跳轉：播放器已經在跑就直接跳＋播，還沒 ready 就等 onReady
+  useEffect(() => {
+    if (!seekRequest) return;
+    if (playerReadyRef.current) {
+      seekTo(seekRequest.sec, findActiveIndex(seekRequest.sec));
+    } else {
+      pendingSeekRef.current = seekRequest.sec;
+    }
+  }, [seekRequest, seekTo, findActiveIndex]);
+
   // 往前／往後跳幾秒：跟 YouTube 的 ← → 一樣，不改變播放或暫停
   const seekBy = useCallback((delta: number) => {
     const player = playerRef.current;
@@ -387,8 +407,10 @@ export default function TranscriptMode({ episode, startAt }: { episode: EpisodeD
             onReady: () => {
               if (!isMounted) return;
               closeNativeCaptions();
-              const start = startAtRef.current;
-              if (start !== undefined) {
+              playerReadyRef.current = true;
+              const start = pendingSeekRef.current;
+              if (start !== null) {
+                pendingSeekRef.current = null;
                 playerRef.current?.seekTo(start, true);
                 playerRef.current?.playVideo();
               }
@@ -440,10 +462,12 @@ export default function TranscriptMode({ episode, startAt }: { episode: EpisodeD
         }
         playerRef.current = null;
       }
+      playerReadyRef.current = false;
     };
   }, [videoId]);
 
   if (!episode.transcript || episode.transcript.length === 0) {
+    if (!active) return null;
     return (
       <div className="w-full bg-white dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-800 rounded-3xl p-8 md:p-12 shadow-xl flex items-center justify-center min-h-[300px]">
         <p className="text-zinc-500 text-lg">目前此集數尚未提供逐字稿。</p>
@@ -459,7 +483,8 @@ export default function TranscriptMode({ episode, startAt }: { episode: EpisodeD
   });
 
   return (
-    <div className="w-full">
+    <>
+    <div className={active ? 'w-full' : 'hidden'}>
       {/* 劇院居中主容器：播放器 → 工具列 → 即時字幕群 */}
       <div className="max-w-4xl mx-auto flex flex-col gap-4">
 
@@ -925,6 +950,23 @@ export default function TranscriptMode({ episode, startAt }: { episode: EpisodeD
         )}
       </aside>
     </div>
+
+    {/* 在別的分頁時浮在角落：顯示目前播到哪，按下去切回逐字稿。放在隱藏容器外面，fixed 才不會跟著被藏掉 */}
+    {!active && (
+      <button
+        type="button"
+        onClick={onReturn}
+        className={`fixed bottom-5 right-4 sm:right-5 z-40 flex items-center gap-2 px-4 py-2.5 rounded-full font-bold text-xs shadow-2xl transition-all hover:scale-105 active:scale-95 ${SOLID_ACCENT}`}
+        title="回到逐字稿與播放器"
+      >
+        <FileText size={14} className="shrink-0" />
+        {activeIndex >= 0 && (
+          <span className="font-mono tabular-nums">{parsedLines[activeIndex]?.time}</span>
+        )}
+        <span>回逐字稿</span>
+      </button>
+    )}
+    </>
   );
 }
 

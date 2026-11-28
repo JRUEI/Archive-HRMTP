@@ -5,8 +5,9 @@ import { motion, useScroll } from 'framer-motion';
 import ReactMarkdown from 'react-markdown';
 import React, { useEffect, useRef, useState } from 'react';
 import { useFocusMode } from './FocusModeProvider';
+import { Play } from 'lucide-react';
 
-function SectionBlock({ card, isFocusMode }: { card: EpisodeCard, isFocusMode: boolean }) {
+function SectionBlock({ card, isFocusMode, onSeek }: { card: EpisodeCard, isFocusMode: boolean, onSeek?: (time: string) => void }) {
   const ref = useRef<HTMLDivElement>(null);
   const [isActive, setIsActive] = useState(false);
 
@@ -30,15 +31,30 @@ function SectionBlock({ card, isFocusMode }: { card: EpisodeCard, isFocusMode: b
       {/* Timeline Line */}
       <div className={`hidden sm:block absolute top-0 bottom-0 rounded-full transition-all duration-500 w-1.5 left-0 bg-gradient-to-b from-brand-purple to-brand-green shadow-[0_0_12px_rgba(139,92,246,0.6)] ${isFocusMode && isActive ? 'opacity-100' : 'opacity-0'}`} />
       
-      <div className="mb-8 flex flex-col sm:flex-row sm:items-center gap-4">
+      {/* 時間碼緊貼標籤右邊。窄版標籤＋時間碼一列、標題另起一行；寬版三者排成一列 */}
+      <div className="mb-8 grid grid-cols-[auto_auto_1fr] items-center gap-4 sm:flex">
         {card.tag && (
-          <div className={`inline-flex transition-all duration-500`}>
+          <div className={`inline-flex justify-self-start transition-all duration-500`}>
             <span className={`text-brand-purple dark:text-[#d8b4fe] border border-brand-purple/50 dark:border-[#a855f7] bg-transparent px-4 py-1.5 rounded-full text-sm font-bold tracking-widest shadow-[0_0_8px_rgba(168,85,247,0.3)]`}>
               {card.tag}
             </span>
           </div>
         )}
-        <h3 className="text-2xl font-bold text-zinc-900 dark:text-zinc-100 m-0 tracking-tight">
+        {card.time && onSeek && (
+          <button
+            type="button"
+            onClick={e => {
+              e.stopPropagation();
+              onSeek(card.time ?? '');
+            }}
+            title="跳到逐字稿這一段，從這裡開始播"
+            className="shrink-0 inline-flex items-center gap-1.5 px-3 py-1 rounded-lg font-mono text-sm font-bold tabular-nums bg-zinc-100 dark:bg-zinc-800 text-zinc-500 dark:text-zinc-400 hover:bg-brand-purple/15 hover:text-brand-purple dark:hover:text-[#d8b4fe] transition-colors cursor-pointer"
+          >
+            <Play size={12} fill="currentColor" className="shrink-0" />
+            {card.time}
+          </button>
+        )}
+        <h3 className="col-span-3 min-w-0 text-2xl font-bold text-zinc-900 dark:text-zinc-100 m-0 tracking-tight">
           {card.title}
         </h3>
       </div>
@@ -83,7 +99,7 @@ function SectionBlock({ card, isFocusMode }: { card: EpisodeCard, isFocusMode: b
   );
 }
 
-export default function TextMode({ episode, isLossless }: { episode: EpisodeData, isLossless: boolean }) {
+export default function TextMode({ episode, isLossless, onSeekSection }: { episode: EpisodeData, isLossless: boolean, onSeekSection?: (time: string) => void }) {
   // Note: useScroll runs even in summary mode because React hooks cannot be called conditionally
   const { scrollYProgress } = useScroll();
   const { isFocusMode } = useFocusMode();
@@ -114,7 +130,7 @@ export default function TextMode({ episode, isLossless }: { episode: EpisodeData
         
         <div className="space-y-8">
           {episode.cards.map((card, idx) => (
-            <SectionBlock key={idx} card={card} isFocusMode={isFocusMode} />
+            <SectionBlock key={idx} card={card} isFocusMode={isFocusMode} onSeek={onSeekSection} />
           ))}
         </div>
       </div>

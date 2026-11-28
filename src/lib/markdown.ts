@@ -12,6 +12,8 @@ export type EpisodeSummary = string[];
 export interface EpisodeCard {
   tag: string;
   title: string;
+  /** 標題開頭的 [mm:ss]：這一段在逐字稿裡開始的位置 */
+  time?: string;
   content: string[];
 }
 
@@ -109,8 +111,9 @@ export function getEpisodeData(id: string): EpisodeData | null {
   const cardSections = cardsText.split('### ').map(s => s.trim()).filter(Boolean);
   const cards: EpisodeCard[] = cardSections.map(section => {
     const lines = section.split('\n');
-    // 開頭的 [mm:ss] 是這一段在逐字稿裡開始的位置，只給檢查用，卡片不顯示
-    const headerLine = lines[0].trim().replace(/^\[\d{2}:\d{2}(?::\d{2})?\]\s*/, '');
+    // 開頭的 [mm:ss] 是這一段在逐字稿裡開始的位置，卡片上的「▶ 時間」鈕從這裡跳去逐字稿
+    const timeMatch = lines[0].trim().match(/^\[(\d{2}:\d{2}(?::\d{2})?)\]\s*/);
+    const headerLine = lines[0].trim().slice(timeMatch?.[0].length ?? 0);
     // Parse tag and title from "一般話題 1人的廣播，不一樣的節奏"
     // Assuming format is "[Tag] Title" separated by space
     const firstSpaceIndex = headerLine.indexOf(' ');
@@ -130,7 +133,7 @@ export function getEpisodeData(id: string): EpisodeData | null {
 
     const bodyContent = lines.slice(1).map(line => line.trim()).filter(Boolean);
 
-    return { tag, title, content: bodyContent };
+    return { tag, title, time: timeMatch?.[1], content: bodyContent };
   });
 
   // 精華片段：### [mm:ss–mm:ss] 標題，下一行 > 精華句，再下面 - 起 [mm:ss] …、- 鋪 …、- 收 …
