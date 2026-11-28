@@ -48,7 +48,7 @@ function SectionBlock({ card, isFocusMode, onSeek }: { card: EpisodeCard, isFocu
               onSeek(card.time ?? '');
             }}
             title="跳到逐字稿這一段，從這裡開始播"
-            className="shrink-0 inline-flex items-center gap-1.5 px-3 py-1 rounded-lg font-mono text-sm font-bold tabular-nums bg-zinc-100 dark:bg-zinc-800 text-zinc-500 dark:text-zinc-400 hover:bg-brand-purple/15 hover:text-brand-purple dark:hover:text-[#d8b4fe] transition-colors cursor-pointer"
+            className="shrink-0 inline-flex items-center gap-1.5 px-3 py-1 rounded-lg font-mono text-sm font-bold tabular-nums bg-zinc-100 dark:bg-zinc-800 text-zinc-500 dark:text-zinc-400 hover:bg-brand-purple/15 hover:text-brand-purple transition-colors cursor-pointer"
           >
             <Play size={12} fill="currentColor" className="shrink-0" />
             {card.time}
