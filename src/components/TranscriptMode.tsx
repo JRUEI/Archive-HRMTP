@@ -402,6 +402,7 @@ export default function TranscriptMode({ episode, active = true, onReturn, seekR
             enablejsapi: 1,
             cc_load_policy: 0, // 0 是「照觀看者自己的 YouTube 設定」，不是強制關；真正關掉靠 closeNativeCaptions
             iv_load_policy: 3,  // 關閉註解
+            fs: 0, // 拿掉 YouTube 內建全螢幕鈕（含雙擊）：它只放大 iframe，疊在外面的字幕會不見；改用工具列的「全螢幕」
           },
           events: {
             onReady: () => {
