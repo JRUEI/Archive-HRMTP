@@ -307,9 +307,8 @@ export default function SubtitleToolbar({
           {canFullscreen && (
             <button
               type="button"
-              disabled={!on}
-              aria-label={isFullscreen ? '離開全螢幕' : '字幕全螢幕'}
-              title={isFullscreen ? '離開全螢幕' : '字幕全螢幕（YouTube 內建全螢幕看不到字幕）'}
+              aria-label={isFullscreen ? '離開全螢幕' : '全螢幕'}
+              title={isFullscreen ? '離開全螢幕' : '全螢幕（字幕會一起放大）'}
               onClick={toggleFullscreen}
               className={`${BAR_BTN} @max-[807px]:pointer-coarse:hidden`}
             >
