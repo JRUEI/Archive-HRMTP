@@ -502,10 +502,12 @@ export default function TranscriptMode({ episode, active = true, onReturn, seekR
             字幕層放在 YouTube 取代掉的那個 div 後面，React 往它前面插節點會找不到參照 */}
         {videoId && (
           <div className="flex flex-col gap-4">
+            {/* iframe 的 1px 圓角 clip-path 看不出來，但不能拿掉：沒有它的話 Windows Chrome 全螢幕播放、YouTube 控制列收起後，
+                會把剛好佔滿螢幕的 iframe 直接疊在最上層，影片上的字幕被整片蓋掉（DOM 都還在，只有真實螢幕看得到） */}
             <div
               id="transcript-player-stage"
               ref={theaterRef}
-              className={`@container scroll-mt-20 relative w-full aspect-video bg-black rounded-3xl overflow-hidden border border-zinc-200 dark:border-zinc-800 shadow-2xl [&:fullscreen]:rounded-none [&:fullscreen]:border-0 ${landscape ? 'stage-landscape' : ''}`}
+              className={`@container scroll-mt-20 relative w-full aspect-video bg-black rounded-3xl overflow-hidden border border-zinc-200 dark:border-zinc-800 shadow-2xl [&:fullscreen]:rounded-none [&:fullscreen]:border-0 [&_iframe]:[clip-path:inset(0_round_1px)] ${landscape ? 'stage-landscape' : ''}`}
             >
               <div id="transcript-yt-player" className="w-full h-full"></div>
               {(subtitle.on || stageFull || landscape) && (
