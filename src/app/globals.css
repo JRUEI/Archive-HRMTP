@@ -80,6 +80,16 @@
   width: max(7rem, var(--bar));
 }
 
+/* 鍵盤焦點：只有按 Tab 移動時才畫，滑鼠點不會出現。放 base 層，元件自己的 outline-none（例如橫向放大的隱形感應區）壓得過。
+   輸入框各自有 focus 樣式，不在此列；設定選單的開關是藏起來的 checkbox，外框畫在整列 label 上 */
+@layer base {
+  :where(a, button, summary, [tabindex]):focus-visible,
+  label:has(input.sr-only:focus-visible) {
+    outline: 2px solid var(--color-brand-purple);
+    outline-offset: 2px;
+  }
+}
+
 body {
   background: var(--color-background);
   color: var(--color-foreground);

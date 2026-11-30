@@ -1,4 +1,4 @@
-import { getEpisodeData, getAllEpisodeIds } from '@/lib/markdown';
+import { getEpisodeData, getAllEpisodeIds, getAllEpisodeListItems, type EpisodeListItem } from '@/lib/markdown';
 import EpisodeViewer from '@/components/EpisodeViewer';
 import { notFound } from 'next/navigation';
 import type { Metadata } from 'next';
@@ -32,9 +32,14 @@ export default async function EpisodePage({ params }: { params: Promise<{ id: st
     notFound();
   }
 
+  // 列表由新到舊排：前一個是下一回（較新），後一個是上一回（較舊）。只傳 id 與標題，不多送逐字稿
+  const list = getAllEpisodeListItems();
+  const i = list.findIndex((ep) => ep.id === episode.id);
+  const nav = (ep?: EpisodeListItem) => ep && { id: ep.id, episodeNumber: ep.episodeNumber, title: ep.title };
+
   return (
     <div className="min-h-screen">
-      <EpisodeViewer episode={episode} />
+      <EpisodeViewer episode={episode} prev={nav(list[i + 1])} next={nav(list[i - 1])} />
     </div>
   );
 }
