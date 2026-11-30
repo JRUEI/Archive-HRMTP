@@ -1,17 +1,119 @@
 'use client';
 
+import { useState, type ReactNode } from 'react';
 import Link from 'next/link';
+import { Search, X } from 'lucide-react';
 import type { EpisodeListItem } from '@/lib/markdown';
 import { useHomeLayout } from './HomeLayoutProvider';
 
+type Hit = { href: string; label: string; text: string };
+
+// 一集要所有詞都出現才算命中；列出含任一詞的行，最多 5 行。
+// 結果連結是相對路徑的一般 <a>：相對路徑在正式站會自動帶上 /Archive-HRMTP/；
+// 整頁載入才能讓 EpisodeViewer 開頁時從網址讀到 ?view（client 導航讀到的是舊網址）
+function searchEpisodes(episodes: EpisodeListItem[], terms: string[]) {
+  const has = (s: string) => terms.some(t => s.toLowerCase().includes(t));
+  return episodes.flatMap(ep => {
+    const sectionText = ep.sections.map(s => `${s.tag} ${s.title}`);
+    const all = [ep.title, ...ep.summaryLines, ...sectionText].join('\n').toLowerCase();
+    if (!terms.every(t => all.includes(t))) return [];
+    const hits: Hit[] = [
+      ...ep.summaryLines.filter(has).map(text => ({ href: `episodes/${ep.id}/`, label: '總結', text })),
+      ...ep.sections.flatMap((s, i) => has(sectionText[i])
+        ? [{ href: `episodes/${ep.id}/?view=lossless#s-${i}`, label: s.tag || '段落', text: s.title }]
+        : []),
+    ];
+    return [{ ep, hits: hits.slice(0, 5) }];
+  });
+}
+
+function highlight(text: string, re: RegExp): ReactNode {
+  // split 帶捕捉群組：奇數位置就是命中的字
+  return text.split(re).map((part, i) => i % 2
+    ? <mark key={i} className="rounded-sm bg-brand-green/20 text-inherit">{part}</mark>
+    : part);
+}
+
+function SearchResults({ episodes, query }: { episodes: EpisodeListItem[]; query: string }) {
+  const terms = [...new Set(query.toLowerCase().split(/\s+/).filter(Boolean))];
+  const re = new RegExp(`(${terms.map(t => t.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')).join('|')})`, 'gi');
+  const results = searchEpisodes(episodes, terms);
+
+  if (!results.length) {
+    return (
+      <p aria-live="polite" className="py-10 text-center text-sm leading-relaxed text-zinc-500 dark:text-zinc-400">
+        沒有找到含「{query.trim()}」的集數。<br />
+        逐字稿沒有收進這裡的搜尋，請到各集「逐字稿」分頁用「完整字幕」搜尋。
+      </p>
+    );
+  }
+
+  return (
+    <div>
+      <p aria-live="polite" className="mb-3 px-1 text-sm font-medium text-zinc-500 dark:text-zinc-400">找到 {results.length} 回</p>
+      <ul className="flex flex-col gap-4">
+        {results.map(({ ep, hits }) => (
+          <li key={ep.id} className="rounded-2xl border border-zinc-200 dark:border-zinc-800 bg-white dark:bg-zinc-900 p-4 sm:p-5">
+            <a href={`episodes/${ep.id}/`} className="group flex items-center gap-3">
+              <span className="shrink-0 rounded-full bg-brand-purple/10 dark:bg-zinc-800 px-3 py-1 text-xs font-bold tracking-wider text-brand-purple">
+                第 {ep.episodeNumber} 回
+              </span>
+              <span className="min-w-0 font-bold leading-snug text-zinc-900 dark:text-zinc-100 transition-colors group-hover:text-brand-green">
+                {highlight(ep.title, re)}
+              </span>
+            </a>
+            {hits.length > 0 && (
+              <ul className="mt-3 flex flex-col gap-1">
+                {hits.map((hit, i) => (
+                  <li key={i}>
+                    <a href={hit.href} className="flex items-baseline gap-3 rounded-lg px-2 py-1.5 -mx-2 transition-colors hover:bg-zinc-50 dark:hover:bg-zinc-800/50">
+                      <span className="shrink-0 w-16 sm:w-20 truncate text-xs font-bold text-zinc-400 dark:text-zinc-500">{highlight(hit.label, re)}</span>
+                      <span className="min-w-0 text-sm leading-relaxed text-zinc-700 dark:text-zinc-300">{highlight(hit.text, re)}</span>
+                    </a>
+                  </li>
+                ))}
+              </ul>
+            )}
+          </li>
+        ))}
+      </ul>
+    </div>
+  );
+}
+
 export default function HomeEpisodeList({ episodes }: { episodes: EpisodeListItem[] }) {
   const { isTimeline, isDateInside, isCompact } = useHomeLayout();
-  
+  const [query, setQuery] = useState('');
+
   // The episodes are already sorted from the source
 
   return (
-    <div className="max-w-4xl mx-auto mb-20">
-      {/* 列表區塊 */}
+    <div className="max-w-4xl mx-auto mb-20 flex flex-col gap-6 sm:gap-8">
+      {/* 跨集搜尋：標題、精簡總結、段落標題（逐字稿不收） */}
+      <div className="relative">
+        <Search size={18} aria-hidden="true" className="absolute left-4 top-1/2 -translate-y-1/2 text-zinc-400" />
+        <input
+          type="search"
+          value={query}
+          onChange={e => setQuery(e.target.value)}
+          aria-label="搜尋各集"
+          placeholder="搜尋各集標題、總結、段落（如：鯛飯、合宿）"
+          className="w-full rounded-2xl border border-zinc-200 dark:border-zinc-800 bg-white dark:bg-zinc-900 py-3 pl-11 pr-11 text-sm sm:text-base text-zinc-900 dark:text-zinc-100 placeholder-zinc-400 shadow-sm transition focus:outline-none focus:border-brand-green [&::-webkit-search-cancel-button]:appearance-none"
+        />
+        {query && (
+          <button
+            type="button"
+            onClick={() => setQuery('')}
+            aria-label="清除搜尋"
+            title="清除搜尋"
+            className="absolute right-3 top-1/2 -translate-y-1/2 flex h-7 w-7 items-center justify-center rounded-full text-zinc-400 hover:text-zinc-600 dark:hover:text-zinc-200"
+          >
+            <X size={16} />
+          </button>
+        )}
+      </div>
+
+      {query.trim() ? <SearchResults episodes={episodes} query={query} /> : (
       <div className="relative">
         <div className="flex flex-col gap-6 sm:gap-8">
           {episodes.map((ep, index) => {
@@ -106,6 +208,7 @@ export default function HomeEpisodeList({ episodes }: { episodes: EpisodeListIte
           })}
         </div>
       </div>
+      )}
     </div>
   );
 }
