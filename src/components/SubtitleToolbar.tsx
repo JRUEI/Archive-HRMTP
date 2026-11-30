@@ -83,6 +83,7 @@ const formatOffset = (ms: number) => (ms === 0 ? '0 秒' : describeOffset(ms));
 export default function SubtitleToolbar({
   state,
   stageRef,
+  isFullscreen,
   onChange,
   groupOn,
   onGroupChange,
@@ -92,6 +93,8 @@ export default function SubtitleToolbar({
   state: SubtitleState;
   /** 影片舞台：字幕疊在它裡面，全螢幕要整個舞台一起，字幕才看得到 */
   stageRef: RefObject<HTMLElement | null>;
+  /** 舞台現在是不是全螢幕，狀態在上層（全螢幕時上層會強制顯示影片上的字幕） */
+  isFullscreen: boolean;
   onChange: Change;
   /** 影片下方「即時字幕群」卡片的開關，狀態在上層 */
   groupOn: boolean;
@@ -104,7 +107,6 @@ export default function SubtitleToolbar({
   const { on, cur, offset, byVoice, nameTag } = state;
   const uid = useId();
   const [open, setOpen] = useState<Tool | null>(null);
-  const [isFullscreen, setIsFullscreen] = useState(false);
   const rootRef = useRef<HTMLDivElement>(null);
   const panelRef = useRef<HTMLDivElement>(null);
   const buttonRefs = useRef<Partial<Record<Tool, HTMLButtonElement | null>>>({});
@@ -140,12 +142,6 @@ export default function SubtitleToolbar({
   useEffect(() => {
     if (active) panelRef.current?.scrollIntoView({ block: 'nearest', behavior: 'smooth' });
   }, [active]);
-
-  useEffect(() => {
-    const sync = () => setIsFullscreen(document.fullscreenElement === stageRef.current);
-    document.addEventListener('fullscreenchange', sync);
-    return () => document.removeEventListener('fullscreenchange', sync);
-  }, [stageRef]);
 
   const toggleFullscreen = () => {
     if (document.fullscreenElement) document.exitFullscreen().catch(() => {});

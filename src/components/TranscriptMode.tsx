@@ -130,6 +130,14 @@ export default function TranscriptMode({ episode, active = true, onReturn, seekR
   const timerRef = useRef<NodeJS.Timeout | null>(null);
   const lineRefs = useRef<(HTMLDivElement | null)[]>([]);
 
+  // 工具列「全螢幕」只放大舞台，影片下方的字幕群卡片看不到；全螢幕時影片上的字幕一律顯示（橫向放大同理，見下面的 SubtitleOverlay）
+  const [stageFull, setStageFull] = useState(false);
+  useEffect(() => {
+    const sync = () => setStageFull(!!theaterRef.current && document.fullscreenElement === theaterRef.current);
+    document.addEventListener('fullscreenchange', sync);
+    return () => document.removeEventListener('fullscreenchange', sync);
+  }, []);
+
   // 手機橫向放大：播放器鋪滿視窗（樣式在 globals.css 的 .stage-landscape）。只切 class、不動 iframe，播放不會斷
   const [landscape, setLandscape] = useState<boolean>(false);
   useEffect(() => {
@@ -500,7 +508,7 @@ export default function TranscriptMode({ episode, active = true, onReturn, seekR
               className={`@container scroll-mt-20 relative w-full aspect-video bg-black rounded-3xl overflow-hidden border border-zinc-200 dark:border-zinc-800 shadow-2xl [&:fullscreen]:rounded-none [&:fullscreen]:border-0 ${landscape ? 'stage-landscape' : ''}`}
             >
               <div id="transcript-yt-player" className="w-full h-full"></div>
-              {subtitle.on && (
+              {(subtitle.on || stageFull || landscape) && (
                 <SubtitleOverlay
                   playerRef={playerRef}
                   rows={subtitleRows}
@@ -567,6 +575,7 @@ export default function TranscriptMode({ episode, active = true, onReturn, seekR
             <SubtitleToolbar
               state={subtitle}
               stageRef={theaterRef}
+              isFullscreen={stageFull}
               onChange={handleSubtitleChange}
               groupOn={showGroupCard}
               onGroupChange={handleGroupCardChange}
