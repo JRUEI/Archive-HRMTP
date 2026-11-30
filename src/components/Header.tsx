@@ -60,7 +60,7 @@ export default function Header() {
           <div className="relative" ref={dropdownRef}>
             <button
               onClick={() => setIsOpen(!isOpen)}
-              className={`w-9 h-9 md:w-10 md:h-10 flex items-center justify-center rounded-full transition-all shadow-sm focus:outline-none hover:-translate-y-0.5 hover:shadow-md ${isOpen ? 'bg-brand-purple text-white shadow-brand-purple/20' : 'bg-zinc-100 dark:bg-zinc-900 text-zinc-600 dark:text-zinc-400 hover:text-brand-purple dark:hover:text-brand-purple hover:bg-brand-purple/10 dark:hover:bg-brand-purple/20'}`}
+              className={`w-9 h-9 md:w-10 md:h-10 flex items-center justify-center rounded-full transition-all shadow-sm hover:-translate-y-0.5 hover:shadow-md ${isOpen ? 'bg-brand-purple text-white shadow-brand-purple/20' : 'bg-zinc-100 dark:bg-zinc-900 text-zinc-600 dark:text-zinc-400 hover:text-brand-purple dark:hover:text-brand-purple hover:bg-brand-purple/10 dark:hover:bg-brand-purple/20'}`}
               title="選單"
               aria-label="Toggle Menu"
               aria-expanded={isOpen}

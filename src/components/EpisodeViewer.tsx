@@ -1,8 +1,10 @@
 'use client';
 
-import { useState } from 'react';
-import { EpisodeData } from '@/lib/markdown';
+import { useEffect, useState } from 'react';
+import Link from 'next/link';
+import type { EpisodeData } from '@/lib/markdown';
 import { toSeconds } from '@/lib/clips';
+import { useHydrated } from '@/lib/client-state';
 import dynamic from 'next/dynamic';
 import TextMode from './TextMode';
 import ClipsMode from './ClipsMode';
@@ -15,63 +17,106 @@ import { LayoutGrid, AlignLeft } from 'lucide-react';
 
 import TranscriptMode from './TranscriptMode';
 
-export default function EpisodeViewer({ episode }: { episode: EpisodeData }) {
-  const [viewType, setViewType] = useState<'summary' | 'lossless' | 'clips' | 'transcript'>('summary');
+type View = 'summary' | 'lossless' | 'clips' | 'transcript';
+
+// 網址記分頁與跳播秒數：?view=lossless、?t=754.3（有 t 就是逐字稿）。精簡總結是預設，不寫參數
+function readUrlState(episode: EpisodeData): { view: View; t?: number } {
+  if (typeof window === 'undefined') return { view: 'summary' };
+  const params = new URLSearchParams(window.location.search);
+  const t = Number(params.get('t'));
+  const canPlay = !!episode.youtubeUrl && (episode.transcript?.length ?? 0) > 0;
+  if (canPlay && params.has('t') && Number.isFinite(t) && t >= 0) return { view: 'transcript', t };
+  const view = params.get('view');
+  if (view === 'lossless' || view === 'transcript') return { view };
+  if (view === 'clips' && episode.clips.length > 0) return { view };
+  return { view: 'summary' };
+}
+
+function writeUrl(query: string) {
+  window.history.replaceState(null, '', query ? `?${query}` : window.location.pathname);
+}
+
+// 畫面視角定位：底部對齊字幕群底下 10px，剛好露出上方影片時間軸（免手動滑動滾輪）
+function scrollToPlayerStage() {
+  const tryScroll = () => {
+    const subtitleEl = document.getElementById('transcript-subtitle-group');
+    const playerEl = document.getElementById('transcript-player-stage');
+
+    if (subtitleEl) {
+      const subtitleRect = subtitleEl.getBoundingClientRect();
+      const subtitleBottom = window.scrollY + subtitleRect.bottom;
+
+      let targetScrollY = subtitleBottom + 10 - window.innerHeight;
+      if (playerEl) {
+        const playerRect = playerEl.getBoundingClientRect();
+        const playerTop = window.scrollY + playerRect.top;
+        const navbarHeight = 64;
+        const minScrollY = playerTop - navbarHeight - 16;
+        if (targetScrollY < minScrollY) {
+          targetScrollY = minScrollY;
+        }
+      }
+
+      window.scrollTo({
+        top: Math.max(0, targetScrollY),
+        behavior: 'smooth',
+      });
+      return true;
+    } else if (playerEl) {
+      playerEl.scrollIntoView({ behavior: 'smooth', block: 'start' });
+      return true;
+    }
+    return false;
+  };
+
+  if (!tryScroll()) {
+    setTimeout(tryScroll, 100);
+    setTimeout(tryScroll, 300);
+  }
+}
+
+export interface EpisodeNavItem {
+  id: string;
+  episodeNumber: number;
+  title: string;
+}
+
+export default function EpisodeViewer({ episode, prev, next }: {
+  episode: EpisodeData;
+  /** 上一回（較舊）／下一回（較新），沒有就不顯示 */
+  prev?: EpisodeNavItem;
+  next?: EpisodeNavItem;
+}) {
+  // 開頁時照網址決定分頁；伺服器端一律是精簡總結，hydration 完才換成網址的狀態，兩邊畫面才對得上
+  const hydrated = useHydrated();
+  const [initial] = useState(() => readUrlState(episode));
+  const [viewState, setViewType] = useState<View>(initial.view);
+  const viewType: View = hydrated ? viewState : 'summary';
   const [isCardMode, setIsCardMode] = useState(false);
   // 精華分頁的「查看圖卡」帶過去的起點；自己點分頁或切圖卡／文字就清掉，下次進去從頭
   const [cardStartClip, setCardStartClip] = useState<number>();
   // 逐字稿看過一次就不卸載，切去別的分頁只是藏起來：卸載會連 YouTube 播放器一起銷毀，回來就從 0 開始
-  const [transcriptVisited, setTranscriptVisited] = useState(false);
+  const [visited, setTranscriptVisited] = useState(initial.view === 'transcript');
+  const transcriptVisited = hydrated && visited;
   // 精華「播放」、段落時間碼 → 切到逐字稿、跳到那一秒開播。n 遞增，同一處連點也會再跳一次
-  const [seekRequest, setSeekRequest] = useState<{ sec: number; n: number } | null>(null);
+  const [seekRequest, setSeekRequest] = useState<{ sec: number; n: number } | null>(
+    initial.t === undefined ? null : { sec: initial.t, n: 1 },
+  );
 
-  const pickView = (view: typeof viewType) => {
+  // 從網址直接進逐字稿：等播放器長出來再把畫面捲過去，跟點分頁進來的位置一樣
+  useEffect(() => {
+    if (initial.view === 'transcript') setTimeout(scrollToPlayerStage, 300);
+  }, [initial.view]);
+
+  const pickView = (view: View) => {
     if (view === 'transcript') setTranscriptVisited(true);
     setViewType(view);
     setCardStartClip(undefined);
+    writeUrl(view === 'summary' ? '' : `view=${view}`);
   };
   const pickCardMode = (on: boolean) => {
     setIsCardMode(on);
     setCardStartClip(undefined);
-  };
-
-  // 畫面視角定位：底部對齊字幕群底下 10px，剛好露出上方影片時間軸（免手動滑動滾輪）
-  const scrollToPlayerStage = () => {
-    const tryScroll = () => {
-      const subtitleEl = document.getElementById('transcript-subtitle-group');
-      const playerEl = document.getElementById('transcript-player-stage');
-
-      if (subtitleEl) {
-        const subtitleRect = subtitleEl.getBoundingClientRect();
-        const subtitleBottom = window.scrollY + subtitleRect.bottom;
-
-        let targetScrollY = subtitleBottom + 10 - window.innerHeight;
-        if (playerEl) {
-          const playerRect = playerEl.getBoundingClientRect();
-          const playerTop = window.scrollY + playerRect.top;
-          const navbarHeight = 64;
-          const minScrollY = playerTop - navbarHeight - 16;
-          if (targetScrollY < minScrollY) {
-            targetScrollY = minScrollY;
-          }
-        }
-
-        window.scrollTo({
-          top: Math.max(0, targetScrollY),
-          behavior: 'smooth',
-        });
-        return true;
-      } else if (playerEl) {
-        playerEl.scrollIntoView({ behavior: 'smooth', block: 'start' });
-        return true;
-      }
-      return false;
-    };
-
-    if (!tryScroll()) {
-      setTimeout(tryScroll, 100);
-      setTimeout(tryScroll, 300);
-    }
   };
 
   const goTranscript = () => {
@@ -85,6 +130,7 @@ export default function EpisodeViewer({ episode }: { episode: EpisodeData }) {
     const sec = episode.transcript?.find(l => l.time === time)?.seconds ?? toSeconds(time);
     setSeekRequest(prev => ({ sec, n: (prev?.n ?? 0) + 1 }));
     goTranscript();
+    writeUrl(`t=${Number(sec.toFixed(1))}`);
   };
   const onSeekSection = canPlay ? playFrom : undefined;
 
@@ -218,6 +264,26 @@ export default function EpisodeViewer({ episode }: { episode: EpisodeData }) {
           <TextMode episode={episode} isLossless={viewType === 'lossless'} onSeekSection={onSeekSection} />
         )}
       </div>
+
+      {/* 上一回／下一回：左舊右新，跟首頁由新到舊的順序無關，照時間軸由左往右讀 */}
+      {(prev || next) && (
+        <nav aria-label="其他集數" className="mt-12 grid grid-cols-2 gap-3 sm:gap-4">
+          {[prev, next].map((ep, i) => ep ? (
+            <Link
+              key={ep.id}
+              href={`/episodes/${ep.id}`}
+              className={`group block min-w-0 rounded-2xl border border-zinc-200 dark:border-zinc-800 bg-white dark:bg-zinc-900 p-4 sm:p-5 transition-all hover:border-brand-green/30 hover:shadow-md ${i === 1 ? 'col-start-2 text-right' : ''}`}
+            >
+              <span className="block text-xs font-bold tracking-wider text-zinc-500 dark:text-zinc-400">
+                {i === 0 ? `← 上一回・第 ${ep.episodeNumber} 回` : `第 ${ep.episodeNumber} 回・下一回 →`}
+              </span>
+              <span className="mt-1.5 block text-sm sm:text-base font-bold leading-snug text-zinc-900 dark:text-zinc-100 line-clamp-2 transition-colors group-hover:text-brand-green">
+                {ep.title}
+              </span>
+            </Link>
+          ) : null)}
+        </nav>
+      )}
     </div>
   );
 }
