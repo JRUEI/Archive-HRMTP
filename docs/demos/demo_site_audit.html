@@ -1,0 +1,220 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="robots" content="noindex, nofollow">
+<title>網站審查報告 2026-11-30 — はるまとぺーじ アーカイブ</title>
+<style>
+  :root {
+    --bg: #09090b; --surface: #18181b; --surface-2: #27272a; --border: #3f3f46;
+    --text: #f4f4f5; --muted: #a1a1aa;
+    --purple: #c084fc; --green: #34d399; --amber: #fbbf24; --zinc: #71717a;
+    --mono: ui-monospace, "Cascadia Code", Consolas, monospace;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    font-family: "Noto Sans TC", "Microsoft JhengHei", system-ui, sans-serif;
+    background: var(--bg); color: var(--text); line-height: 1.75;
+    padding: 48px 20px 96px;
+  }
+  .wrap { max-width: 880px; margin: 0 auto; }
+  header { text-align: center; padding-bottom: 32px; border-bottom: 1px solid var(--border); margin-bottom: 40px; }
+  header .eyebrow { font-size: 13px; letter-spacing: .12em; color: var(--muted); }
+  h1 { font-size: 30px; font-weight: 900; margin: 8px 0 12px;
+       background: linear-gradient(90deg, var(--purple), var(--green)); -webkit-background-clip: text; background-clip: text; color: transparent; }
+  header p { color: var(--muted); font-size: 15px; }
+  h2 { font-size: 20px; margin: 48px 0 16px; display: flex; align-items: center; gap: 10px; }
+  h2 .dot { width: 10px; height: 10px; border-radius: 50%; flex-shrink: 0; }
+
+  .summary { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; margin-bottom: 12px; }
+  .stat { background: var(--surface); border: 1px solid var(--border); border-radius: 14px; padding: 16px; text-align: center; }
+  .stat b { display: block; font-size: 28px; line-height: 1.2; }
+  .stat span { font-size: 13px; color: var(--muted); }
+
+  table { width: 100%; border-collapse: collapse; font-size: 14px; background: var(--surface); border-radius: 14px; overflow: hidden; }
+  th, td { padding: 10px 14px; text-align: left; border-bottom: 1px solid var(--border); vertical-align: top; }
+  th { background: var(--surface-2); color: var(--muted); font-weight: 600; font-size: 13px; }
+  tr:last-child td { border-bottom: 0; }
+  td a { color: var(--text); text-decoration: none; }
+  td a:hover { color: var(--purple); }
+
+  .item { background: var(--surface); border: 1px solid var(--border); border-left: 4px solid var(--c); border-radius: 14px; padding: 20px 22px; margin-bottom: 16px; }
+  .item-head { display: flex; align-items: baseline; gap: 12px; flex-wrap: wrap; margin-bottom: 12px; }
+  .num { font-family: var(--mono); color: var(--c); font-weight: 700; }
+  .item h3 { font-size: 17px; flex: 1; min-width: 200px; }
+  .tags { display: flex; gap: 6px; }
+  .tag { font-size: 12px; padding: 2px 10px; border-radius: 999px; background: var(--surface-2); color: var(--muted); white-space: nowrap; }
+  dl { display: grid; grid-template-columns: 64px minmax(0, 1fr); gap: 6px 12px; font-size: 14.5px; }
+  dd { min-width: 0; }
+  dt { color: var(--muted); font-size: 13px; padding-top: 2px; }
+  code { font-family: var(--mono); font-size: 13px; background: var(--surface-2); padding: 1px 6px; border-radius: 5px; }
+  pre { font-family: var(--mono); font-size: 12.5px; line-height: 1.6; background: #0f0f12; border: 1px solid var(--border); border-radius: 10px; padding: 12px 14px; overflow-x: auto; margin-top: 8px; color: #d4d4d8; }
+  pre .c { color: var(--zinc); }
+
+  .high { --c: var(--purple); } .mid { --c: var(--green); } .low { --c: var(--zinc); } .ask { --c: var(--amber); }
+  .ok { list-style: none; display: grid; gap: 8px; font-size: 14.5px; }
+  .ok li { background: var(--surface); border: 1px solid var(--border); border-radius: 10px; padding: 10px 14px; }
+  .ok li::before { content: "✓"; color: var(--green); font-weight: 700; margin-right: 10px; }
+  .note { font-size: 13px; color: var(--muted); margin-top: 40px; padding-top: 20px; border-top: 1px solid var(--border); }
+
+  /* 焦點樣式示範 */
+  .demo-row { display: flex; gap: 16px; flex-wrap: wrap; margin-top: 10px; }
+  .demo { flex: 1; min-width: 220px; background: #0f0f12; border: 1px solid var(--border); border-radius: 10px; padding: 14px; }
+  .demo small { display: block; color: var(--muted); font-size: 12px; margin-bottom: 10px; }
+  .seg { display: inline-flex; background: #09090b; padding: 5px; border-radius: 12px; gap: 2px; }
+  .seg span { font-size: 13px; font-weight: 700; padding: 6px 12px; border-radius: 8px; color: var(--muted); }
+  .seg span.on { background: var(--surface-2); color: var(--text); }
+  .seg span.focus { outline: 2px solid var(--purple); outline-offset: 2px; }
+
+  @media (max-width: 640px) {
+    .summary { grid-template-columns: 1fr; }
+    dl { grid-template-columns: minmax(0, 1fr); }
+    dt { padding-top: 6px; }
+    table th:nth-child(4), table td:nth-child(4) { display: none; }
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+
+<header>
+  <div class="eyebrow">SITE AUDIT · 2026-11-30</div>
+  <h1>網站審查報告</h1>
+  <p>本機 dev server 實測首頁與第 16 回（桌機 1280、手機 375），並讀過核心元件。<br>這份報告只列建議，程式碼沒有改。</p>
+</header>
+
+<div class="summary">
+  <div class="stat high"><b style="color:var(--purple)">3</b><span>值得做</span></div>
+  <div class="stat"><b style="color:var(--green)">2</b><span>中等</span></div>
+  <div class="stat"><b style="color:var(--muted)">2 + 2</b><span>小事／你決定</span></div>
+</div>
+
+<h2>總覽</h2>
+<table>
+  <thead><tr><th>#</th><th>項目</th><th>優先</th><th>工作量</th></tr></thead>
+  <tbody>
+    <tr><td>1</td><td><a href="#i1">分頁狀態沒寫進網址，連結分享不了</a></td><td>高</td><td>小（1 檔）</td></tr>
+    <tr><td>2</td><td><a href="#i2">集數頁沒有上一回／下一回</a></td><td>高</td><td>小（2 檔）</td></tr>
+    <tr><td>3</td><td><a href="#i3">鍵盤操作看不到焦點</a></td><td>高</td><td>極小（CSS 幾行）</td></tr>
+    <tr><td>4</td><td><a href="#i4">沒有跨集搜尋</a></td><td>中</td><td>中（新元件＋索引）</td></tr>
+    <tr><td>5</td><td><a href="#i5">分頁按鈕缺 ARIA 狀態</a></td><td>中</td><td>極小</td></tr>
+    <tr><td>6</td><td><a href="#i6">首頁沒有 h1</a></td><td>低</td><td>極小</td></tr>
+    <tr><td>7</td><td><a href="#i7">本機 HANDOFF.md 已過時</a></td><td>低</td><td>極小</td></tr>
+    <tr><td>A</td><td><a href="#ia">首頁三個排版開關還需要嗎</a></td><td>你決定</td><td>刪除為主</td></tr>
+    <tr><td>B</td><td><a href="#ib">分享預覽圖（Open Graph）</a></td><td>你決定</td><td>中</td></tr>
+  </tbody>
+</table>
+
+<h2><span class="dot" style="background:var(--purple)"></span>值得做</h2>
+
+<div class="item high" id="i1">
+  <div class="item-head"><span class="num">01</span><h3>分頁狀態沒寫進網址，連結分享不了</h3><div class="tags"><span class="tag">使用體驗</span></div></div>
+  <dl>
+    <dt>實測</dt><dd>點「逐字稿」後網址仍是 <code>/episodes/ep16/</code>。重新整理會回到「精簡總結」，播放位置也沒了。</dd>
+    <dt>影響</dt><dd>不能傳「第 16 回逐字稿 12:34」這種連結給別人；按瀏覽器上一頁也回不到前一個分頁。</dd>
+    <dt>改法</dt><dd><a href="../../src/components/EpisodeViewer.tsx" style="color:var(--purple)">EpisodeViewer.tsx</a> 的 <code>pickView</code>、<code>playFrom</code> 切換時寫進網址；開頁時讀回來。靜態匯出的網站也能用，不需要伺服器。
+<pre><span class="c">// 切分頁時</span>
+history.replaceState(null, '', `?view=${view}`);
+<span class="c">// 跳播時</span>
+history.replaceState(null, '', `?view=transcript&amp;t=${Math.floor(sec)}`);
+<span class="c">// 開頁時讀 new URLSearchParams(location.search)，有 t 就走 playFrom</span></pre></dd>
+  </dl>
+</div>
+
+<div class="item high" id="i2">
+  <div class="item-head"><span class="num">02</span><h3>集數頁沒有上一回／下一回</h3><div class="tags"><span class="tag">導覽</span></div></div>
+  <dl>
+    <dt>實測</dt><dd>第 16 回頁面上連到其他集的連結數量是 <b>0</b>。</dd>
+    <dt>影響</dt><dd>看完一集想接著看，只能回首頁捲動尋找。</dd>
+    <dt>改法</dt><dd><code>episodes/[id]/page.tsx</code> 用 <code>getAllEpisodeListItems()</code> 找出前後兩集，只把 id 和標題傳進 <code>EpisodeViewer</code>，在頁尾放兩張小卡。不會多送逐字稿到前端。</dd>
+  </dl>
+</div>
+
+<div class="item high" id="i3">
+  <div class="item-head"><span class="num">03</span><h3>鍵盤操作看不到焦點</h3><div class="tags"><span class="tag">無障礙</span></div></div>
+  <dl>
+    <dt>實測</dt><dd>全站搜不到 <code>focus-visible</code>，還有 3 處 <code>focus:outline-none</code>。設定選單的開關是隱藏的 checkbox（<code>sr-only</code>），按 Tab 鍵完全看不出停在哪裡。</dd>
+    <dt>影響</dt><dd>不用滑鼠的人（或習慣用鍵盤的人）沒辦法操作分頁和設定。</dd>
+    <dt>改法</dt><dd>在 <code>globals.css</code> 加幾行，用品牌紫畫外框。只有用鍵盤時才會出現，滑鼠點擊不會。
+<pre>:focus-visible { outline: 2px solid var(--color-brand-purple); outline-offset: 2px; }
+label:has(input:focus-visible) { outline: 2px solid var(--color-brand-purple); }</pre>
+      <div class="demo-row">
+        <div class="demo"><small>現在：按 Tab 停在「段落紀錄」</small><div class="seg"><span class="on">精簡總結</span><span>段落紀錄</span><span>逐字稿</span></div></div>
+        <div class="demo"><small>改後</small><div class="seg"><span class="on">精簡總結</span><span class="focus">段落紀錄</span><span>逐字稿</span></div></div>
+      </div>
+    </dd>
+  </dl>
+</div>
+
+<h2><span class="dot" style="background:var(--green)"></span>中等</h2>
+
+<div class="item mid" id="i4">
+  <div class="item-head"><span class="num">04</span><h3>沒有跨集搜尋</h3><div class="tags"><span class="tag">功能</span></div></div>
+  <dl>
+    <dt>實測</dt><dd>唯一的搜尋框在逐字稿分頁裡，只搜當集。</dd>
+    <dt>影響</dt><dd>16 回裡要找某個梗出現在哪一回，只能一集一集翻。</dd>
+    <dt>改法</dt><dd>先做輕量版：建置時把每集的標題、段落標題、精簡總結做成一份小索引，首頁加搜尋框，結果直接連到那一集的段落。全文逐字稿每集約 130KB，16 集約 2MB，先不放進索引；真的需要再改成點進結果時才載入。</dd>
+  </dl>
+</div>
+
+<div class="item mid" id="i5">
+  <div class="item-head"><span class="num">05</span><h3>分頁按鈕缺 ARIA 狀態</h3><div class="tags"><span class="tag">無障礙</span></div></div>
+  <dl>
+    <dt>實測</dt><dd>「精簡總結／段落紀錄／精華／逐字稿」與「圖卡／文字」按鈕的 <code>aria-pressed</code>、<code>role</code> 都是空的。</dd>
+    <dt>影響</dt><dd>螢幕閱讀器只念得出按鈕名稱，聽不出現在選的是哪一個。</dd>
+    <dt>改法</dt><dd>每個按鈕加 <code>aria-pressed={viewType === 'summary'}</code>（其他依此類推）。不改外觀。</dd>
+  </dl>
+</div>
+
+<h2><span class="dot" style="background:var(--zinc)"></span>小事</h2>
+
+<div class="item low" id="i6">
+  <div class="item-head"><span class="num">06</span><h3>首頁沒有 h1</h3><div class="tags"><span class="tag">結構</span></div></div>
+  <dl>
+    <dt>實測</dt><dd>首頁 h1 數量 0、h2 數量 16（每張集數卡一個）。站名放在頁首的連結裡。</dd>
+    <dt>改法</dt><dd>首頁補一個只給螢幕閱讀器看的 <code>&lt;h1 className="sr-only"&gt;</code>，版面不會動。</dd>
+  </dl>
+</div>
+
+<div class="item low" id="i7">
+  <div class="item-head"><span class="num">07</span><h3>本機 HANDOFF.md 已過時</h3><div class="tags"><span class="tag">專案維護</span></div></div>
+  <dl>
+    <dt>實測</dt><dd>內容停在 2026-07-28，還寫著「lint 未完成」「尚未新增 validator」等早就做完的事。已被 <code>.gitignore</code> 排除，不會上線。</dd>
+    <dt>影響</dt><dd>下一個 AI session 讀到可能照著做已經做完的事。現行規則都在 <code>AGENTS.md</code> 與 <code>docs/agent-workflow.md</code>。</dd>
+    <dt>改法</dt><dd>刪掉。刪之前會再問你。</dd>
+  </dl>
+</div>
+
+<h2><span class="dot" style="background:var(--amber)"></span>你決定</h2>
+
+<div class="item ask" id="ia">
+  <div class="item-head"><span class="num">A</span><h3>首頁三個排版開關還需要嗎</h3></div>
+  <dl>
+    <dt>現況</dt><dd>設定選單有「時間軸」「日期顯示於卡片外」「預設展開卡片」三個開關，由 <code>HomeLayoutProvider</code>（77 行）管理，也連帶讓 <code>HomeEpisodeList</code> 多了很多條件判斷的 class。</dd>
+    <dt>選項</dt><dd>如果你早就固定用某一種組合，可以把那組寫死、拿掉三個開關和 Provider，程式少一塊，選單也變短。如果是留給訪客自己選，就維持現狀。</dd>
+  </dl>
+</div>
+
+<div class="item ask" id="ib">
+  <div class="item-head"><span class="num">B</span><h3>分享預覽圖（Open Graph）</h3></div>
+  <dl>
+    <dt>現況</dt><dd>每集有標題和描述，但沒有預覽圖。貼連結到 Discord、LINE 時只會出現純文字。</dd>
+    <dt>選項</dt><dd>網站設了不給搜尋引擎收錄，所以這只影響「貼給朋友」的情況。常這樣分享才值得做；不常就跳過。</dd>
+  </dl>
+</div>
+
+<h2><span class="dot" style="background:var(--green)"></span>已確認沒問題</h2>
+<ul class="ok">
+  <li>手機 375 寬：首頁與集數頁都沒有橫向爆版（<code>scrollWidth</code> = 375）</li>
+  <li>沒有無名稱的按鈕；圖示按鈕都有 <code>aria-label</code></li>
+  <li>每集的 <code>&lt;title&gt;</code> 和描述都有依集數產生</li>
+  <li>首頁只送輕量資料，完整逐字稿不會進首頁</li>
+  <li>noindex 設定在 <code>layout.tsx</code>，每頁都有</li>
+</ul>
+
+<p class="note">量測方式：Claude 內建瀏覽器開 <code>npm run dev</code>，用 JS 讀 DOM（連結、標題、ARIA、焦點樣式、元素寬度）。沒有截圖比對，沒有量效能分數。</p>
+
+</div>
+</body>
+</html>
