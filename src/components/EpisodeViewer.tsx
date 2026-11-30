@@ -106,6 +106,14 @@ export default function EpisodeViewer({ episode, prev, next }: {
   // 從網址直接進逐字稿：等播放器長出來再把畫面捲過去，跟點分頁進來的位置一樣
   useEffect(() => {
     if (initial.view === 'transcript') setTimeout(scrollToPlayerStage, 300);
+    // 首頁搜尋的段落結果（?view=lossless#s-N）：伺服器端 render 的是精簡總結，瀏覽器自己的錨點捲動找不到段落，等段落長出來再捲
+    const target = initial.view === 'lossless' && decodeURIComponent(window.location.hash.slice(1));
+    if (target) {
+      const tryScroll = () => document.getElementById(target)?.scrollIntoView({ block: 'start' });
+      tryScroll();
+      setTimeout(tryScroll, 100);
+      setTimeout(tryScroll, 300);
+    }
   }, [initial.view]);
 
   const pickView = (view: View) => {
@@ -191,12 +199,14 @@ export default function EpisodeViewer({ episode, prev, next }: {
           <div className="flex w-full sm:w-auto bg-zinc-100 dark:bg-zinc-950 p-1.5 rounded-xl shrink-0 min-w-min">
             <button
               onClick={() => pickView('summary')}
+              aria-pressed={viewType === 'summary'}
               className={`flex-1 sm:flex-none px-3 sm:px-4 lg:px-3 py-2 rounded-lg font-bold transition-all text-sm border ${viewType === 'summary' ? 'bg-white dark:bg-zinc-800 text-zinc-900 dark:text-white shadow-sm border-transparent dark:border-zinc-700/50' : 'border-transparent text-zinc-600 dark:text-zinc-400 hover:text-zinc-900 dark:hover:text-zinc-200'}`}
             >
               精簡總結
             </button>
             <button
               onClick={() => pickView('lossless')}
+              aria-pressed={viewType === 'lossless'}
               className={`flex-1 sm:flex-none px-3 sm:px-4 lg:px-3 py-2 rounded-lg font-bold transition-all text-sm border ${viewType === 'lossless' ? 'bg-white dark:bg-zinc-800 text-zinc-900 dark:text-white shadow-sm border-transparent dark:border-zinc-700/50' : 'border-transparent text-zinc-600 dark:text-zinc-400 hover:text-zinc-900 dark:hover:text-zinc-200'}`}
             >
               段落紀錄
@@ -204,6 +214,7 @@ export default function EpisodeViewer({ episode, prev, next }: {
             {episode.clips.length > 0 && (
               <button
                 onClick={() => pickView('clips')}
+                aria-pressed={viewType === 'clips'}
                 className={`flex-1 sm:flex-none px-3 sm:px-4 lg:px-3 py-2 rounded-lg font-bold transition-all text-sm border ${viewType === 'clips' ? 'bg-white dark:bg-zinc-800 text-zinc-900 dark:text-white shadow-sm border-transparent dark:border-zinc-700/50' : 'border-transparent text-zinc-600 dark:text-zinc-400 hover:text-zinc-900 dark:hover:text-zinc-200'}`}
               >
                 精華
@@ -211,6 +222,7 @@ export default function EpisodeViewer({ episode, prev, next }: {
             )}
             <button
               onClick={goTranscript}
+              aria-pressed={viewType === 'transcript'}
               className={`flex-1 sm:flex-none px-3 sm:px-4 lg:px-3 py-2 rounded-lg font-bold transition-all text-sm border ${viewType === 'transcript' ? 'bg-[#ebdfff] dark:bg-brand-purple/20 text-brand-purple shadow-sm border-transparent dark:border-brand-purple/20' : 'border-transparent text-zinc-600 dark:text-zinc-400 hover:text-zinc-900 dark:hover:text-zinc-200'}`}
             >
               逐字稿
@@ -222,6 +234,7 @@ export default function EpisodeViewer({ episode, prev, next }: {
             <div className="flex w-full sm:w-auto bg-zinc-100 dark:bg-zinc-950 p-1.5 rounded-xl shrink-0 min-w-min">
               <button
                 onClick={() => pickCardMode(true)}
+                aria-pressed={isCardMode}
                 className={`flex-1 sm:flex-none flex items-center justify-center gap-2 px-3 sm:px-4 lg:px-3 py-2 rounded-lg font-bold transition-all text-sm border ${isCardMode ? 'bg-[#ebdfff] dark:bg-brand-purple/20 text-brand-purple shadow-sm border-transparent dark:border-brand-purple/20' : 'border-transparent text-zinc-600 dark:text-zinc-400 hover:text-zinc-900 dark:hover:text-zinc-200'}`}
               >
                 <LayoutGrid size={18} strokeWidth={2.5} className="shrink-0" />
@@ -229,6 +242,7 @@ export default function EpisodeViewer({ episode, prev, next }: {
               </button>
               <button
                 onClick={() => pickCardMode(false)}
+                aria-pressed={!isCardMode}
                 className={`flex-1 sm:flex-none flex items-center justify-center gap-2 px-3 sm:px-4 lg:px-3 py-2 rounded-lg font-bold transition-all text-sm border ${!isCardMode ? 'bg-[#ebdfff] dark:bg-brand-purple/20 text-brand-purple shadow-sm border-transparent dark:border-brand-purple/20' : 'border-transparent text-zinc-600 dark:text-zinc-400 hover:text-zinc-900 dark:hover:text-zinc-200'}`}
               >
                 <AlignLeft size={18} strokeWidth={2.5} className="shrink-0" />

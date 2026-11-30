@@ -7,7 +7,7 @@ import React, { useEffect, useRef, useState } from 'react';
 import { useFocusMode } from './FocusModeProvider';
 import { Play } from 'lucide-react';
 
-function SectionBlock({ card, isFocusMode, onSeek }: { card: EpisodeCard, isFocusMode: boolean, onSeek?: (time: string) => void }) {
+function SectionBlock({ id, card, isFocusMode, onSeek }: { id: string, card: EpisodeCard, isFocusMode: boolean, onSeek?: (time: string) => void }) {
   const ref = useRef<HTMLDivElement>(null);
   const [isActive, setIsActive] = useState(false);
 
@@ -23,9 +23,10 @@ function SectionBlock({ card, isFocusMode, onSeek }: { card: EpisodeCard, isFocu
   }, [isFocusMode]);
 
   return (
-    <div 
-      ref={ref} 
-      className={`relative transition-all duration-500 ease-out ${isFocusMode ? 'cursor-pointer' : ''} ${isFocusMode && !isActive ? 'opacity-40 scale-95' : 'opacity-100 scale-100'} ${isFocusMode && isActive ? 'bg-zinc-50 dark:bg-[#1c1924] shadow-[inset_0_0_0_1px_rgba(139,92,246,0.1)] rounded-3xl p-6 md:p-8 -mx-6 md:-mx-8' : ''}`}
+    <div
+      ref={ref}
+      id={id}
+      className={`relative scroll-mt-24 transition-all duration-500 ease-out ${isFocusMode ? 'cursor-pointer' : ''} ${isFocusMode && !isActive ? 'opacity-40 scale-95' : 'opacity-100 scale-100'} ${isFocusMode && isActive ? 'bg-zinc-50 dark:bg-[#1c1924] shadow-[inset_0_0_0_1px_rgba(139,92,246,0.1)] rounded-3xl p-6 md:p-8 -mx-6 md:-mx-8' : ''}`}
       onClick={() => isFocusMode && ref.current?.scrollIntoView({ behavior: 'smooth', block: 'center' })}
     >
       {/* Timeline Line */}
@@ -130,7 +131,7 @@ export default function TextMode({ episode, isLossless, onSeekSection }: { episo
         
         <div className="space-y-8">
           {episode.cards.map((card, idx) => (
-            <SectionBlock key={idx} card={card} isFocusMode={isFocusMode} onSeek={onSeekSection} />
+            <SectionBlock key={idx} id={`s-${idx}`} card={card} isFocusMode={isFocusMode} onSeek={onSeekSection} />
           ))}
         </div>
       </div>

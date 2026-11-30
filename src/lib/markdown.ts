@@ -62,6 +62,10 @@ export interface EpisodeListItem {
   episodeNumber: number;
   summary: string;
   guest?: string;
+  // 首頁跨集搜尋的索引：總結各行（去掉 **）＋段落標題，陣列位置就是段落錨點 #s-N
+  // ponytail: 直接塞進首頁 props（16 集約 30KB）；要索引段落內文時改成靜態 JSON，聚焦搜尋框才 fetch
+  summaryLines: string[];
+  sections: { tag: string; title: string }[];
 }
 
 function getEpisodeFileNames() {
@@ -209,5 +213,7 @@ export function getAllEpisodeListItems(): EpisodeListItem[] {
     episodeNumber: episode.episodeNumber,
     summary: episode.summary[0] || '',
     guest: episode.guest,
+    summaryLines: episode.summary.map((line) => line.replaceAll('**', '')),
+    sections: episode.cards.map(({ tag, title }) => ({ tag, title })),
   }));
 }
