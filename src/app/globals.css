@@ -8,6 +8,9 @@
   --color-brand-purple: #9333ea; /* Tailwind purple-600 for light mode */
   --color-brand-green: #059669; /* Tailwind emerald-600 for light mode */
   --color-brand-gold: #D4AF37;
+  /* 綠色當文字或標籤底時用這組：原本的綠在白底只有 3.8:1 */
+  --color-brand-green-ink: #047857; /* emerald-700，白底 5.5:1 */
+  --color-on-brand-green: #ffffff;
   /* 影片上的字幕字色。字幕底是 75% 黑，壓在全白畫面上約 #404040，
      字的相對亮度要 ≥ 0.405 才有 4.5:1，所以比名牌的紫、琥珀再亮一階。
      字幕一律疊在影片上，深淺主題同值，只定義一次 */
@@ -21,6 +24,28 @@
   --color-brand-purple: #c084fc; /* Tailwind purple-400 for dark mode */
   --color-brand-green: #34d399; /* Tailwind emerald-400 for dark mode */
   --color-brand-gold: #E8C97A;
+  --color-brand-green-ink: #34d399;
+  --color-on-brand-green: #022c22; /* 白字壓在亮綠上只有 1.9:1，改墨綠 */
+}
+
+/* 間距刻度：Atlassian Design System，8px 為底（尾數是 8px 的百分比）。
+   0–8 組內、12–24 元件內、32–80 版面。用法：gap-sp-200、p-sp-300 */
+@theme {
+  --spacing-sp-025: 2px;
+  --spacing-sp-050: 4px;
+  --spacing-sp-075: 6px;
+  --spacing-sp-100: 8px;
+  --spacing-sp-150: 12px;
+  --spacing-sp-200: 16px;
+  --spacing-sp-250: 20px;
+  --spacing-sp-300: 24px;
+  --spacing-sp-400: 32px;
+  --spacing-sp-500: 40px;
+  --spacing-sp-600: 48px;
+  --spacing-sp-800: 64px;
+  --spacing-sp-1000: 80px;
+  /* 瀏覽頁的外框：內容 1120 + 左右各 32 */
+  --container-browse: 1184px;
 }
 
 @theme inline {
@@ -29,6 +54,8 @@
   --color-brand-purple: var(--color-brand-purple);
   --color-brand-green: var(--color-brand-green);
   --color-brand-gold: var(--color-brand-gold);
+  --color-brand-green-ink: var(--color-brand-green-ink);
+  --color-on-brand-green: var(--color-on-brand-green);
   --font-sans: -apple-system, BlinkMacSystemFont, "PingFang TC", "Helvetica Neue", var(--font-noto-sans-tc), "Microsoft JhengHei", sans-serif;
   --font-mono: var(--font-geist-mono);
   --font-serif: var(--font-noto-serif-tc), "Songti TC", "PMingLiU", serif;

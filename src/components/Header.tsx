@@ -41,13 +41,13 @@ export default function Header() {
 
   return (
     <nav className="w-full border-b border-zinc-200 dark:border-zinc-800 bg-white/80 dark:bg-zinc-950/80 backdrop-blur-xl sticky top-0 z-50">
-      {/* 外層比照內文外框，內層再收到 max-w-4xl，讓頁首左右緣對齊集數列表 */}
-      <div className="max-w-6xl mx-auto px-6">
-      <div className="max-w-4xl mx-auto h-14 md:h-16 flex items-center justify-center relative">
+      {/* 外框與首頁集數列表同寬，左右緣對齊 */}
+      <div className="max-w-browse mx-auto px-sp-200 lg:px-sp-400">
+      <div className="h-14 md:h-16 flex items-center justify-center max-[300px]:justify-start relative">
         {/* 站名置中，與下方標語同一條中線 */}
         <Link
           href="/"
-          className="text-lg md:text-2xl font-black tracking-tight whitespace-nowrap transition-opacity hover:opacity-80"
+          className="inline-flex min-h-11 items-center text-lg max-[300px]:text-sm md:text-2xl font-black tracking-tight whitespace-nowrap transition-opacity hover:opacity-80"
         >
           <span className="text-transparent bg-clip-text bg-gradient-to-r from-brand-purple to-brand-green">
             「はるまとぺーじ」
@@ -60,7 +60,7 @@ export default function Header() {
           <div className="relative" ref={dropdownRef}>
             <button
               onClick={() => setIsOpen(!isOpen)}
-              className={`w-9 h-9 md:w-10 md:h-10 flex items-center justify-center rounded-full transition-all shadow-sm hover:-translate-y-0.5 hover:shadow-md ${isOpen ? 'bg-brand-purple text-white shadow-brand-purple/20' : 'bg-zinc-100 dark:bg-zinc-900 text-zinc-600 dark:text-zinc-400 hover:text-brand-purple dark:hover:text-brand-purple hover:bg-brand-purple/10 dark:hover:bg-brand-purple/20'}`}
+              className={`w-11 h-11 flex items-center justify-center rounded-full transition-all shadow-sm hover:-translate-y-0.5 hover:shadow-md ${isOpen ? 'bg-brand-purple text-white shadow-brand-purple/20' : 'bg-zinc-100 dark:bg-zinc-900 text-zinc-600 dark:text-zinc-400 hover:text-brand-purple dark:hover:text-brand-purple hover:bg-brand-purple/10 dark:hover:bg-brand-purple/20'}`}
               title="選單"
               aria-label="Toggle Menu"
               aria-expanded={isOpen}
@@ -71,7 +71,7 @@ export default function Header() {
             {/* Dropdown Menu */}
             <div className={`absolute top-full right-0 mt-2 w-56 sm:w-64 bg-white dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-800 rounded-2xl shadow-xl z-50 origin-top-right transition-all duration-200 p-2 sm:p-3 ${isOpen ? 'opacity-100 scale-100 visible' : 'opacity-0 scale-95 invisible'}`}>
                 <div className="px-3 pb-2 pt-1 border-b border-zinc-100 dark:border-zinc-800 mb-2">
-                    <span className="text-xs font-black text-zinc-400 dark:text-zinc-500 tracking-wider">外部連結</span>
+                    <span className="text-xs font-black text-zinc-500 dark:text-zinc-400 tracking-wider">外部連結</span>
                 </div>
 
                 <div className="flex flex-col gap-1">
@@ -79,7 +79,7 @@ export default function Header() {
                       href="https://www.youtube.com/playlist?list=PLR2DEPLZ9lvFrj9JFZJtRgCSS1gJb3Dvd"
                       target="_blank"
                       rel="noopener noreferrer"
-                      className="flex items-center gap-2.5 group hover:bg-zinc-50 dark:hover:bg-zinc-800/50 p-2 rounded-lg transition-colors"
+                      className="flex items-center gap-2.5 group hover:bg-zinc-50 dark:hover:bg-zinc-800/50 min-h-11 p-2 rounded-lg transition-colors"
                     >
                         <span className="w-6 h-6 shrink-0 inline-flex items-center justify-center rounded-full bg-red-100 text-red-800 dark:bg-red-500/30 dark:text-red-300">
                           <PlayCircle size={14} />
@@ -91,7 +91,7 @@ export default function Header() {
                       href="https://x.com/voradi_official"
                       target="_blank"
                       rel="noopener noreferrer"
-                      className="flex items-center gap-2.5 group hover:bg-zinc-50 dark:hover:bg-zinc-800/50 p-2 rounded-lg transition-colors"
+                      className="flex items-center gap-2.5 group hover:bg-zinc-50 dark:hover:bg-zinc-800/50 min-h-11 p-2 rounded-lg transition-colors"
                     >
                         <span className="w-6 h-6 shrink-0 inline-flex items-center justify-center rounded-full bg-zinc-100 dark:bg-zinc-800 text-zinc-600 dark:text-zinc-400">
                           <XIcon size={12} />
@@ -103,13 +103,13 @@ export default function Header() {
                 {mounted && (
                   <>
                     <div className="px-3 pb-2 pt-1 border-t border-zinc-100 dark:border-zinc-800 mt-2 mb-2">
-                        <span className="text-xs font-black text-zinc-400 dark:text-zinc-500 tracking-wider">排版與主題設定</span>
+                        <span className="text-xs font-black text-zinc-500 dark:text-zinc-400 tracking-wider">排版與主題設定</span>
                     </div>
 
                     <div className="flex flex-col gap-1">
                       {isHome && (
                         <>
-                          <label className="flex justify-between items-center cursor-pointer group hover:bg-zinc-50 dark:hover:bg-zinc-800/50 p-2 rounded-lg transition-colors">
+                          <label className="flex justify-between items-center cursor-pointer group hover:bg-zinc-50 dark:hover:bg-zinc-800/50 min-h-11 p-2 rounded-lg transition-colors">
                               <span className="text-sm font-bold transition-colors text-zinc-700 dark:text-zinc-300 group-hover:text-brand-purple">時間軸</span>
                               <div className="relative">
                                   <input type="checkbox" className="sr-only" checked={isTimeline} onChange={() => setIsTimeline(!isTimeline)} />
@@ -118,7 +118,7 @@ export default function Header() {
                               </div>
                           </label>
 
-                          <label className="flex justify-between items-center cursor-pointer group hover:bg-zinc-50 dark:hover:bg-zinc-800/50 p-2 rounded-lg transition-colors">
+                          <label className="flex justify-between items-center cursor-pointer group hover:bg-zinc-50 dark:hover:bg-zinc-800/50 min-h-11 p-2 rounded-lg transition-colors">
                               <span className="text-sm font-bold transition-colors text-zinc-700 dark:text-zinc-300 group-hover:text-brand-purple">日期顯示於卡片外</span>
                               <div className="relative">
                                   <input type="checkbox" className="sr-only" checked={!isDateInside} onChange={() => setIsDateInside(!isDateInside)} />
@@ -127,7 +127,7 @@ export default function Header() {
                               </div>
                           </label>
 
-                          <label className="flex justify-between items-center cursor-pointer group hover:bg-zinc-50 dark:hover:bg-zinc-800/50 p-2 rounded-lg transition-colors">
+                          <label className="flex justify-between items-center cursor-pointer group hover:bg-zinc-50 dark:hover:bg-zinc-800/50 min-h-11 p-2 rounded-lg transition-colors">
                               <span className="text-sm font-bold transition-colors text-zinc-700 dark:text-zinc-300 group-hover:text-brand-purple">預設展開卡片</span>
                               <div className="relative">
                                   <input type="checkbox" className="sr-only" checked={!isCompact} onChange={() => setIsCompact(!isCompact)} />
@@ -139,7 +139,7 @@ export default function Header() {
                       )}
 
                       {!isHome && (
-                        <label className="flex justify-between items-center cursor-pointer group hover:bg-zinc-50 dark:hover:bg-zinc-800/50 p-2 rounded-lg transition-colors">
+                        <label className="flex justify-between items-center cursor-pointer group hover:bg-zinc-50 dark:hover:bg-zinc-800/50 min-h-11 p-2 rounded-lg transition-colors">
                             <span className="text-sm font-bold transition-colors text-zinc-700 dark:text-zinc-300 group-hover:text-brand-purple">發光特效</span>
                             <div className="relative">
                                 <input type="checkbox" className="sr-only" checked={isFocusMode} onChange={toggleFocusMode} />
@@ -149,7 +149,7 @@ export default function Header() {
                         </label>
                       )}
 
-                      <label className={`flex justify-between items-center cursor-pointer group hover:bg-zinc-50 dark:hover:bg-zinc-800/50 p-2 rounded-lg transition-colors ${isHome ? 'border-t border-zinc-100 dark:border-zinc-800 mt-1 pt-2' : ''}`}>
+                      <label className={`flex justify-between items-center cursor-pointer group hover:bg-zinc-50 dark:hover:bg-zinc-800/50 min-h-11 p-2 rounded-lg transition-colors ${isHome ? 'border-t border-zinc-100 dark:border-zinc-800 mt-1 pt-2' : ''}`}>
                           <span className="text-sm font-bold transition-colors text-zinc-700 dark:text-zinc-300 group-hover:text-brand-purple">亮色主題</span>
                           <div className="relative">
                               <input type="checkbox" className="sr-only" checked={theme === 'light'} onChange={() => setTheme(theme === 'dark' ? 'light' : 'dark')} />

@@ -7,6 +7,10 @@ import React, { useEffect, useRef, useState } from 'react';
 import { useFocusMode } from './FocusModeProvider';
 import { Play } from 'lucide-react';
 
+// 精簡總結與段落紀錄共用兩欄：左欄 160 放標籤，右欄放內文（18px 約 37 字），切分頁時左緣不跳
+const columns = 'grid md:grid-cols-[10rem_minmax(0,1fr)] md:gap-x-sp-300 md:items-baseline';
+const body = 'text-pretty text-base md:text-lg leading-[1.75] md:leading-[1.75] text-zinc-700 dark:text-zinc-300';
+
 function SectionBlock({ id, card, isFocusMode, onSeek }: { id: string, card: EpisodeCard, isFocusMode: boolean, onSeek?: (time: string) => void }) {
   const ref = useRef<HTMLDivElement>(null);
   const [isActive, setIsActive] = useState(false);
@@ -26,17 +30,18 @@ function SectionBlock({ id, card, isFocusMode, onSeek }: { id: string, card: Epi
     <div
       ref={ref}
       id={id}
-      className={`relative scroll-mt-24 transition-all duration-500 ease-out ${isFocusMode ? 'cursor-pointer' : ''} ${isFocusMode && !isActive ? 'opacity-40 scale-95' : 'opacity-100 scale-100'} ${isFocusMode && isActive ? 'bg-zinc-50 dark:bg-[#1c1924] shadow-[inset_0_0_0_1px_rgba(139,92,246,0.1)] rounded-3xl p-6 md:p-8 -mx-6 md:-mx-8' : ''}`}
+      className={`relative scroll-mt-24 transition-all duration-500 ease-out ${isFocusMode ? 'cursor-pointer' : ''} ${isFocusMode && !isActive ? 'opacity-40 scale-95' : 'opacity-100 scale-100'} ${isFocusMode && isActive ? 'bg-zinc-50 dark:bg-[#1c1924] shadow-[inset_0_0_0_1px_rgba(139,92,246,0.1)] rounded-3xl p-sp-200 md:p-sp-400 -mx-sp-200 md:-mx-sp-400' : ''}`}
       onClick={() => isFocusMode && ref.current?.scrollIntoView({ behavior: 'smooth', block: 'center' })}
     >
       {/* Timeline Line */}
       <div className={`hidden sm:block absolute top-0 bottom-0 rounded-full transition-all duration-500 w-1.5 left-0 bg-gradient-to-b from-brand-purple to-brand-green shadow-[0_0_12px_rgba(139,92,246,0.6)] ${isFocusMode && isActive ? 'opacity-100' : 'opacity-0'}`} />
       
-      {/* 時間碼緊貼標籤右邊。窄版標籤＋時間碼一列、標題另起一行；寬版三者排成一列 */}
-      <div className="mb-8 grid grid-cols-[auto_auto_1fr] items-center gap-4 sm:flex">
+      {/* 標籤＋時間碼在左欄（窄版在標題上方一列），標題對齊右欄內文 */}
+      <div className={`${columns} gap-y-sp-050`}>
+        <div className="flex flex-wrap items-center gap-x-sp-100">
         {card.tag && (
           <div className={`inline-flex justify-self-start transition-all duration-500`}>
-            <span className={`text-brand-purple dark:text-[#d8b4fe] border border-brand-purple/50 dark:border-[#a855f7] bg-transparent px-4 py-1.5 rounded-full text-sm font-bold tracking-widest shadow-[0_0_8px_rgba(168,85,247,0.3)]`}>
+            <span className={`text-brand-purple dark:text-[#d8b4fe] border border-brand-purple/50 dark:border-[#a855f7] bg-transparent px-sp-150 py-sp-050 rounded-full text-xs font-bold tracking-wider shadow-[0_0_8px_rgba(168,85,247,0.3)]`}>
               {card.tag}
             </span>
           </div>
@@ -49,28 +54,32 @@ function SectionBlock({ id, card, isFocusMode, onSeek }: { id: string, card: Epi
               onSeek(card.time ?? '');
             }}
             title="跳到逐字稿這一段，從這裡開始播"
-            className="shrink-0 inline-flex items-center gap-1.5 px-3 py-1 rounded-lg font-mono text-sm font-bold tabular-nums bg-zinc-100 dark:bg-zinc-800 text-zinc-500 dark:text-zinc-400 hover:bg-brand-purple/15 hover:text-brand-purple transition-colors cursor-pointer"
+            className="group/time shrink-0 inline-flex min-h-11 min-w-11 items-center cursor-pointer"
           >
+            {/* 按鈕本身 44 高，看得到的底色只有裡面這塊 */}
+            <span className="inline-flex items-center gap-sp-075 px-sp-100 py-sp-050 rounded-lg font-mono text-sm font-bold tabular-nums bg-zinc-100 dark:bg-zinc-800 text-zinc-600 dark:text-zinc-400 group-hover/time:bg-brand-purple/15 group-hover/time:text-brand-purple transition-colors">
             <Play size={12} fill="currentColor" className="shrink-0" />
             {card.time}
+            </span>
           </button>
         )}
-        <h3 className="col-span-3 min-w-0 text-2xl font-bold text-zinc-900 dark:text-zinc-100 m-0 tracking-tight">
+        </div>
+        <h3 className="min-w-0 text-xl md:text-2xl leading-snug md:leading-snug text-balance font-bold text-zinc-900 dark:text-zinc-100 m-0 tracking-tight">
           {card.title}
         </h3>
       </div>
-      <div className="mt-6 space-y-4">
+      <div className="mt-sp-200 flex flex-col gap-sp-200">
         {card.content.map((line, lineIdx) => {
           const cardMatch = line.match(/^\*\s*\*\*(.*?)\*\*[：:]?\s*(.*)$/);
           if (cardMatch) {
             const title = cardMatch[1];
             const text = cardMatch[2];
             return (
-              <div key={lineIdx} className="bg-white dark:bg-[#1a1a20] border border-zinc-200 dark:border-zinc-800/80 rounded-2xl p-5 md:p-6 flex flex-col md:flex-row gap-4 md:gap-8 hover:bg-zinc-50 dark:hover:bg-[#1f1f26] transition-colors shadow-sm dark:shadow-none">
-                <div className="text-emerald-600 dark:text-brand-green text-lg md:w-32 shrink-0 mt-0.5 tracking-wider font-bold">
+              <div key={lineIdx} className={columns}>
+                <div className="text-brand-green-ink text-base font-bold">
                   {title}
                 </div>
-                <div className="text-zinc-700 dark:text-zinc-400 text-lg leading-relaxed m-0 flex-1">
+                <div className={body}>
                   {text}
                 </div>
               </div>
@@ -81,8 +90,8 @@ function SectionBlock({ id, card, isFocusMode, onSeek }: { id: string, card: Epi
           const bulletMatch = line.match(/^\*\s*(.*)$/);
           if (bulletMatch) {
             return (
-              <ul key={lineIdx} className="space-y-4 my-6 pl-0">
-                <li className="text-lg leading-relaxed text-zinc-700 dark:text-zinc-300 pl-6 list-disc marker:text-[#d8b4fe]">
+              <ul key={lineIdx} className="md:ml-46">
+                <li className={`${body} ml-sp-250 list-disc marker:text-[#d8b4fe]`}>
                   {bulletMatch[1]}
                 </li>
               </ul>
@@ -90,7 +99,7 @@ function SectionBlock({ id, card, isFocusMode, onSeek }: { id: string, card: Epi
           }
 
           return (
-            <p key={lineIdx} className="text-lg leading-relaxed text-zinc-700 dark:text-zinc-300 my-4">
+            <p key={lineIdx} className={`${body} md:ml-46`}>
               {line}
             </p>
           );
@@ -107,11 +116,11 @@ export default function TextMode({ episode, isLossless, onSeekSection }: { episo
 
   if (!isLossless) {
     return (
-      <div className="w-full bg-white dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-800 rounded-2xl p-8 md:p-12 shadow-xl prose dark:prose-invert prose-brand max-w-none text-zinc-800 dark:text-zinc-200">
-        <h2 className="text-2xl font-bold text-brand-purple mb-6 pb-4 border-b border-zinc-200 dark:border-zinc-800">精簡總結</h2>
-        <ul className="space-y-4">
+      <div className={`w-full ${columns} gap-y-sp-200`}>
+        <h2 className="text-xl font-bold text-brand-purple">精簡總結</h2>
+        <ul className="flex flex-col gap-sp-300">
           {episode.summary.map((item, idx) => (
-            <li key={idx} className="text-lg leading-relaxed text-zinc-700 dark:text-zinc-300">
+            <li key={idx} className={body}>
               <ReactMarkdown>{item}</ReactMarkdown>
             </li>
           ))}
@@ -126,10 +135,10 @@ export default function TextMode({ episode, isLossless, onSeekSection }: { episo
         className="fixed top-0 left-0 right-0 h-1.5 bg-gradient-to-r from-brand-purple to-brand-green origin-left z-[100]"
         style={{ scaleX: scrollYProgress }}
       />
-      <div className="w-full bg-white dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-800 rounded-2xl p-8 md:p-12 shadow-xl prose dark:prose-invert max-w-none">
-        <h2 className="text-2xl font-bold text-brand-purple mb-8 pb-4 border-b border-zinc-200 dark:border-zinc-800">節目文字全紀錄</h2>
+      <div className="w-full">
+        <h2 className="text-xl font-bold text-brand-purple mb-sp-300">節目文字全紀錄</h2>
         
-        <div className="space-y-8">
+        <div className="flex flex-col gap-sp-600 md:gap-sp-800">
           {episode.cards.map((card, idx) => (
             <SectionBlock key={idx} id={`s-${idx}`} card={card} isFocusMode={isFocusMode} onSeek={onSeekSection} />
           ))}

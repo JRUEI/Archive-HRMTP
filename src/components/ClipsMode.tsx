@@ -6,7 +6,7 @@ import { Play, LayoutGrid } from 'lucide-react';
 
 const nameColor = (speaker: string) => (speaker === HOST ? 'text-brand-purple' : 'text-amber-600 dark:text-amber-400');
 const pill =
-  'inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full text-sm font-bold border transition-colors bg-zinc-100 dark:bg-zinc-800 border-zinc-200 dark:border-zinc-700 text-zinc-700 dark:text-zinc-300 hover:bg-zinc-200 dark:hover:bg-zinc-700';
+  'inline-flex items-center gap-1.5 min-h-11 px-sp-200 rounded-full text-sm font-bold border transition-colors bg-zinc-100 dark:bg-zinc-800 border-zinc-200 dark:border-zinc-700 text-zinc-700 dark:text-zinc-300 hover:bg-zinc-200 dark:hover:bg-zinc-700';
 
 function ClipBlock({
   clip,
@@ -29,20 +29,21 @@ function ClipBlock({
   );
 
   return (
-    <article className="pt-8 first:pt-0 border-t first:border-t-0 border-zinc-200 dark:border-zinc-800">
-      <div className="flex items-center gap-2 text-sm text-zinc-500 dark:text-zinc-400">
+    <article className="grid gap-y-sp-100 md:grid-cols-[10rem_minmax(0,1fr)] md:gap-x-sp-300 md:items-baseline">
+      <div className="flex flex-wrap items-center gap-sp-100 text-sm text-zinc-500 dark:text-zinc-400">
         <span className="px-2.5 py-0.5 rounded-full bg-brand-purple/10 text-brand-purple font-bold tabular-nums">{clip.start}–{clip.end}</span>
         <span className="whitespace-nowrap">{clipLength(clip)}</span>
       </div>
-      <h3 className="text-xl font-bold text-zinc-900 dark:text-zinc-100 mt-3 mb-0">{clip.title}</h3>
+      <div className="min-w-0">
+      <h3 className="text-xl md:text-2xl leading-snug md:leading-snug text-balance font-bold text-zinc-900 dark:text-zinc-100">{clip.title}</h3>
 
-      <ol className="mt-4 mb-0 p-0 list-none flex flex-col gap-1.5">
+      <ol className="mt-sp-200 flex flex-col gap-sp-075">
         {beats.map(beat => {
           const fall = beat.kind === '落';
           return (
-            <li key={beat.kind} className="grid grid-cols-[1.5rem_3rem_minmax(0,1fr)] items-baseline gap-x-1.5 text-sm sm:text-[15px] leading-relaxed">
+            <li key={beat.kind} className="grid grid-cols-[1.5rem_3rem_minmax(0,1fr)] items-baseline gap-x-sp-075 text-base leading-[1.75]">
               <b className="text-brand-purple">{beat.kind}</b>
-              <span className="text-[13px] tabular-nums text-zinc-500 dark:text-zinc-400">{beat.time}</span>
+              <span className="text-sm tabular-nums text-zinc-500 dark:text-zinc-400">{beat.time}</span>
               <span className={fall ? 'font-bold text-zinc-900 dark:text-zinc-100' : 'text-zinc-700 dark:text-zinc-300'}>
                 {beat.text}
                 {fall && <span className={`ml-1.5 text-xs font-bold whitespace-nowrap ${nameColor(speaker)}`}>{shortName(speaker)}</span>}
@@ -64,6 +65,7 @@ function ClipBlock({
           查看圖卡
         </button>
       </div>
+      </div>
     </article>
   );
 }
@@ -80,9 +82,9 @@ export default function ClipsMode({
 }) {
   const canPlay = extractYouTubeId(episode.youtubeUrl) !== null;
   return (
-    <div className="w-full bg-white dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-800 rounded-2xl p-8 md:p-12 shadow-xl">
-      <h2 className="text-2xl font-bold text-brand-purple mt-0 mb-8 pb-4 border-b border-zinc-200 dark:border-zinc-800">精華片段</h2>
-      <div className="space-y-8">
+    <div className="w-full">
+      <h2 className="text-xl font-bold text-brand-purple mb-sp-300">精華片段</h2>
+      <div className="flex flex-col gap-sp-600 md:gap-sp-800">
         {episode.clips.map((clip, index) => (
           <ClipBlock
             key={clip.start}

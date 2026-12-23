@@ -143,71 +143,54 @@ export default function EpisodeViewer({ episode, prev, next }: {
   const onSeekSection = canPlay ? playFrom : undefined;
 
   return (
-    <div className="mx-auto pt-4 sm:pt-5 pb-10 px-4 transition-all duration-300 max-w-4xl">
-      {/* Header */}
-      <header className="mb-5 sm:mb-6 flex flex-col items-center w-full">
-        <div className="flex flex-wrap justify-center gap-3 mb-3.5 sm:mb-4">
-          <span className="px-6 py-2 bg-brand-purple/10 dark:bg-zinc-800 text-brand-purple rounded-full text-lg font-bold tracking-wider">
+    <div className="mx-auto pt-sp-300 sm:pt-sp-500 pb-sp-800 px-4 max-w-4xl">
+      {/* 頁首：標題是第一落點，集數、來賓、日期縮成標題上方一列。整頁共用同一條左緣 */}
+      <header className="mb-sp-300 sm:mb-sp-400 flex flex-col gap-sp-150">
+        <div className="flex flex-wrap items-center gap-sp-100">
+          <span className="px-sp-150 py-sp-050 bg-brand-purple/10 dark:bg-zinc-800 text-brand-purple rounded-full text-sm font-bold tracking-wider">
             第 {episode.episodeNumber} 回
           </span>
-          <span className={`px-6 py-2 rounded-full text-lg font-bold tracking-wider shadow-sm ${episode.guest ? 'bg-amber-100 text-amber-800 dark:bg-amber-500/20 dark:text-amber-300' : 'bg-blue-100 text-blue-800 dark:bg-blue-500/20 dark:text-blue-300'}`}>
+          <span className={`px-sp-150 py-sp-050 rounded-full text-sm font-bold tracking-wider ${episode.guest ? 'bg-amber-100 text-amber-800 dark:bg-amber-500/20 dark:text-amber-300' : 'bg-blue-100 text-blue-800 dark:bg-blue-500/20 dark:text-blue-300'}`}>
             {episode.guest ? `來賓：${episode.guest}` : '個人回'}
           </span>
-        </div>
-        <h1 className="text-3xl md:text-4xl font-bold mb-3.5 sm:mb-4 text-center leading-tight">{episode.title}</h1>
-        
-        <div className="w-full max-w-2xl flex items-center justify-center gap-4">
-          {/* 左側漸層線條 */}
-          <div className="h-[1px] flex-1 bg-gradient-to-r from-transparent to-brand-purple/50"></div>
-          {/* 日期 (置中) */}
-          <p className="text-zinc-500 dark:text-zinc-400 text-sm font-medium whitespace-nowrap tracking-wider">
+          <p className="ml-sp-050 text-zinc-500 dark:text-zinc-400 text-sm font-medium whitespace-nowrap tabular-nums">
             {episode.date} 配信
           </p>
-          {/* 右側漸層線條 */}
-          <div className="h-[1px] flex-1 bg-gradient-to-l from-transparent to-brand-purple/50"></div>
+          <div aria-hidden="true" className="ml-sp-100 h-px flex-1 bg-gradient-to-r from-brand-purple/50 to-transparent"></div>
         </div>
+        <h1 className="text-[1.75rem] md:text-4xl font-bold leading-snug md:leading-snug text-balance">{episode.title}</h1>
       </header>
 
-      {/* Toolbar Area */}
-      <div className="w-full flex flex-col lg:flex-row gap-4 mb-6">
-        {/* YouTube Link */}
+      {/* 工具列：窄版由上到下是收聽、分頁、圖卡／文字；寬版排成一列，收聽靠右 */}
+      <div className="relative z-10 mb-sp-400 sm:mb-sp-600 flex flex-wrap items-center gap-sp-100 sm:gap-sp-150">
         {episode.youtubeUrl && (
-          <div className="flex-1 bg-white dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-800 rounded-2xl p-4 sm:px-5 flex items-center justify-between shadow-sm transition-colors">
-            <div className="flex items-center gap-3">
-              <div className="bg-red-500/10 text-red-500 p-2.5 rounded-full flex-shrink-0">
-                <svg viewBox="0 0 24 24" fill="currentColor" className="w-5 h-5">
-                  <path d="M23.498 6.186a3.016 3.016 0 0 0-2.122-2.136C19.505 3.545 12 3.545 12 3.545s-7.505 0-9.377.505A3.017 3.017 0 0 0 .502 6.186C0 8.07 0 12 0 12s0 3.93.502 5.814a3.016 3.016 0 0 0 2.122 2.136c1.871.505 9.376.505 9.376.505s7.505 0 9.377-.505a3.015 3.015 0 0 0 2.122-2.136C24 15.93 24 12 24 12s0-3.93-.502-5.814zM9.545 15.568V8.432L15.818 12l-6.273 3.568z"/>
-                </svg>
-              </div>
-              <h3 className="font-bold text-base text-zinc-900 dark:text-zinc-100 whitespace-nowrap">官方 YouTube 收聽</h3>
-            </div>
-            <a 
-              href={episode.youtubeUrl} 
-              target="_blank" 
-              rel="noopener noreferrer"
-              className="px-4 py-2 bg-red-100 dark:bg-red-500/20 hover:bg-red-200 dark:hover:bg-red-500/30 text-red-700 dark:text-red-400 font-bold rounded-xl transition-colors text-sm whitespace-nowrap ml-2 flex-shrink-0 shadow-sm border border-red-200 dark:border-red-500/30"
-            >
-              前往
-            </a>
-          </div>
+          <a
+            href={episode.youtubeUrl}
+            target="_blank"
+            rel="noopener noreferrer"
+            className="w-full sm:w-auto lg:order-last lg:ml-auto inline-flex min-h-13 items-center gap-sp-100 rounded-xl border border-red-200 dark:border-red-500/30 bg-red-50 dark:bg-red-500/10 px-sp-200 text-sm font-bold text-zinc-900 dark:text-zinc-100 transition-colors hover:bg-red-100 dark:hover:bg-red-500/20"
+          >
+            <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true" className="w-5 h-5 shrink-0 text-red-500">
+              <path d="M23.498 6.186a3.016 3.016 0 0 0-2.122-2.136C19.505 3.545 12 3.545 12 3.545s-7.505 0-9.377.505A3.017 3.017 0 0 0 .502 6.186C0 8.07 0 12 0 12s0 3.93.502 5.814a3.016 3.016 0 0 0 2.122 2.136c1.871.505 9.376.505 9.376.505s7.505 0 9.377-.505a3.015 3.015 0 0 0 2.122-2.136C24 15.93 24 12 24 12s0-3.93-.502-5.814zM9.545 15.568V8.432L15.818 12l-6.273 3.568z"/>
+            </svg>
+            官方 YouTube 收聽
+            <span className="ml-auto shrink-0 text-red-700 dark:text-red-400">前往</span>
+          </a>
         )}
 
-        {/* Control Panel */}
-        <div className="flex-1 lg:flex-none relative z-10 bg-white dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-800 rounded-2xl p-4 sm:px-5 flex flex-col sm:flex-row justify-between items-center gap-2 lg:gap-3 shadow-sm overflow-x-auto">
-          
           {/* Content Toggle */}
-          <div className="flex w-full sm:w-auto bg-zinc-100 dark:bg-zinc-950 p-1.5 rounded-xl shrink-0 min-w-min">
+          <div className="flex max-[300px]:flex-wrap w-full sm:w-auto bg-zinc-100 dark:bg-zinc-900 p-sp-050 rounded-xl">
             <button
               onClick={() => pickView('summary')}
               aria-pressed={viewType === 'summary'}
-              className={`flex-1 sm:flex-none px-3 sm:px-4 lg:px-3 py-2 rounded-lg font-bold transition-all text-sm border ${viewType === 'summary' ? 'bg-white dark:bg-zinc-800 text-zinc-900 dark:text-white shadow-sm border-transparent dark:border-zinc-700/50' : 'border-transparent text-zinc-600 dark:text-zinc-400 hover:text-zinc-900 dark:hover:text-zinc-200'}`}
+              className={`flex-1 sm:flex-none min-h-11 px-sp-050 sm:px-sp-150 rounded-lg font-bold whitespace-nowrap transition-all text-sm border ${viewType === 'summary' ? 'bg-white dark:bg-zinc-800 text-zinc-900 dark:text-white shadow-sm border-transparent dark:border-zinc-700/50' : 'border-transparent text-zinc-600 dark:text-zinc-400 hover:text-zinc-900 dark:hover:text-zinc-200'}`}
             >
               精簡總結
             </button>
             <button
               onClick={() => pickView('lossless')}
               aria-pressed={viewType === 'lossless'}
-              className={`flex-1 sm:flex-none px-3 sm:px-4 lg:px-3 py-2 rounded-lg font-bold transition-all text-sm border ${viewType === 'lossless' ? 'bg-white dark:bg-zinc-800 text-zinc-900 dark:text-white shadow-sm border-transparent dark:border-zinc-700/50' : 'border-transparent text-zinc-600 dark:text-zinc-400 hover:text-zinc-900 dark:hover:text-zinc-200'}`}
+              className={`flex-1 sm:flex-none min-h-11 px-sp-050 sm:px-sp-150 rounded-lg font-bold whitespace-nowrap transition-all text-sm border ${viewType === 'lossless' ? 'bg-white dark:bg-zinc-800 text-zinc-900 dark:text-white shadow-sm border-transparent dark:border-zinc-700/50' : 'border-transparent text-zinc-600 dark:text-zinc-400 hover:text-zinc-900 dark:hover:text-zinc-200'}`}
             >
               段落紀錄
             </button>
@@ -215,7 +198,7 @@ export default function EpisodeViewer({ episode, prev, next }: {
               <button
                 onClick={() => pickView('clips')}
                 aria-pressed={viewType === 'clips'}
-                className={`flex-1 sm:flex-none px-3 sm:px-4 lg:px-3 py-2 rounded-lg font-bold transition-all text-sm border ${viewType === 'clips' ? 'bg-white dark:bg-zinc-800 text-zinc-900 dark:text-white shadow-sm border-transparent dark:border-zinc-700/50' : 'border-transparent text-zinc-600 dark:text-zinc-400 hover:text-zinc-900 dark:hover:text-zinc-200'}`}
+                className={`flex-1 sm:flex-none min-h-11 px-sp-050 sm:px-sp-150 rounded-lg font-bold whitespace-nowrap transition-all text-sm border ${viewType === 'clips' ? 'bg-white dark:bg-zinc-800 text-zinc-900 dark:text-white shadow-sm border-transparent dark:border-zinc-700/50' : 'border-transparent text-zinc-600 dark:text-zinc-400 hover:text-zinc-900 dark:hover:text-zinc-200'}`}
               >
                 精華
               </button>
@@ -223,7 +206,7 @@ export default function EpisodeViewer({ episode, prev, next }: {
             <button
               onClick={goTranscript}
               aria-pressed={viewType === 'transcript'}
-              className={`flex-1 sm:flex-none px-3 sm:px-4 lg:px-3 py-2 rounded-lg font-bold transition-all text-sm border ${viewType === 'transcript' ? 'bg-[#ebdfff] dark:bg-brand-purple/20 text-brand-purple shadow-sm border-transparent dark:border-brand-purple/20' : 'border-transparent text-zinc-600 dark:text-zinc-400 hover:text-zinc-900 dark:hover:text-zinc-200'}`}
+              className={`flex-1 sm:flex-none min-h-11 px-sp-050 sm:px-sp-150 rounded-lg font-bold whitespace-nowrap transition-all text-sm border ${viewType === 'transcript' ? 'bg-white dark:bg-brand-purple/20 text-brand-purple shadow-sm border-transparent dark:border-brand-purple/20' : 'border-transparent text-zinc-600 dark:text-zinc-400 hover:text-zinc-900 dark:hover:text-zinc-200'}`}
             >
               逐字稿
             </button>
@@ -231,11 +214,11 @@ export default function EpisodeViewer({ episode, prev, next }: {
 
           {/* 圖卡／文字切換；逐字稿自己有影片下方的工具列，這裡不放 */}
           {viewType !== 'transcript' && (
-            <div className="flex w-full sm:w-auto bg-zinc-100 dark:bg-zinc-950 p-1.5 rounded-xl shrink-0 min-w-min">
+            <div className="flex max-[300px]:flex-wrap w-full sm:w-auto bg-zinc-100 dark:bg-zinc-900 p-sp-050 rounded-xl">
               <button
                 onClick={() => pickCardMode(true)}
                 aria-pressed={isCardMode}
-                className={`flex-1 sm:flex-none flex items-center justify-center gap-2 px-3 sm:px-4 lg:px-3 py-2 rounded-lg font-bold transition-all text-sm border ${isCardMode ? 'bg-[#ebdfff] dark:bg-brand-purple/20 text-brand-purple shadow-sm border-transparent dark:border-brand-purple/20' : 'border-transparent text-zinc-600 dark:text-zinc-400 hover:text-zinc-900 dark:hover:text-zinc-200'}`}
+                className={`flex-1 sm:flex-none flex items-center justify-center gap-2 min-h-11 px-sp-050 sm:px-sp-150 rounded-lg font-bold whitespace-nowrap transition-all text-sm border ${isCardMode ? 'bg-white dark:bg-brand-purple/20 text-brand-purple shadow-sm border-transparent dark:border-brand-purple/20' : 'border-transparent text-zinc-600 dark:text-zinc-400 hover:text-zinc-900 dark:hover:text-zinc-200'}`}
               >
                 <LayoutGrid size={18} strokeWidth={2.5} className="shrink-0" />
                 <span className="whitespace-nowrap">圖卡</span>
@@ -243,14 +226,13 @@ export default function EpisodeViewer({ episode, prev, next }: {
               <button
                 onClick={() => pickCardMode(false)}
                 aria-pressed={!isCardMode}
-                className={`flex-1 sm:flex-none flex items-center justify-center gap-2 px-3 sm:px-4 lg:px-3 py-2 rounded-lg font-bold transition-all text-sm border ${!isCardMode ? 'bg-[#ebdfff] dark:bg-brand-purple/20 text-brand-purple shadow-sm border-transparent dark:border-brand-purple/20' : 'border-transparent text-zinc-600 dark:text-zinc-400 hover:text-zinc-900 dark:hover:text-zinc-200'}`}
+                className={`flex-1 sm:flex-none flex items-center justify-center gap-2 min-h-11 px-sp-050 sm:px-sp-150 rounded-lg font-bold whitespace-nowrap transition-all text-sm border ${!isCardMode ? 'bg-white dark:bg-brand-purple/20 text-brand-purple shadow-sm border-transparent dark:border-brand-purple/20' : 'border-transparent text-zinc-600 dark:text-zinc-400 hover:text-zinc-900 dark:hover:text-zinc-200'}`}
               >
                 <AlignLeft size={18} strokeWidth={2.5} className="shrink-0" />
                 <span className="whitespace-nowrap">文字</span>
               </button>
             </div>
           )}
-        </div>
       </div>
 
       {/* Content Area */}
@@ -281,7 +263,7 @@ export default function EpisodeViewer({ episode, prev, next }: {
 
       {/* 上一回／下一回：左舊右新，跟首頁由新到舊的順序無關，照時間軸由左往右讀 */}
       {(prev || next) && (
-        <nav aria-label="其他集數" className="mt-12 grid grid-cols-2 gap-3 sm:gap-4">
+        <nav aria-label="其他集數" className="mt-sp-800 grid grid-cols-2 gap-3 sm:gap-4">
           {[prev, next].map((ep, i) => ep ? (
             <Link
               key={ep.id}
@@ -291,7 +273,7 @@ export default function EpisodeViewer({ episode, prev, next }: {
               <span className="block text-xs font-bold tracking-wider text-zinc-500 dark:text-zinc-400">
                 {i === 0 ? `← 上一回・第 ${ep.episodeNumber} 回` : `第 ${ep.episodeNumber} 回・下一回 →`}
               </span>
-              <span className="mt-1.5 block text-sm sm:text-base font-bold leading-snug text-zinc-900 dark:text-zinc-100 line-clamp-2 transition-colors group-hover:text-brand-green">
+              <span className="mt-sp-100 block text-sm sm:text-base font-bold leading-snug text-zinc-900 dark:text-zinc-100 line-clamp-2 transition-colors group-hover:text-brand-green-ink">
                 {ep.title}
               </span>
             </Link>
