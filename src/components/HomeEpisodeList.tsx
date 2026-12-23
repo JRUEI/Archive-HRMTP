@@ -2,7 +2,7 @@
 
 import { useState, type ReactNode } from 'react';
 import Link from 'next/link';
-import { Search, X } from 'lucide-react';
+import { ChevronRight, Search, X } from 'lucide-react';
 import type { EpisodeListItem } from '@/lib/markdown';
 import { useHomeLayout } from './HomeLayoutProvider';
 
@@ -82,7 +82,7 @@ function SearchResults({ episodes, query }: { episodes: EpisodeListItem[]; query
 }
 
 // 一集一列。日期、時間軸節點、集數標籤靠格線的 items-baseline 對齊第一行字，
-// 不寫死 padding：最新一集有外框內距、其他集沒有，兩種都會自己對上
+// 不寫死 padding，標籤大小不同也會自己對上
 function EpisodeRow({ ep, isLatest, isLast, isTimeline, isDateInside, isCompact }: {
   ep: EpisodeListItem;
   isLatest: boolean;
@@ -100,7 +100,7 @@ function EpisodeRow({ ep, isLatest, isLast, isTimeline, isDateInside, isCompact 
   const contentColumn = dateColumn ? 'col-start-2 sm:col-start-3' : isTimeline ? 'col-start-2' : 'col-start-1';
 
   return (
-    <li className={`group grid items-baseline gap-x-sp-150 sm:gap-x-sp-300 ${columns}`}>
+    <li className={`group grid gap-x-sp-150 sm:gap-x-sp-300 ${columns} ${isTimeline ? 'items-baseline' : isLatest ? 'lg:col-span-2' : ''}`}>
       {dateColumn && (
         <div className={`hidden sm:block col-start-1 row-start-1 text-right text-sm font-medium tabular-nums whitespace-nowrap transition-colors group-hover:text-brand-purple ${dateColor}`}>
           {ep.date}
@@ -126,7 +126,7 @@ function EpisodeRow({ ep, isLatest, isLast, isTimeline, isDateInside, isCompact 
         </>
       )}
 
-      <div className={`row-start-1 min-w-0 ${contentColumn}`}>
+      <div className={`row-start-1 min-w-0 flex flex-col ${contentColumn}`}>
         {/* 手機或關掉時間軸時，外部日期自己一行 */}
         {!isDateInside && (
           <div className={`mb-sp-100 text-sm font-medium tabular-nums ${isTimeline ? 'sm:hidden' : ''} ${dateColor}`}>
@@ -134,36 +134,42 @@ function EpisodeRow({ ep, isLatest, isLast, isTimeline, isDateInside, isCompact 
           </div>
         )}
 
+        {/* 每集一張卡，最新一集只換顏色和標題大小；內距相同，所有文字才會共用一條左緣 */}
         <Link
           href={`/episodes/${ep.id}`}
-          className={`group/card grid gap-y-sp-100 rounded-2xl transition-colors ${
+          className={`group/card flex h-full flex-col gap-y-sp-100 rounded-2xl border p-sp-200 sm:p-sp-300 transition-colors ${
             isLatest
-              ? 'border border-brand-green/40 bg-brand-green/5 p-sp-250 sm:p-sp-400 sm:gap-y-sp-200 hover:border-brand-green'
-              : `-m-sp-150 p-sp-150 hover:bg-zinc-100 dark:hover:bg-zinc-900 ${isCompact ? '' : 'lg:grid-cols-[minmax(0,5fr)_minmax(0,6fr)] lg:gap-x-sp-400 lg:items-baseline'}`
+              ? 'border-brand-green/40 bg-brand-green/5 hover:border-brand-green'
+              : 'border-zinc-200 dark:border-zinc-800 bg-white dark:bg-zinc-900 hover:border-brand-purple'
           }`}
         >
-          <div className="col-start-1 flex flex-wrap items-center gap-sp-100 font-bold tracking-wider">
-            <span className={`rounded-full px-sp-150 py-sp-050 ${isLatest ? 'text-sm bg-brand-green-ink text-on-brand-green' : 'text-xs bg-brand-purple/10 dark:bg-zinc-800 text-brand-purple'}`}>
-              第 {ep.episodeNumber} 回
-            </span>
-            <span className={`rounded-full px-sp-150 py-sp-050 ${isLatest ? 'text-sm' : 'text-xs'} ${ep.guest ? 'bg-amber-100 text-amber-800 dark:bg-amber-500/20 dark:text-amber-300' : 'bg-blue-100 text-blue-800 dark:bg-blue-500/20 dark:text-blue-300'}`}>
-              {ep.guest ? `來賓：${ep.guest}` : '個人回'}
-            </span>
-            {isDateInside && (
-              <span className="ml-auto text-sm font-medium tracking-normal tabular-nums whitespace-nowrap text-zinc-500 dark:text-zinc-400">
-                {ep.date} {isLatest && <span className="text-xs text-brand-purple ml-sp-050">最新</span>}
+          <div className="flex items-start gap-sp-100">
+            <div className="flex min-w-0 flex-1 flex-wrap items-center gap-sp-100 font-bold tracking-wider">
+              <span className={`rounded-full px-sp-150 py-sp-050 ${isLatest ? 'text-sm bg-brand-green-ink text-on-brand-green' : 'text-xs bg-brand-purple/10 dark:bg-zinc-800 text-brand-purple'}`}>
+                第 {ep.episodeNumber} 回
               </span>
-            )}
+              <span className={`rounded-full px-sp-150 py-sp-050 ${isLatest ? 'text-sm' : 'text-xs'} ${ep.guest ? 'bg-amber-100 text-amber-800 dark:bg-amber-500/20 dark:text-amber-300' : 'bg-blue-100 text-blue-800 dark:bg-blue-500/20 dark:text-blue-300'}`}>
+                {ep.guest ? `來賓：${ep.guest}` : '個人回'}
+              </span>
+              {isDateInside && (
+                <span className={`ml-auto text-sm font-medium tracking-normal tabular-nums whitespace-nowrap dark:text-zinc-400 ${isLatest ? 'text-zinc-600' : 'text-zinc-500'}`}>
+                  {ep.date} {isLatest && <span className="text-xs text-brand-purple ml-sp-050">最新</span>}
+                </span>
+              )}
+            </div>
+            {/* 平常就看得出可以點；高度等於標籤一行，才會對齊第一行 */}
+            <ChevronRight aria-hidden="true" size={18} className={`shrink-0 text-zinc-500 dark:text-zinc-400 transition-colors group-hover/card:text-brand-green-ink ${isLatest ? 'h-7' : 'h-6'}`} />
           </div>
 
-          <h2 className={`col-start-1 font-bold text-balance wrap-anywhere text-zinc-900 dark:text-zinc-100 transition-colors group-hover/card:text-brand-green-ink ${
+          <h2 className={`font-bold text-balance wrap-anywhere text-zinc-900 dark:text-zinc-100 transition-colors group-hover/card:text-brand-green-ink ${
             isLatest && !isCompact ? 'text-2xl sm:text-[2rem] leading-snug sm:leading-snug' : 'text-xl leading-snug'
           }`}>
             {ep.title}
           </h2>
 
+          {/* trim-start：摘要開頭的『 左半是空的，不收掉會看起來縮排 */}
           {!isCompact && (
-            <p className={`line-clamp-2 max-w-[38em] leading-[1.75] text-base text-zinc-600 dark:text-zinc-400 ${isLatest ? '' : 'lg:col-start-2'}`}>
+            <p className="line-clamp-2 sm:line-clamp-3 max-w-[40em] leading-[1.75] text-base text-zinc-600 dark:text-zinc-400 [text-spacing-trim:trim-start]">
               {ep.summary || '點擊查看本集精華與完整文字紀錄。'}
             </p>
           )}
@@ -206,8 +212,9 @@ export default function HomeEpisodeList({ episodes }: { episodes: EpisodeListIte
       </div>
 
       {query.trim() ? <SearchResults episodes={episodes} query={query} /> : (
-        // 列距 24/32 是既定基準；列內只用 8，靠間距分組，不必每集都包一個框
-        <ol className="flex flex-col gap-sp-300 sm:gap-sp-400">
+        // 列距 24/32 是既定基準；卡片內只用 8。
+        // 電腦版兩欄，順序是先左右再往下；打開時間軸時線要連續，改回單欄
+        <ol className={`grid grid-cols-[minmax(0,1fr)] gap-sp-300 sm:gap-sp-400 ${isTimeline ? '' : 'lg:grid-cols-2'}`}>
           {episodes.map((ep, index) => (
             <EpisodeRow
               key={ep.id}

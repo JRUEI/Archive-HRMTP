@@ -17,15 +17,19 @@ const TIMELINE_STORAGE_KEY = 'harumatope-timeline';
 const DATE_INSIDE_STORAGE_KEY = 'harumatope-date-inside';
 const COMPACT_STORAGE_KEY = 'harumatope-compact';
 
+// 沒動過設定的人看到的樣子；SSR 也用這組，避免 hydration 不一致。
+// 日期已跟回數寫在同一行，時間軸的線和圓點沒有多給資訊，所以預設關；選單仍可打開
+const DEFAULTS = { isTimeline: false, isDateInside: true, isCompact: false };
+
 export function HomeLayoutProvider({ children }: { children: React.ReactNode }) {
   const [isTimeline, setIsTimeline] = useState(
-    () => readStoredBoolean(TIMELINE_STORAGE_KEY, true),
+    () => readStoredBoolean(TIMELINE_STORAGE_KEY, DEFAULTS.isTimeline),
   );
   const [isDateInside, setIsDateInside] = useState(
-    () => readStoredBoolean(DATE_INSIDE_STORAGE_KEY, false),
+    () => readStoredBoolean(DATE_INSIDE_STORAGE_KEY, DEFAULTS.isDateInside),
   );
   const [isCompact, setIsCompact] = useState(
-    () => readStoredBoolean(COMPACT_STORAGE_KEY, false),
+    () => readStoredBoolean(COMPACT_STORAGE_KEY, DEFAULTS.isCompact),
   );
   const mounted = useHydrated();
 
@@ -48,9 +52,10 @@ export function HomeLayoutProvider({ children }: { children: React.ReactNode }) 
     // Return default values during SSR to avoid hydration mismatch
     return (
       <HomeLayoutContext.Provider value={{ 
-        isTimeline: true, setIsTimeline: () => {}, 
-        isDateInside: false, setIsDateInside: () => {}, 
-        isCompact: false, setIsCompact: () => {} 
+        ...DEFAULTS,
+        setIsTimeline: () => {},
+        setIsDateInside: () => {},
+        setIsCompact: () => {},
       }}>
         {children}
       </HomeLayoutContext.Provider>
