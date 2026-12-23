@@ -124,7 +124,7 @@ node scripts/card-probe.mjs [輸出.json] [1-12]   # 每集一行：內容卡張
 ```bash
 npm run verify                     # lint + typecheck + build，要零 error、零 warning
 GITHUB_ACTIONS=1 npm run build     # 要能產出 out/
-grep -rl "noindex" out --include=*.html | wc -l   # 要等於 HTML 頁數（目前 20）；不加 --include 會連 RSC 的 .txt 一起算
+grep -rl "noindex" out --include=*.html | wc -l   # 要等於 HTML 頁數（目前 21）；不加 --include 會連 RSC 的 .txt 一起算
 git push
 gh run watch                       # build ✓ 且 deploy ✓
 curl -sI https://jruei.github.io/Archive-HRMTP/
@@ -134,6 +134,7 @@ curl -sI https://jruei.github.io/Archive-HRMTP/
 
 - ep04 的五列 `[工作人員]`（38:15、38:39、43:32、43:40、44:08）是照上下文判斷，字幕沒有說話者。
 - 字幕聽不出來、別回也對不上的名字寫成「……」：ep05 35:39、37:56、38:56（冰淇淋撲克的牌），ep09 09:40（字幕「しおりば葉さん」）、10:05（劇本作者，字幕「おさん」），ep10 24:01（字幕「しさん」）、24:07 與 24:15（信裡對福嶋的稱呼，字幕「徳さん」「ゆこちゃんさん」，可能是福ちゃんさん），ep12 23:38（字幕只剩「ネームさん」）。查法：`Select-String -Path content\episodes\*.md -Pattern '……' -Encoding utf8`。
+- ep17 待聽：「……」有 03:09（還有在哪裡用貼紙，字幕「あと任せでも」）、16:29 與 27:29（書籤名，後者字幕「ひおり方ロキさん」）、19:25（字幕「てんてんてん」，照唸）、29:54（第 4 盤，字幕「かの子」）、31:24（字幕「いまえば」）、41:35（字幕「炙りかこハーフ」）。照字幕寫但沒把握：書籤名ポキャポク（05:26）、朗讀劇角色名ペヌ（47:49）、36:01 的海膽（字幕「ネギトロウイカ」）。16:36～16:56 的字幕是一整塊，16:43、16:49 兩列的時間是估的。
 - たけのこの山是判斷：字幕 9 次聽成たのこの山，但慢慢唸的幾次都是たけのこの山。
 - 圖卡的 `var(--font-serif)`（標題、引用、大數字）沒有作用：`--font-serif` 寫在 globals.css 的 `@theme inline` 裡，
   實測 `:root` 上沒有這個變數，實際畫出來是無襯線字。要不要改成真的宋體由使用者決定；改了英數字寬度會變，要重量。
