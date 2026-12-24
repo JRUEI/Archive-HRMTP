@@ -5,9 +5,9 @@
 3. 每個 `\N` 視覺行以 20 字為目標。21–25 字預設警告，超過 25 字失敗；加 `--strict-length` 後，超過 20 字即失敗。
 4. 詞語庫只先做 dry-run，人工確認後才交給翻譯流程；工具不會覆寫任何檔案。
 
-```powershell
-npm run glossary:dry-run -- --input .\input.ass --episode 2
-npm run subtitles:check -- --source .\input.ass --candidate .\output.ass --strict-length
+```bash
+npm run glossary:dry-run -- --input ./input.ass --episode 2
+npm run subtitles:check -- --source ./input.ass --candidate ./output.ass --strict-length
 npm run validate:content
 ```
 

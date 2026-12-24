@@ -1,19 +1,50 @@
 // 圖卡溢出量測：逐集切到「圖卡 → 段落紀錄」與「精簡總結」，量隱藏匯出容器裡每張 1080×1920 原尺寸卡。
-// 先開 headless Chrome（--remote-debugging-port=9222）與 npm run dev，見 docs/agent-workflow.md §2。
-//   node scripts/card-probe.mjs [輸出.json] [1-12]
+// 先開 headless 瀏覽器（--remote-debugging-port=9222）與 npm run dev，見 docs/agent-workflow.md §2。
+//   [CDP_PORT=9222] node scripts/card-probe.mjs [輸出.json] [1-12]
 // 有內容卡溢出或精簡總結餘裕 < 0 時 exit 1。JSON 有每個條目的實際行數，可拿來對照 CardMode.tsx 的 lineCount。
 import { writeFileSync } from 'node:fs';
 
 const BASE = process.env.BASE || 'http://localhost:3000';
+const CDP_PORT = Number(process.env.CDP_PORT || 9222);
+if (!Number.isInteger(CDP_PORT) || CDP_PORT < 1 || CDP_PORT > 65535) {
+  console.error(`CDP_PORT 無效（收到「${process.env.CDP_PORT}」），請填入 1–65535 的整數埠號。`);
+  process.exit(1);
+}
+const CDP_ORIGIN = `http://127.0.0.1:${CDP_PORT}`;
 const OUT = process.argv[2];
 const [a, b] = (process.argv[3] || '1-12').split('-').map(Number);
 const eps = [];
 for (let i = a; i <= (b || a); i++) eps.push(i);
 
 const sleep = ms => new Promise(r => setTimeout(r, ms));
-const tab = await (await fetch('http://127.0.0.1:9222/json/new?about:blank', { method: 'PUT' })).json();
+let tab;
+try {
+  const res = await fetch(`${CDP_ORIGIN}/json/new?about:blank`, { method: 'PUT' });
+  if (!res.ok) {
+    throw new Error(`HTTP ${res.status} ${res.statusText}（該埠可能被未開啟 headless CDP 的瀏覽器或其他程序佔用）`);
+  }
+  tab = await res.json();
+  if (!tab?.webSocketDebuggerUrl || !tab?.id) {
+    throw new Error('回應缺少 webSocketDebuggerUrl 或分頁 ID');
+  }
+} catch (err) {
+  const detail = err?.cause?.message || err?.message || String(err);
+  console.error(
+    `無法連線到 CDP（${CDP_ORIGIN}）：${detail}\n` +
+    `請確認已啟動 headless 瀏覽器（--remote-debugging-port=${CDP_PORT}），或改用 CDP_PORT=<埠號> 指定其他埠。`
+  );
+  process.exit(1);
+}
 const ws = new WebSocket(tab.webSocketDebuggerUrl);
-await new Promise((res, rej) => { ws.onopen = res; ws.onerror = rej; });
+try {
+  await new Promise((res, rej) => {
+    ws.onopen = res;
+    ws.onerror = () => rej(new Error(`無法建立 CDP WebSocket 連線（${tab.webSocketDebuggerUrl}）`));
+  });
+} catch (err) {
+  console.error(`${err.message}\n請確認 headless 瀏覽器（埠 ${CDP_PORT}）仍在執行。`);
+  process.exit(1);
+}
 let seq = 0;
 const pending = new Map();
 const waiters = [];
@@ -132,6 +163,6 @@ for (const ep of eps) {
 }
 console.log(`合計：內容卡 ${total.cards}，被切開的段落 ${total.split}，有問題的集數 ${bad}`);
 if (OUT) writeFileSync(OUT, JSON.stringify(result, null, 1), 'utf8');
-await fetch(`http://127.0.0.1:9222/json/close/${tab.id}`);
+await fetch(`${CDP_ORIGIN}/json/close/${tab.id}`);
 ws.close();
 process.exitCode = bad ? 1 : 0;

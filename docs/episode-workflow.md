@@ -25,7 +25,7 @@
 
 寫好整秒時間碼之後，用日文字幕補上 0.1 秒：
 
-```powershell
+```bash
 node scripts/stamp-times.mjs epNN
 ```
 
@@ -124,14 +124,14 @@ front matter 的 `title` 寫這一回 2～3 個話題，用「、」和「與」
 | 方言 | 關西腔、三河腔 | 方言話題、口音 |
 | 雜談 | 以上都不合的話題 | 閒聊、聊天、喜好 |
 
-```powershell
+```bash
 # 看目前用過哪些標籤
-Select-String -Path content\episodes\*.md -Pattern '^### \[[^\]]+\] \[([^\]]+)\]' -Encoding utf8 | ForEach-Object { $_.Matches[0].Groups[1].Value } | Group-Object | Sort-Object Count -Descending
+perl -ne 'print "$1\n" if /^### \[[^\]]+\] \[([^\]]+)\]/' content/episodes/*.md | sort | uniq -c | sort -rn
 ```
 
 ## 檢查
 
-```powershell
+```bash
 npm run validate:content -- --strict
 ```
 

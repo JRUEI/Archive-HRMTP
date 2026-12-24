@@ -51,10 +51,11 @@ dev server 提供舊 CSS（`globals.css` 新增的 class 在 `/_next/static/.../
 - `innerWidth / 2 = 640` 是假中線，含捲軸。1280 視窗下內容欄真正的中線是 **633**。
 - 先講數字再動手。改版面前後都量，兩組數字一起報。
 
-圖卡（`CardMode.tsx`）改了字級、內文框寬、頁尾或折行估算，要重量。開好 headless Microsoft Edge Beta（埠 9222）與 `npm run dev` 後：
+圖卡（`CardMode.tsx`）改了字級、內文框寬、頁尾或折行估算，要重量。開好 headless Microsoft Edge Beta 與 `npm run dev` 後：
 
 ```bash
-node scripts/card-probe.mjs [輸出.json] [1-12]   # 每集一行：內容卡張數、被切開的段落、溢出、餘裕
+node scripts/card-probe.mjs [輸出.json] [1-12]                # 預設連 9222；每集一行：內容卡張數、被切開的段落、溢出、餘裕
+CDP_PORT=9229 node scripts/card-probe.mjs [輸出.json] [1-12]  # 改用其他 CDP 埠號時指定 CDP_PORT
 ```
 
 它逐集切到「圖卡 → 段落紀錄」與「精簡總結」，量隱藏匯出容器裡每張 1080×1920 原尺寸卡，有溢出就 exit 1。
