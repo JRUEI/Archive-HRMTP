@@ -18,12 +18,14 @@
 
 ## 2. 量測與截圖
 
-Browser pane 的截圖是全黑的，不要用。可行路徑是 headless Chrome + CDP：
+Browser pane 的截圖是全黑的，不要用。這台 Mac 沒裝 Google Chrome，改用本機已安裝的 headless Microsoft Edge Beta + CDP：
 
 ```bash
-"C:/Program Files/Google/Chrome/Application/chrome.exe" \
-  --headless=new --remote-debugging-port=9222 --user-data-dir=<scratchpad>/cdp-prof
+"/Applications/Microsoft Edge Beta.app/Contents/MacOS/Microsoft Edge Beta" \
+  --headless=new --remote-debugging-port=9222 --user-data-dir=/tmp/cdp-prof
 ```
+
+若本機已開著 Edge Beta 佔用 9222（`lsof -i :9222` 可確認），啟動時改用其他埠號（例如 `--remote-debugging-port=9229`）並對應調整 CDP 網址即可；用完記得刪除 `/tmp/cdp-prof`。
 
 然後在 Node 24 用內建 `WebSocket`（不需要裝套件）：
 
@@ -49,7 +51,7 @@ dev server 提供舊 CSS（`globals.css` 新增的 class 在 `/_next/static/.../
 - `innerWidth / 2 = 640` 是假中線，含捲軸。1280 視窗下內容欄真正的中線是 **633**。
 - 先講數字再動手。改版面前後都量，兩組數字一起報。
 
-圖卡（`CardMode.tsx`）改了字級、內文框寬、頁尾或折行估算，要重量。開好 headless Chrome 與 `npm run dev` 後：
+圖卡（`CardMode.tsx`）改了字級、內文框寬、頁尾或折行估算，要重量。開好 headless Microsoft Edge Beta（埠 9222）與 `npm run dev` 後：
 
 ```bash
 node scripts/card-probe.mjs [輸出.json] [1-12]   # 每集一行：內容卡張數、被切開的段落、溢出、餘裕
@@ -122,10 +124,9 @@ node scripts/card-probe.mjs [輸出.json] [1-12]   # 每集一行：內容卡張
 改完照這個順序，每一步都要看到結果再往下：
 
 ```bash
-npm run verify                     # lint + typecheck + build，要零 error、零 warning
-GITHUB_ACTIONS=1 npm run build     # 要能產出 out/
-grep -rl "noindex" out --include=*.html | wc -l   # 要等於 HTML 頁數（目前 21）；不加 --include 會連 RSC 的 .txt 一起算
-git push
+GITHUB_ACTIONS=1 npm run verify    # lint + typecheck + prebuild（validate:content）+ 正式版靜態匯出到 out/，要零 error、零 warning
+grep -rl "noindex" out --include="*.html" | wc -l  # 要等於 HTML 頁數（目前 21）；不加 --include 會連 RSC 的 .txt 一起算，zsh 裡 *.html 要加引號
+git push                           # 推上 main 前先取得擁有者同意
 gh run watch                       # build ✓ 且 deploy ✓
 curl -sI https://jruei.github.io/Archive-HRMTP/
 ```
@@ -133,7 +134,7 @@ curl -sI https://jruei.github.io/Archive-HRMTP/
 ## 8. 已知未解
 
 - ep04 的五列 `[工作人員]`（38:15、38:39、43:32、43:40、44:08）是照上下文判斷，字幕沒有說話者。
-- 字幕聽不出來、別回也對不上的名字寫成「……」：ep05 35:39、37:56、38:56（冰淇淋撲克的牌），ep09 09:40（字幕「しおりば葉さん」）、10:05（劇本作者，字幕「おさん」），ep10 24:01（字幕「しさん」）、24:07 與 24:15（信裡對福嶋的稱呼，字幕「徳さん」「ゆこちゃんさん」，可能是福ちゃんさん），ep12 23:38（字幕只剩「ネームさん」）。查法：`Select-String -Path content\episodes\*.md -Pattern '……' -Encoding utf8`。
+- 字幕聽不出來、別回也對不上的名字寫成「……」：ep05 35:39、37:56、38:56（冰淇淋撲克的牌），ep09 09:40（字幕「しおりば葉さん」）、10:05（劇本作者，字幕「おさん」），ep10 24:01（字幕「しさん」）、24:07 與 24:15（信裡對福嶋的稱呼，字幕「徳さん」「ゆこちゃんさん」，可能是福ちゃんさん），ep12 23:38（字幕只剩「ネームさん」）。查法：`grep -n '……' content/episodes/*.md`。
 - ep17 待聽：「……」有 03:09（還有在哪裡用貼紙，字幕「あと任せでも」）、16:29 與 27:29（書籤名，後者字幕「ひおり方ロキさん」）、19:25（字幕「てんてんてん」，照唸）、29:54（第 4 盤，字幕「かの子」）、31:24（字幕「いまえば」）、41:35（字幕「炙りかこハーフ」）。照字幕寫但沒把握：書籤名ポキャポク（05:26）、朗讀劇角色名ペヌ（47:49）、36:01 的海膽（字幕「ネギトロウイカ」）。16:36～16:56 的字幕是一整塊，16:43、16:49 兩列的時間是估的。
 - たけのこの山是判斷：字幕 9 次聽成たのこの山，但慢慢唸的幾次都是たけのこの山。
 - 圖卡的 `var(--font-serif)`（標題、引用、大數字）沒有作用：`--font-serif` 寫在 globals.css 的 `@theme inline` 裡，

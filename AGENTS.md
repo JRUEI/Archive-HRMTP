@@ -9,3 +9,9 @@ This version has breaking changes — APIs, conventions, and file structure may 
 `docs/agent-workflow.md` — 部署事實、量測與截圖做法、內容改寫的安全程序、不可亂動的地方。
 `docs/episode-workflow.md` — 集數檔（逐字稿、總結、段落、標題）的寫法；常客書籤名在 `docs/GLOSSARY.md`。改完跑 `npm run validate:content -- --strict`。
 版面比較與方案提案一律做成 `docs/demos/demo_xxx.html`，不要寫成 Markdown 報告。
+
+# 規則優先順序與界線
+
+- `.agents/AGENTS.md` 跟這份衝突時，以這份（根目錄 `AGENTS.md`）為準。
+- 推上 `main`（`git push`）前，必須先取得擁有者同意。
+- 已存在的集數檔（`content/episodes/`）要覆寫前，先問擁有者。

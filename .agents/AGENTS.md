@@ -8,9 +8,9 @@
 * **語氣要求**：回報問題時應保持中立、客觀，移除所有「鼓勵堅持」、「強硬完成」或「這很容易修復」的主觀臆測語氣。
 
 ## 2. Auto-review (人工審核點)
-在 Antigravity 系統中，為了落實安全，以下操作會強制進入 pending 狀態，等待使用者批准（Approve）或拒絕（Reject）：
-* **任何終端機指令 (`run_command`)**：包含但不限於 `npm install`、`npm run build`、`git commit` 等，AI 只能**提案**，實際執行權在使用者手上。
-* **高風險修改**：若涉及大規模重構核心架構（如更改 Next.js App Router 路由結構），AI 必須先提交 `implementation_plan.md` 供使用者審查，核准後才可修改。
+以下操作必須先取得擁有者同意（與根目錄 `AGENTS.md` 衝突時，以根目錄 `AGENTS.md` 為準）：
+* **推上 `main`**：將改動推送到 `main`（觸發 GitHub Pages 自動部署）前，必須先取得擁有者同意。
+* **高風險修改**：若涉及大規模重構核心架構（如更改 Next.js App Router 路由結構），必須先做成 `docs/demos/demo_xxx.html` 方案供擁有者審查，核准後才可修改。
 
 ## 3. 網站維護邊界
 * **不可隨意覆蓋**：更新 `content/episodes/` 內的 Markdown 廣播紀錄時，若檔案已存在，AI 必須先使用 `view_file` 讀取內容，並徵求使用者同意是否覆寫。
@@ -18,5 +18,5 @@
 * **設計系統鎖定**：本站的核心主色為「紫羅蘭色 (`#B39DDB`)」與「青蘋果綠 (`#B2FF59`)」，非經使用者明確指示，AI 不得擅自修改 `globals.css` 內的品牌色系設定。
 
 ## 4. 展現形式的絕對原則 (HTML Demo vs Markdown)
-* **嚴禁使用 Markdown 企劃書/報告**：遇到需要展示規劃、架構或資料庫概念時，**絕對禁止**產出 `implementation_plan.md` 或是任何 Markdown 格式的產出給使用者。
-* **一律使用 HTML UI 雛形**：不論是企劃展示、修改前後比對，或是概念解說，**一律且只能**透過撰寫獨立的 `demo_xxx.html` 來進行視覺化的 UI 呈現。
+* **嚴禁使用 Markdown 企劃書/報告**：遇到需要展示規劃、架構或資料庫概念時，**絕對禁止**產出 Markdown 格式的企劃書或報告給使用者。
+* **一律使用 HTML UI 雛形**：不論是企劃展示、修改前後比對，或是概念解說，**一律且只能**透過撰寫獨立的 `docs/demos/demo_xxx.html` 來進行視覺化的 UI 呈現。
