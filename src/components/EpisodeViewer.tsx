@@ -168,7 +168,7 @@ export default function EpisodeViewer({ episode, prev, next }: {
             href={episode.youtubeUrl}
             target="_blank"
             rel="noopener noreferrer"
-            className="w-full sm:w-auto lg:order-last lg:ml-auto inline-flex min-h-13 items-center gap-sp-100 rounded-xl border border-red-200 dark:border-red-500/30 bg-red-50 dark:bg-red-500/10 px-sp-200 text-sm font-bold text-zinc-900 dark:text-zinc-100 transition-colors hover:bg-red-100 dark:hover:bg-red-500/20"
+            className="w-full sm:w-auto lg:order-last lg:ml-auto inline-flex min-h-13 items-center gap-sp-100 rounded-xl border border-red-200 dark:border-red-500/30 bg-red-50 dark:bg-red-500/10 px-sp-200 text-sm font-bold text-zinc-900 dark:text-zinc-100"
           >
             <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true" className="w-5 h-5 shrink-0 text-red-500">
               <path d="M23.498 6.186a3.016 3.016 0 0 0-2.122-2.136C19.505 3.545 12 3.545 12 3.545s-7.505 0-9.377.505A3.017 3.017 0 0 0 .502 6.186C0 8.07 0 12 0 12s0 3.93.502 5.814a3.016 3.016 0 0 0 2.122 2.136c1.871.505 9.376.505 9.376.505s7.505 0 9.377-.505a3.015 3.015 0 0 0 2.122-2.136C24 15.93 24 12 24 12s0-3.93-.502-5.814zM9.545 15.568V8.432L15.818 12l-6.273 3.568z"/>
@@ -183,14 +183,14 @@ export default function EpisodeViewer({ episode, prev, next }: {
             <button
               onClick={() => pickView('summary')}
               aria-pressed={viewType === 'summary'}
-              className={`flex-1 sm:flex-none min-h-11 px-sp-050 sm:px-sp-150 rounded-lg font-bold whitespace-nowrap transition-all text-sm border ${viewType === 'summary' ? 'bg-white dark:bg-zinc-800 text-zinc-900 dark:text-white shadow-sm border-transparent dark:border-zinc-700/50' : 'border-transparent text-zinc-600 dark:text-zinc-400 hover:text-zinc-900 dark:hover:text-zinc-200'}`}
+              className={`flex-1 sm:flex-none min-h-11 px-sp-050 sm:px-sp-150 rounded-lg font-bold whitespace-nowrap transition-all text-sm border ${viewType === 'summary' ? 'bg-white dark:bg-zinc-800 text-zinc-900 dark:text-white shadow-sm border-transparent dark:border-zinc-700/50' : 'border-transparent text-zinc-600 dark:text-zinc-400'}`}
             >
               精簡總結
             </button>
             <button
               onClick={() => pickView('lossless')}
               aria-pressed={viewType === 'lossless'}
-              className={`flex-1 sm:flex-none min-h-11 px-sp-050 sm:px-sp-150 rounded-lg font-bold whitespace-nowrap transition-all text-sm border ${viewType === 'lossless' ? 'bg-white dark:bg-zinc-800 text-zinc-900 dark:text-white shadow-sm border-transparent dark:border-zinc-700/50' : 'border-transparent text-zinc-600 dark:text-zinc-400 hover:text-zinc-900 dark:hover:text-zinc-200'}`}
+              className={`flex-1 sm:flex-none min-h-11 px-sp-050 sm:px-sp-150 rounded-lg font-bold whitespace-nowrap transition-all text-sm border ${viewType === 'lossless' ? 'bg-white dark:bg-zinc-800 text-zinc-900 dark:text-white shadow-sm border-transparent dark:border-zinc-700/50' : 'border-transparent text-zinc-600 dark:text-zinc-400'}`}
             >
               段落紀錄
             </button>
@@ -198,7 +198,7 @@ export default function EpisodeViewer({ episode, prev, next }: {
               <button
                 onClick={() => pickView('clips')}
                 aria-pressed={viewType === 'clips'}
-                className={`flex-1 sm:flex-none min-h-11 px-sp-050 sm:px-sp-150 rounded-lg font-bold whitespace-nowrap transition-all text-sm border ${viewType === 'clips' ? 'bg-white dark:bg-zinc-800 text-zinc-900 dark:text-white shadow-sm border-transparent dark:border-zinc-700/50' : 'border-transparent text-zinc-600 dark:text-zinc-400 hover:text-zinc-900 dark:hover:text-zinc-200'}`}
+                className={`flex-1 sm:flex-none min-h-11 px-sp-050 sm:px-sp-150 rounded-lg font-bold whitespace-nowrap transition-all text-sm border ${viewType === 'clips' ? 'bg-white dark:bg-zinc-800 text-zinc-900 dark:text-white shadow-sm border-transparent dark:border-zinc-700/50' : 'border-transparent text-zinc-600 dark:text-zinc-400'}`}
               >
                 精華
               </button>
@@ -206,7 +206,7 @@ export default function EpisodeViewer({ episode, prev, next }: {
             <button
               onClick={goTranscript}
               aria-pressed={viewType === 'transcript'}
-              className={`flex-1 sm:flex-none min-h-11 px-sp-050 sm:px-sp-150 rounded-lg font-bold whitespace-nowrap transition-all text-sm border ${viewType === 'transcript' ? 'bg-white dark:bg-brand-purple/20 text-brand-purple shadow-sm border-transparent dark:border-brand-purple/20' : 'border-transparent text-zinc-600 dark:text-zinc-400 hover:text-zinc-900 dark:hover:text-zinc-200'}`}
+              className={`flex-1 sm:flex-none min-h-11 px-sp-050 sm:px-sp-150 rounded-lg font-bold whitespace-nowrap transition-all text-sm border ${viewType === 'transcript' ? 'bg-white dark:bg-brand-purple/20 text-brand-purple shadow-sm border-transparent dark:border-brand-purple/20' : 'border-transparent text-zinc-600 dark:text-zinc-400'}`}
             >
               逐字稿
             </button>
@@ -218,7 +218,7 @@ export default function EpisodeViewer({ episode, prev, next }: {
               <button
                 onClick={() => pickCardMode(true)}
                 aria-pressed={isCardMode}
-                className={`flex-1 sm:flex-none flex items-center justify-center gap-2 min-h-11 px-sp-050 sm:px-sp-150 rounded-lg font-bold whitespace-nowrap transition-all text-sm border ${isCardMode ? 'bg-white dark:bg-brand-purple/20 text-brand-purple shadow-sm border-transparent dark:border-brand-purple/20' : 'border-transparent text-zinc-600 dark:text-zinc-400 hover:text-zinc-900 dark:hover:text-zinc-200'}`}
+                className={`flex-1 sm:flex-none flex items-center justify-center gap-2 min-h-11 px-sp-050 sm:px-sp-150 rounded-lg font-bold whitespace-nowrap transition-all text-sm border ${isCardMode ? 'bg-white dark:bg-brand-purple/20 text-brand-purple shadow-sm border-transparent dark:border-brand-purple/20' : 'border-transparent text-zinc-600 dark:text-zinc-400'}`}
               >
                 <LayoutGrid size={18} strokeWidth={2.5} className="shrink-0" />
                 <span className="whitespace-nowrap">圖卡</span>
@@ -226,7 +226,7 @@ export default function EpisodeViewer({ episode, prev, next }: {
               <button
                 onClick={() => pickCardMode(false)}
                 aria-pressed={!isCardMode}
-                className={`flex-1 sm:flex-none flex items-center justify-center gap-2 min-h-11 px-sp-050 sm:px-sp-150 rounded-lg font-bold whitespace-nowrap transition-all text-sm border ${!isCardMode ? 'bg-white dark:bg-brand-purple/20 text-brand-purple shadow-sm border-transparent dark:border-brand-purple/20' : 'border-transparent text-zinc-600 dark:text-zinc-400 hover:text-zinc-900 dark:hover:text-zinc-200'}`}
+                className={`flex-1 sm:flex-none flex items-center justify-center gap-2 min-h-11 px-sp-050 sm:px-sp-150 rounded-lg font-bold whitespace-nowrap transition-all text-sm border ${!isCardMode ? 'bg-white dark:bg-brand-purple/20 text-brand-purple shadow-sm border-transparent dark:border-brand-purple/20' : 'border-transparent text-zinc-600 dark:text-zinc-400'}`}
               >
                 <AlignLeft size={18} strokeWidth={2.5} className="shrink-0" />
                 <span className="whitespace-nowrap">文字</span>
@@ -268,12 +268,12 @@ export default function EpisodeViewer({ episode, prev, next }: {
             <Link
               key={ep.id}
               href={`/episodes/${ep.id}`}
-              className={`group block min-w-0 rounded-2xl border border-zinc-200 dark:border-zinc-800 bg-white dark:bg-zinc-900 p-4 sm:p-5 transition-all hover:border-brand-green/30 hover:shadow-md ${i === 1 ? 'col-start-2 text-right' : ''}`}
+              className={`block min-w-0 rounded-2xl border border-zinc-200 dark:border-zinc-800 bg-white dark:bg-zinc-900 p-4 sm:p-5 ${i === 1 ? 'col-start-2 text-right' : ''}`}
             >
               <span className="block text-xs font-bold tracking-wider text-zinc-500 dark:text-zinc-400">
                 {i === 0 ? `← 上一回・第 ${ep.episodeNumber} 回` : `第 ${ep.episodeNumber} 回・下一回 →`}
               </span>
-              <span className="mt-sp-100 block text-sm sm:text-base font-bold leading-snug text-zinc-900 dark:text-zinc-100 line-clamp-2 transition-colors group-hover:text-brand-green-ink">
+              <span className="mt-sp-100 block text-sm sm:text-base font-bold leading-snug text-zinc-900 dark:text-zinc-100 line-clamp-2">
                 {ep.title}
               </span>
             </Link>

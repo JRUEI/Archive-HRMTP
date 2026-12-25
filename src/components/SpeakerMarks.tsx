@@ -217,7 +217,7 @@ export function MarkTags({ tools, i }: { tools: SpeakerTools; i: number }) {
   );
 }
 
-const btn = 'inline-flex items-center justify-center gap-1.5 h-8 px-3 rounded-[10px] border border-zinc-200 dark:border-zinc-700 bg-white dark:bg-zinc-900 text-xs font-bold text-zinc-700 dark:text-zinc-200 hover:border-zinc-400 dark:hover:border-zinc-500 transition disabled:opacity-40 disabled:cursor-not-allowed whitespace-nowrap';
+const btn = 'inline-flex items-center justify-center gap-1.5 h-8 px-3 rounded-[10px] border border-zinc-200 dark:border-zinc-700 bg-white dark:bg-zinc-900 text-xs font-bold text-zinc-700 dark:text-zinc-200 transition disabled:opacity-40 disabled:cursor-not-allowed whitespace-nowrap';
 const kbd = 'font-mono text-[11px] leading-4 px-1.5 rounded border border-zinc-300 dark:border-zinc-600 border-b-2';
 const MARK_KEYS: [MarkType, string, string][] = [['start', '[', '起點'], ['end', ']', '終點'], ['one', 'S', '單句'], ['check', '?', '待查']];
 
@@ -234,7 +234,7 @@ export function MarkButtons({ tools }: { tools: SpeakerTools }) {
           key={t}
           type="button"
           onClick={() => tools.addMark(t)}
-          className="inline-flex h-8 items-center gap-1.5 rounded-[10px] px-2 text-[13px] font-bold text-zinc-500 dark:text-zinc-400 transition hover:bg-brand-green/10 hover:text-emerald-700 dark:hover:text-brand-green whitespace-nowrap"
+          className="inline-flex h-8 items-center gap-1.5 rounded-[10px] px-2 text-[13px] font-bold text-zinc-500 dark:text-zinc-400 whitespace-nowrap"
           title={`${MK[t]}（快捷鍵 ${k}，本機才有）`}
         >
           <span className={kbd}>{k}</span>{label}
@@ -268,7 +268,7 @@ export function MarkMenu({ tools }: { tools: SpeakerTools }) {
             role="menuitemcheckbox"
             aria-checked={on}
             onClick={() => { tools.addMark(t, m.i); tools.closeMenu(); }}
-            className="flex items-center gap-2 h-9 px-2.5 rounded-lg text-xs font-bold text-zinc-700 dark:text-zinc-200 hover:bg-brand-green/10 transition-[background-color]"
+            className="flex items-center gap-2 h-9 px-2.5 rounded-lg text-xs font-bold text-zinc-700 dark:text-zinc-200"
           >
             <span className={kbd}>{k}</span>
             <span className="flex-1 text-left">{MK[t]}</span>

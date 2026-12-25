@@ -6,7 +6,7 @@ import { Play, LayoutGrid } from 'lucide-react';
 
 const nameColor = (speaker: string) => (speaker === HOST ? 'text-brand-purple' : 'text-amber-600 dark:text-amber-400');
 const pill =
-  'inline-flex items-center gap-1.5 min-h-11 px-sp-200 rounded-full text-sm font-bold border transition-colors bg-zinc-100 dark:bg-zinc-800 border-zinc-200 dark:border-zinc-700 text-zinc-700 dark:text-zinc-300 hover:bg-zinc-200 dark:hover:bg-zinc-700';
+  'inline-flex items-center gap-1.5 min-h-11 px-sp-200 rounded-full text-sm font-bold border bg-zinc-100 dark:bg-zinc-800 border-zinc-200 dark:border-zinc-700 text-zinc-700 dark:text-zinc-300';
 
 function ClipBlock({
   clip,

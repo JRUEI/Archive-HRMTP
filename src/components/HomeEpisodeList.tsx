@@ -54,11 +54,11 @@ function SearchResults({ episodes, query }: { episodes: EpisodeListItem[]; query
       <ul className="flex flex-col gap-4">
         {results.map(({ ep, hits }) => (
           <li key={ep.id} className="rounded-2xl border border-zinc-200 dark:border-zinc-800 bg-white dark:bg-zinc-900 p-4 sm:p-5">
-            <a href={`episodes/${ep.id}/`} className="group flex min-h-11 items-center gap-3">
+            <a href={`episodes/${ep.id}/`} className="flex min-h-11 items-center gap-3">
               <span className="shrink-0 rounded-full bg-brand-purple/10 dark:bg-zinc-800 px-3 py-1 text-xs font-bold tracking-wider text-brand-purple">
                 第 {ep.episodeNumber} 回
               </span>
-              <span className="min-w-0 font-bold leading-snug text-zinc-900 dark:text-zinc-100 transition-colors group-hover:text-brand-green-ink">
+              <span className="min-w-0 font-bold leading-snug text-zinc-900 dark:text-zinc-100">
                 {highlight(ep.title, re)}
               </span>
             </a>
@@ -66,7 +66,7 @@ function SearchResults({ episodes, query }: { episodes: EpisodeListItem[]; query
               <ul className="mt-sp-100 flex flex-col">
                 {hits.map((hit, i) => (
                   <li key={i}>
-                    <a href={hit.href} className="flex items-baseline gap-3 rounded-lg px-2 py-sp-150 -mx-2 transition-colors hover:bg-zinc-50 dark:hover:bg-zinc-800/50">
+                    <a href={hit.href} className="flex items-baseline gap-3 rounded-lg px-2 py-sp-150 -mx-2">
                       <span className="shrink-0 w-16 sm:w-20 truncate text-xs font-bold text-zinc-500 dark:text-zinc-400">{highlight(hit.label, re)}</span>
                       <span className="min-w-0 text-sm leading-relaxed text-zinc-700 dark:text-zinc-300">{highlight(hit.text, re)}</span>
                     </a>
@@ -100,9 +100,9 @@ function EpisodeRow({ ep, isLatest, isLast, isTimeline, isDateInside, isCompact 
   const contentColumn = dateColumn ? 'col-start-2 sm:col-start-3' : isTimeline ? 'col-start-2' : 'col-start-1';
 
   return (
-    <li className={`group grid gap-x-sp-150 sm:gap-x-sp-300 ${columns} ${isTimeline ? 'items-baseline' : isLatest ? 'lg:col-span-2' : ''}`}>
+    <li className={`grid gap-x-sp-150 sm:gap-x-sp-300 ${columns} ${isTimeline ? 'items-baseline' : isLatest ? 'lg:col-span-2' : ''}`}>
       {dateColumn && (
-        <div className={`hidden sm:block col-start-1 row-start-1 text-right text-sm font-medium tabular-nums whitespace-nowrap transition-colors group-hover:text-brand-purple ${dateColor}`}>
+        <div className={`hidden sm:block col-start-1 row-start-1 text-right text-sm font-medium tabular-nums whitespace-nowrap ${dateColor}`}>
           {ep.date}
         </div>
       )}
@@ -120,7 +120,7 @@ function EpisodeRow({ ep, isLatest, isLast, isTimeline, isDateInside, isCompact 
           {/* 節點：看不見的字元提供基線，圓點置中在那一行 */}
           <div aria-hidden="true" className={`relative row-start-1 text-center text-sm before:content-['|'] before:invisible ${axisColumn}`}>
             <span className={`absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2 rounded-full ring-4 ring-white dark:ring-zinc-950 transition-colors ${
-              isLatest ? 'h-5 w-5 bg-brand-green' : 'h-3 w-3 bg-zinc-300 dark:bg-zinc-600 group-hover:bg-brand-purple'
+              isLatest ? 'h-5 w-5 bg-brand-green' : 'h-3 w-3 bg-zinc-300 dark:bg-zinc-600'
             }`} />
           </div>
         </>
@@ -137,10 +137,10 @@ function EpisodeRow({ ep, isLatest, isLast, isTimeline, isDateInside, isCompact 
         {/* 每集一張卡，最新一集只換顏色和標題大小；內距相同，所有文字才會共用一條左緣 */}
         <Link
           href={`/episodes/${ep.id}`}
-          className={`group/card flex h-full flex-col gap-y-sp-100 rounded-2xl border p-sp-200 sm:p-sp-300 transition-colors ${
+          className={`flex h-full flex-col gap-y-sp-100 rounded-2xl border p-sp-200 sm:p-sp-300 transition-colors ${
             isLatest
-              ? 'border-brand-green/40 bg-brand-green/5 hover:border-brand-green'
-              : 'border-zinc-200 dark:border-zinc-800 bg-white dark:bg-zinc-900 hover:border-brand-purple'
+              ? 'border-brand-green/40 bg-brand-green/5'
+              : 'border-zinc-200 dark:border-zinc-800 bg-white dark:bg-zinc-900'
           }`}
         >
           <div className="flex items-start gap-sp-100">
@@ -158,10 +158,10 @@ function EpisodeRow({ ep, isLatest, isLast, isTimeline, isDateInside, isCompact 
               )}
             </div>
             {/* 平常就看得出可以點；高度等於標籤一行，才會對齊第一行 */}
-            <ChevronRight aria-hidden="true" size={18} className={`shrink-0 text-zinc-500 dark:text-zinc-400 transition-colors group-hover/card:text-brand-green-ink ${isLatest ? 'h-7' : 'h-6'}`} />
+            <ChevronRight aria-hidden="true" size={18} className={`shrink-0 text-zinc-500 dark:text-zinc-400 ${isLatest ? 'h-7' : 'h-6'}`} />
           </div>
 
-          <h2 className={`font-bold text-balance wrap-anywhere text-zinc-900 dark:text-zinc-100 transition-colors group-hover/card:text-brand-green-ink ${
+          <h2 className={`font-bold text-balance wrap-anywhere text-zinc-900 dark:text-zinc-100 ${
             isLatest && !isCompact ? 'text-2xl sm:text-[2rem] leading-snug sm:leading-snug' : 'text-xl leading-snug'
           }`}>
             {ep.title}
@@ -204,7 +204,7 @@ export default function HomeEpisodeList({ episodes }: { episodes: EpisodeListIte
             onClick={() => setQuery('')}
             aria-label="清除搜尋"
             title="清除搜尋"
-            className="absolute right-0.5 top-1/2 -translate-y-1/2 flex h-11 w-11 items-center justify-center rounded-full text-zinc-400 hover:text-zinc-600 dark:hover:text-zinc-200"
+            className="absolute right-0.5 top-1/2 -translate-y-1/2 flex h-11 w-11 items-center justify-center rounded-full text-zinc-400"
           >
             <X size={16} />
           </button>

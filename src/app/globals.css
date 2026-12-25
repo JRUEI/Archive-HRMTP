@@ -68,6 +68,43 @@
   100% { transform: scale(1); }
 }
 
+/* 字幕面板的拉桿：瀏覽器內建的樣式游標移過去會變色，所以軌道和圓鈕自己畫。
+   --p 是目前值的比例（0–1）；圓鈕寬 16px，中心從 8px 走到 100% − 8px，塗色的部分要跟著它 */
+.range-flat {
+  appearance: none;
+  background: transparent;
+  --track: linear-gradient(
+    to right,
+    var(--color-brand-green) calc(8px + (100% - 16px) * var(--p)),
+    color-mix(in srgb, var(--foreground) 22%, transparent) 0
+  );
+}
+.range-flat::-webkit-slider-runnable-track {
+  height: 6px;
+  border-radius: 3px;
+  background: var(--track);
+}
+.range-flat::-moz-range-track {
+  height: 6px;
+  border-radius: 3px;
+  background: var(--track);
+}
+.range-flat::-webkit-slider-thumb {
+  appearance: none;
+  width: 16px;
+  height: 16px;
+  margin-top: -5px;
+  border-radius: 50%;
+  background: var(--color-brand-green);
+}
+.range-flat::-moz-range-thumb {
+  width: 16px;
+  height: 16px;
+  border: 0;
+  border-radius: 50%;
+  background: var(--color-brand-green);
+}
+
 /* 手機橫向放大：iPhone 的瀏覽器沒有元素全螢幕，只能自己把播放器鋪滿視窗。
    沒套 @layer，所以壓得過播放器上的 aspect-video／圓角／邊框。
    直拿時寬高對調再轉 90°（左上角為軸、右移一個視窗寬），橫拿時直接鋪滿；實體轉動手機時 media query 自己切換 */
@@ -111,6 +148,7 @@
    輸入框各自有 focus 樣式，不在此列；設定選單的開關是藏起來的 checkbox，外框畫在整列 label 上 */
 @layer base {
   :where(a, button, summary, [tabindex]):focus-visible,
+  .range-flat:focus-visible,
   label:has(input.sr-only:focus-visible) {
     outline: 2px solid var(--color-brand-purple);
     outline-offset: 2px;

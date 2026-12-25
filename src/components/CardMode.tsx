@@ -70,6 +70,9 @@ const CARD_STYLES = {
   }),
 } as const;
 
+const PAGE_BTN =
+  'relative inline-flex size-8 shrink-0 items-center justify-center rounded-full border border-zinc-200/50 bg-zinc-100 text-zinc-700 shadow-sm after:absolute after:-inset-1.5 disabled:cursor-not-allowed disabled:opacity-40 dark:border-zinc-800/50 dark:bg-zinc-900 dark:text-zinc-300';
+
 // --- Color System Mapping ---
 const getTagStyle = (isDark: boolean) => {
   return {
@@ -743,7 +746,7 @@ export default function CardMode({ episode, view, startClip, onSeekSection }: { 
               {/* Close Button (top-right) */}
               <button 
                 onClick={() => setIsFullscreen(false)}
-                className="pointer-events-auto bg-zinc-900/90 hover:bg-zinc-800 text-white p-2.5 rounded-full transition-all border border-zinc-700/60 shadow-lg hover:scale-105 active:scale-95"
+                className="pointer-events-auto bg-zinc-900/90 text-white p-2.5 rounded-full transition-all border border-zinc-700/60 shadow-lg active:scale-95"
                 title="關閉放大 (ESC)"
                 aria-label="Close fullscreen"
               >
@@ -755,7 +758,7 @@ export default function CardMode({ episode, view, startClip, onSeekSection }: { 
             {currentIndex > 0 && (
               <button 
                 onClick={(e) => { e.stopPropagation(); handlePrev(); }}
-                className="hidden sm:flex absolute left-4 lg:left-8 top-1/2 -translate-y-1/2 z-[10000] bg-zinc-900/80 hover:bg-zinc-800 text-white p-3.5 rounded-full transition-all border border-zinc-700/60 shadow-xl hover:scale-110 active:scale-95"
+                className="hidden sm:flex absolute left-4 lg:left-8 top-1/2 -translate-y-1/2 z-[10000] bg-zinc-900/80 text-white p-3.5 rounded-full transition-all border border-zinc-700/60 shadow-xl active:scale-95"
                 aria-label="上一張"
               >
                 <ChevronLeft size={24} />
@@ -764,7 +767,7 @@ export default function CardMode({ episode, view, startClip, onSeekSection }: { 
             {currentIndex < cardsToRender.length - 1 && (
               <button 
                 onClick={(e) => { e.stopPropagation(); handleNext(); }}
-                className="hidden sm:flex absolute right-4 lg:right-8 top-1/2 -translate-y-1/2 z-[10000] bg-zinc-900/80 hover:bg-zinc-800 text-white p-3.5 rounded-full transition-all border border-zinc-700/60 shadow-xl hover:scale-110 active:scale-95"
+                className="hidden sm:flex absolute right-4 lg:right-8 top-1/2 -translate-y-1/2 z-[10000] bg-zinc-900/80 text-white p-3.5 rounded-full transition-all border border-zinc-700/60 shadow-xl active:scale-95"
                 aria-label="下一張"
               >
                 <ChevronRight size={24} />
@@ -816,7 +819,7 @@ export default function CardMode({ episode, view, startClip, onSeekSection }: { 
               <button
                 type="button"
                 onClick={() => onSeekSection(currentCard.time ?? '')}
-                className="flex items-center gap-1.5 px-3 py-1.5 bg-zinc-100 hover:bg-zinc-200 dark:bg-zinc-900 dark:hover:bg-zinc-800 text-zinc-700 dark:text-zinc-300 rounded-full font-bold font-mono tabular-nums text-xs transition-all shadow-sm border border-zinc-200/50 dark:border-zinc-800/50 hover:scale-105 active:scale-95"
+                className="flex items-center gap-1.5 px-3 py-1.5 bg-zinc-100 dark:bg-zinc-900 text-zinc-700 dark:text-zinc-300 rounded-full font-bold font-mono tabular-nums text-xs transition-all shadow-sm border border-zinc-200/50 dark:border-zinc-800/50 active:scale-95"
                 aria-label={`跳到逐字稿 ${currentCard.time}，從這一段開始播`}
                 title="跳到逐字稿這一段，從這裡開始播"
               >
@@ -825,13 +828,20 @@ export default function CardMode({ episode, view, startClip, onSeekSection }: { 
               </button>
             )}
           </div>
-          <div className="shrink-0 text-zinc-500 dark:text-zinc-400 font-bold bg-zinc-100 dark:bg-zinc-900 px-4 py-1.5 rounded-full text-xs sm:text-sm border border-zinc-200/50 dark:border-zinc-800/50 shadow-sm tracking-wider">
+          {/* 翻頁鈕一直看得到，不蓋在卡片上；看得到的圓 32，前後各多 6 的感應區湊到 44 */}
+          <button type="button" onClick={handlePrev} disabled={currentIndex === 0} aria-label="上一張" className={PAGE_BTN}>
+            <ChevronLeft size={18} aria-hidden="true" />
+          </button>
+          <div className="mx-sp-100 shrink-0 text-zinc-500 dark:text-zinc-400 font-bold bg-zinc-100 dark:bg-zinc-900 px-4 py-1.5 rounded-full text-xs sm:text-sm border border-zinc-200/50 dark:border-zinc-800/50 shadow-sm tracking-wider">
             {Math.min(currentIndex + 1, cardsToRender.length)} / {cardsToRender.length}
           </div>
+          <button type="button" onClick={handleNext} disabled={currentIndex >= cardsToRender.length - 1} aria-label="下一張" className={PAGE_BTN}>
+            <ChevronRight size={18} aria-hidden="true" />
+          </button>
           <div className="flex-1 flex justify-end">
           <button 
             onClick={() => setIsFullscreen(true)}
-            className="flex items-center gap-1.5 px-3 py-1.5 bg-zinc-100 hover:bg-zinc-200 dark:bg-zinc-900 dark:hover:bg-zinc-800 text-zinc-700 dark:text-zinc-300 rounded-full font-bold text-xs transition-all shadow-sm border border-zinc-200/50 dark:border-zinc-800/50 hover:scale-105 active:scale-95"
+            className="flex items-center gap-1.5 px-3 py-1.5 bg-zinc-100 dark:bg-zinc-900 text-zinc-700 dark:text-zinc-300 rounded-full font-bold text-xs transition-all shadow-sm border border-zinc-200/50 dark:border-zinc-800/50 active:scale-95"
             aria-label="放大全螢幕"
             title="放大全螢幕檢視"
           >
@@ -844,7 +854,7 @@ export default function CardMode({ episode, view, startClip, onSeekSection }: { 
         {/* The viewport container that scales down the 1080x1920 card */}
         <div 
           ref={containerRef}
-          className="relative w-full aspect-[9/16] box-content bg-zinc-950 dark:bg-zinc-950 rounded-xl sm:rounded-3xl shadow-2xl border-4 border-zinc-800 dark:border-zinc-800 overflow-hidden flex items-center justify-center select-none group"
+          className="relative w-full aspect-[9/16] box-content bg-zinc-950 dark:bg-zinc-950 rounded-xl sm:rounded-3xl shadow-2xl border-4 border-zinc-800 dark:border-zinc-800 overflow-hidden flex items-center justify-center select-none"
           onTouchStart={handleTouchStart}
           onTouchMove={handleTouchMove}
           onTouchEnd={handleTouchEndAction}
@@ -853,18 +863,6 @@ export default function CardMode({ episode, view, startClip, onSeekSection }: { 
           <div className="absolute inset-y-0 left-0 w-1/6 z-50 cursor-w-resize" onClick={(e) => { e.stopPropagation(); handlePrev(); }} />
           <div className="absolute inset-y-0 right-0 w-1/6 z-50 cursor-e-resize" onClick={(e) => { e.stopPropagation(); handleNext(); }} />
           
-          {/* Visual Arrows (Only show on hover for better immersion) */}
-          {currentIndex > 0 && (
-            <div className="absolute left-4 top-1/2 -translate-y-1/2 z-40 bg-black/50 p-3 rounded-full text-white opacity-0 group-hover:opacity-100 transition-opacity pointer-events-none">
-              <ChevronLeft size={28} />
-            </div>
-          )}
-          {currentIndex < cardsToRender.length - 1 && (
-            <div className="absolute right-4 top-1/2 -translate-y-1/2 z-40 bg-black/50 p-3 rounded-full text-white opacity-0 group-hover:opacity-100 transition-opacity pointer-events-none">
-              <ChevronRight size={28} />
-            </div>
-          )}
-
           {/* Scaled Container. We use a container that is exactly 1080x1920, and scale it down to fit the parent. */}
           <div className="absolute top-0 left-0 origin-top-left w-[1080px] h-[1920px] transition-opacity duration-300" 
                style={{ transform: `scale(${scale})`, opacity: scale > 0 ? 1 : 0 }}
@@ -899,7 +897,7 @@ export default function CardMode({ episode, view, startClip, onSeekSection }: { 
       <div className="w-full mt-8 border border-zinc-200 dark:border-zinc-800 rounded-xl overflow-hidden bg-white dark:bg-zinc-900 shadow-sm">
         <button 
           onClick={() => setIsDownloadOpen(!isDownloadOpen)}
-          className="w-full flex justify-between items-center p-4 bg-zinc-50 dark:bg-zinc-900/50 hover:bg-zinc-100 dark:hover:bg-zinc-800 transition-colors"
+          className="w-full flex justify-between items-center p-4 bg-zinc-50 dark:bg-zinc-900/50"
         >
           <div className="flex items-center gap-3">
             <div className="bg-brand-green/20 text-brand-green p-2 rounded-lg">
@@ -922,7 +920,7 @@ export default function CardMode({ episode, view, startClip, onSeekSection }: { 
             <button 
               onClick={downloadAllCards}
               disabled={isDownloading}
-              className="w-full flex justify-center items-center gap-2 bg-brand-green hover:bg-emerald-500 text-zinc-950 px-6 py-3.5 rounded-xl font-bold transition-all disabled:opacity-50 disabled:cursor-not-allowed shadow-md hover:shadow-lg hover:-translate-y-0.5"
+              className="w-full flex justify-center items-center gap-2 bg-brand-green text-zinc-950 px-6 py-3.5 rounded-xl font-bold transition-all disabled:opacity-50 disabled:cursor-not-allowed shadow-md"
             >
               {isDownloading ? (
                 <>

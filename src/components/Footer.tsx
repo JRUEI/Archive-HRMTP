@@ -20,7 +20,7 @@ export default function Footer() {
               href="https://github.com/JRUEI/Archive-HRMTP"
               target="_blank"
               rel="noopener noreferrer"
-              className="self-start sm:self-auto inline-flex min-h-11 items-center gap-2 px-4 py-2 rounded-full text-sm font-medium border border-zinc-200 dark:border-zinc-800 bg-zinc-100 dark:bg-zinc-900 text-zinc-600 dark:text-zinc-400 hover:text-brand-purple dark:hover:text-brand-purple hover:border-brand-purple/40 dark:hover:border-brand-purple/40 transition-all shadow-sm hover:shadow-md hover:-translate-y-0.5"
+              className="self-start sm:self-auto inline-flex min-h-11 items-center gap-2 px-4 py-2 rounded-full text-sm font-medium border border-zinc-200 dark:border-zinc-800 bg-zinc-100 dark:bg-zinc-900 text-zinc-600 dark:text-zinc-400 shadow-sm"
             >
               <GithubIcon size={16} />
               原始碼 · GitHub
@@ -39,7 +39,7 @@ export default function Footer() {
                   href="https://github.com/JRUEI/Archive-HRMTP/issues"
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="text-brand-purple hover:underline underline-offset-4 font-medium"
+                  className="text-brand-purple underline underline-offset-4 font-medium"
                 >
                   GitHub Issue
                 </a>{' '}

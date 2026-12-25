@@ -11,7 +11,7 @@ import {
   SUBTITLE_STORAGE_KEY,
   type SubtitleState,
 } from '@/lib/subtitle';
-import { Search, X, FileText, Crosshair, Clock, RectangleHorizontal } from 'lucide-react';
+import { Check, Search, X, FileText, Crosshair, Clock, RectangleHorizontal } from 'lucide-react';
 import { useSpeakerTools, SpeakerPanel, MarkTags, MarkButtons, MarkMenu } from './SpeakerMarks';
 import SubtitleOverlay from './SubtitleOverlay';
 import SubtitleToolbar, { BAR_BTN, LABEL, SwitchTrack } from './SubtitleToolbar';
@@ -645,7 +645,7 @@ export default function TranscriptMode({ episode, active = true, onReturn, seekR
                   aria-label="時間標"
                   title="顯示／隱藏每句前面的時間"
                   onClick={() => handleTimeChange(!showTime)}
-                  className="inline-flex h-6 shrink-0 items-center gap-1 rounded-[10px] px-1 text-[13px] font-bold text-zinc-700 transition hover:bg-brand-green/10 dark:text-zinc-200 sm:gap-1.5 sm:px-2"
+                  className="inline-flex h-6 shrink-0 items-center gap-1 rounded-[10px] px-1 text-[13px] font-bold text-zinc-700 dark:text-zinc-200 sm:gap-1.5 sm:px-2"
                 >
                   <Clock size={14} aria-hidden="true" />
                   <span className="max-sm:hidden">時間</span>
@@ -664,7 +664,7 @@ export default function TranscriptMode({ episode, active = true, onReturn, seekR
                       className={`px-2 py-0.5 rounded-md font-mono text-xs font-bold transition-all ${
                         groupSize === num
                           ? `${SOLID_ACCENT} shadow-sm`
-                          : 'text-zinc-500 dark:text-zinc-400 hover:text-zinc-900 dark:hover:text-white'
+                          : 'text-zinc-500 dark:text-zinc-400'
                       }`}
                       title={`字幕群顯示 ${num} 句`}
                     >
@@ -691,7 +691,7 @@ export default function TranscriptMode({ episode, active = true, onReturn, seekR
                     onClick={() => seekTo(line.seconds, line.index)}
                     onContextMenu={(e) => speakerTools.openMenu(e, line.index)}
                     title="點擊跳轉影片至此秒數"
-                    className={`group w-full text-left py-2.5 sm:py-3 px-2 sm:px-3 grid sm:grid-cols-[auto_minmax(0,1fr)] items-start ${showTime ? 'sm:gap-x-3' : ''} rounded-xl cursor-pointer hover:bg-zinc-100/60 dark:hover:bg-zinc-800/40 transition-[background-color] duration-200`}
+                    className={`w-full text-left py-2.5 sm:py-3 px-2 sm:px-3 grid sm:grid-cols-[auto_minmax(0,1fr)] items-start ${showTime ? 'sm:gap-x-3' : ''} rounded-xl cursor-pointer`}
                   >
                     {/* button 裡只能放 phrasing content，所以這幾層都是 span */}
                     <span className="sm:col-start-2 flex items-center gap-2 mb-1 empty:hidden">
@@ -710,7 +710,7 @@ export default function TranscriptMode({ episode, active = true, onReturn, seekR
                         對到內文第一行；sm:top-[…] 是字型字面中心的校正值，換字型或字級要重量 */}
                     <span
                       className={showTime
-                        ? 'max-sm:hidden sm:col-start-1 sm:flex sm:h-[26px] sm:w-(--time-w) sm:shrink-0 sm:items-center sm:relative sm:top-[1px] font-mono text-xs tabular-nums text-zinc-400 dark:text-zinc-500 transition-colors group-hover:text-emerald-700 dark:group-hover:text-brand-green'
+                        ? 'max-sm:hidden sm:col-start-1 sm:flex sm:h-[26px] sm:w-(--time-w) sm:shrink-0 sm:items-center sm:relative sm:top-[1px] font-mono text-xs tabular-nums text-zinc-400 dark:text-zinc-500'
                         : 'sr-only'}
                       style={{ '--time-w': `${timeCh}ch` } as CSSProperties}
                     >
@@ -744,10 +744,10 @@ export default function TranscriptMode({ episode, active = true, onReturn, seekR
         <button
           type="button"
           onClick={scrollToTheaterView}
-          className="bg-white/95 dark:bg-zinc-900/95 hover:bg-brand-green/10 text-emerald-700 dark:text-brand-green font-bold p-2.5 sm:p-3 rounded-2xl shadow-xl flex flex-col items-center gap-1.5 transition-all hover:scale-110 border border-brand-green/30 backdrop-blur group"
+          className="bg-white/95 dark:bg-zinc-900/95 text-emerald-700 dark:text-brand-green font-bold p-2.5 sm:p-3 rounded-2xl shadow-xl flex flex-col items-center gap-1.5 border border-brand-green/30 backdrop-blur"
           title="畫面定位：一鍵平滑滾動畫面對齊至播放器與字幕"
         >
-          <Crosshair size={18} className="transition group-hover:rotate-45" />
+          <Crosshair size={18} />
           <span className="text-[13px] tracking-wider [writing-mode:vertical-lr] font-bold">
             畫面定位
           </span>
@@ -757,10 +757,10 @@ export default function TranscriptMode({ episode, active = true, onReturn, seekR
         <button
           type="button"
           onClick={() => setIsDrawerOpen(true)}
-          className={`font-bold px-2.5 sm:px-3 py-3 sm:py-3.5 rounded-2xl shadow-2xl flex flex-col items-center gap-1.5 transition-all hover:scale-110 group ${SOLID_ACCENT}`}
+          className={`font-bold px-2.5 sm:px-3 py-3 sm:py-3.5 rounded-2xl shadow-2xl flex flex-col items-center gap-1.5 ${SOLID_ACCENT}`}
           title="展開逐字稿抽屜 (支援全文搜尋)"
         >
-          <FileText size={18} className="transition group-hover:rotate-6" />
+          <FileText size={18} />
           <span className="text-[13px] tracking-wider [writing-mode:vertical-lr] font-black">
             逐字稿抽屜
           </span>
@@ -802,7 +802,7 @@ export default function TranscriptMode({ episode, active = true, onReturn, seekR
               type="button"
               onClick={scrollToActive}
               disabled={activeIndex < 0}
-              className="flex items-center gap-1.5 text-xs font-bold bg-emerald-50 dark:bg-emerald-950/50 hover:bg-emerald-100 dark:hover:bg-emerald-900/60 text-emerald-700 dark:text-emerald-300 px-2.5 py-1.5 rounded-lg border border-emerald-200 dark:border-emerald-800/60 transition disabled:opacity-40 disabled:cursor-not-allowed shadow-sm hover:scale-105 active:scale-95"
+              className="flex items-center gap-1.5 text-xs font-bold bg-emerald-50 dark:bg-emerald-950/50 text-emerald-700 dark:text-emerald-300 px-2.5 py-1.5 rounded-lg border border-emerald-200 dark:border-emerald-800/60 transition disabled:opacity-40 disabled:cursor-not-allowed shadow-sm active:scale-95"
               title="立即定位滾動至目前播放句"
             >
               <Crosshair size={13} />
@@ -815,15 +815,24 @@ export default function TranscriptMode({ episode, active = true, onReturn, seekR
                 type="checkbox"
                 checked={autoScroll}
                 onChange={(e) => setAutoScroll(e.target.checked)}
-                className="w-3.5 h-3.5 rounded text-emerald-500 focus:ring-emerald-400 bg-zinc-100 dark:bg-zinc-800 border-zinc-300 dark:border-zinc-700"
+                className="sr-only"
               />
+              {/* 自己畫方框：瀏覽器內建的 checkbox 游標移過去會變色 */}
+              <span
+                aria-hidden="true"
+                className={`inline-flex size-3.5 shrink-0 items-center justify-center rounded border ${
+                  autoScroll ? 'border-emerald-600 bg-emerald-600 text-white' : 'border-zinc-400 dark:border-zinc-500'
+                }`}
+              >
+                {autoScroll && <Check size={10} strokeWidth={4} />}
+              </span>
               <span>跟隨播放</span>
             </label>
 
             {/* 關閉按鈕 */}
             <button
               onClick={() => setIsDrawerOpen(false)}
-              className="p-1.5 rounded-xl text-zinc-400 hover:text-zinc-900 dark:hover:text-white hover:bg-zinc-100 dark:hover:bg-zinc-800 transition"
+              className="p-1.5 rounded-xl text-zinc-400"
               title="關閉抽屜 (Esc)"
             >
               <X size={18} />
@@ -845,7 +854,7 @@ export default function TranscriptMode({ episode, active = true, onReturn, seekR
             {searchKeyword ? (
               <button
                 onClick={() => setSearchKeyword('')}
-                className="absolute right-3 top-1/2 -translate-y-1/2 text-xs text-zinc-400 hover:text-zinc-600 dark:hover:text-zinc-200 p-1"
+                className="absolute right-3 top-1/2 -translate-y-1/2 text-xs text-zinc-400 p-1"
                 title="清除搜尋"
               >
                 <X size={14} />
@@ -861,7 +870,7 @@ export default function TranscriptMode({ episode, active = true, onReturn, seekR
               <span>找到 {filteredLines.length} 句包含「{searchKeyword}」</span>
               <button
                 onClick={() => setSearchKeyword('')}
-                className="text-emerald-600 dark:text-emerald-400 hover:underline"
+                className="text-emerald-600 dark:text-emerald-400 underline underline-offset-4"
               >
                 清除篩選
               </button>
@@ -886,10 +895,10 @@ export default function TranscriptMode({ episode, active = true, onReturn, seekR
                 }}
                 onClick={() => seekTo(line.seconds, line.index)}
                 onContextMenu={(e) => speakerTools.openMenu(e, line.index)}
-                className={`group flex items-start gap-3 sm:gap-4 p-3.5 sm:p-4 rounded-2xl cursor-pointer transition-all duration-200 border ${
+                className={`flex items-start gap-3 sm:gap-4 p-3.5 sm:p-4 rounded-2xl cursor-pointer transition-all duration-200 border ${
                   isActive
                     ? 'border-emerald-500 dark:border-emerald-400 bg-emerald-50/90 dark:bg-emerald-500/10 shadow-[0_0_16px_rgba(52,211,153,0.12)]'
-                    : 'border-transparent hover:border-zinc-200 dark:hover:border-zinc-800 hover:bg-zinc-50 dark:hover:bg-zinc-800/40'
+                    : 'border-transparent'
                 }`}
               >
                 {/* 時間戳 */}
@@ -897,7 +906,7 @@ export default function TranscriptMode({ episode, active = true, onReturn, seekR
                   className={`${TIME_TAG} ${hideName ? 'sm:mt-0.5' : ''} ${
                     isActive
                       ? 'bg-emerald-500 text-white dark:bg-emerald-400 dark:text-zinc-950 border-transparent'
-                      : 'bg-zinc-100 dark:bg-zinc-800 text-zinc-500 dark:text-zinc-400 border-transparent group-hover:bg-emerald-500 group-hover:text-white dark:group-hover:bg-emerald-400 dark:group-hover:text-zinc-950'
+                      : 'bg-zinc-100 dark:bg-zinc-800 text-zinc-500 dark:text-zinc-400 border-transparent'
                   }`}
                   title="點擊跳轉影片至此秒數"
                 >
@@ -917,7 +926,7 @@ export default function TranscriptMode({ episode, active = true, onReturn, seekR
                         isHost
                           ? 'bg-purple-500/10 text-brand-purple border-purple-500/20'
                           : 'bg-amber-500/10 text-amber-600 dark:text-amber-400 border-amber-500/20'
-                      } ${speakerTools.enabled ? 'hover:border-dashed hover:border-current' : ''}`}
+                      } ${speakerTools.enabled ? 'cursor-pointer border-dashed' : ''}`}
                     >
                       {line.speaker}
                     </span>}
@@ -926,7 +935,7 @@ export default function TranscriptMode({ episode, active = true, onReturn, seekR
                   <p className={`text-sm sm:text-base leading-relaxed m-0 transition-colors ${
                     isActive
                       ? 'text-zinc-950 dark:text-zinc-50 font-medium'
-                      : 'text-zinc-700 dark:text-zinc-300 group-hover:text-zinc-900 dark:group-hover:text-zinc-100'
+                      : 'text-zinc-700 dark:text-zinc-300'
                   }`}>
                     {searchKeyword ? (
                       highlightText(line.text, searchKeyword)
@@ -952,7 +961,7 @@ export default function TranscriptMode({ episode, active = true, onReturn, seekR
             <button
               type="button"
               onClick={scrollToActive}
-              className="flex items-center gap-2 bg-emerald-500 hover:bg-emerald-400 active:scale-95 text-zinc-950 px-4 py-2.5 rounded-full font-bold text-xs shadow-2xl transition-all hover:scale-105 border border-emerald-200 dark:border-emerald-300/50"
+              className="flex items-center gap-2 bg-emerald-500 active:scale-95 text-zinc-950 px-4 py-2.5 rounded-full font-bold text-xs shadow-2xl transition-all border border-emerald-200 dark:border-emerald-300/50"
               title="立即平滑滾動定位至目前播放句"
             >
               <Crosshair size={14} className="text-zinc-950" />
@@ -968,7 +977,7 @@ export default function TranscriptMode({ episode, active = true, onReturn, seekR
       <button
         type="button"
         onClick={onReturn}
-        className={`fixed bottom-5 right-4 sm:right-5 z-40 flex items-center gap-2 px-4 py-2.5 rounded-full font-bold text-xs shadow-2xl transition-all hover:scale-105 active:scale-95 ${SOLID_ACCENT}`}
+        className={`fixed bottom-5 right-4 sm:right-5 z-40 flex items-center gap-2 px-4 py-2.5 rounded-full font-bold text-xs shadow-2xl transition-all active:scale-95 ${SOLID_ACCENT}`}
         title="回到逐字稿與播放器"
       >
         <FileText size={14} className="shrink-0" />

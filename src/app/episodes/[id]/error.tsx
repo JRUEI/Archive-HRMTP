@@ -27,7 +27,7 @@ export default function Error({
         )}
         <button
           onClick={() => reset()}
-          className="w-full bg-brand-purple text-white py-3 rounded-xl font-bold hover:bg-purple-700 transition-colors"
+          className="w-full bg-brand-purple text-white py-3 rounded-xl font-bold"
         >
           嘗試重新載入
         </button>

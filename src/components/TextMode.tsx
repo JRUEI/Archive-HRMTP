@@ -54,10 +54,10 @@ function SectionBlock({ id, card, isFocusMode, onSeek }: { id: string, card: Epi
               onSeek(card.time ?? '');
             }}
             title="跳到逐字稿這一段，從這裡開始播"
-            className="group/time shrink-0 inline-flex min-h-11 min-w-11 items-center cursor-pointer"
+            className="shrink-0 inline-flex min-h-11 min-w-11 items-center cursor-pointer"
           >
             {/* 按鈕本身 44 高，看得到的底色只有裡面這塊 */}
-            <span className="inline-flex items-center gap-sp-075 px-sp-100 py-sp-050 rounded-lg font-mono text-sm font-bold tabular-nums bg-zinc-100 dark:bg-zinc-800 text-zinc-600 dark:text-zinc-400 group-hover/time:bg-brand-purple/15 group-hover/time:text-brand-purple transition-colors">
+            <span className="inline-flex items-center gap-sp-075 px-sp-100 py-sp-050 rounded-lg font-mono text-sm font-bold tabular-nums bg-zinc-100 dark:bg-zinc-800 text-zinc-600 dark:text-zinc-400">
             <Play size={12} fill="currentColor" className="shrink-0" />
             {card.time}
             </span>

@@ -1,6 +1,6 @@
 'use client';
 
-import { useEffect, useId, useRef, useState, type ReactNode, type RefObject } from 'react';
+import { useEffect, useId, useRef, useState, type CSSProperties, type ReactNode, type RefObject } from 'react';
 import {
   Bold,
   Captions,
@@ -44,10 +44,10 @@ const TOOLS: { id: Tool; name: string; Icon: LucideIcon }[] = [
    名稱在 aria-label 與 title。Tailwind 只認原始碼裡寫死的 class，所以每處都直接寫 @min-[808px]，不能用變數拼。
    強調色：淺色字用 emerald-700（白底 5.5:1、/10 綠底 4.9:1），brand-green 淺色的 #059669 當字只有 3.8:1 */
 export const BAR_BTN =
-  'inline-flex h-8 min-w-6 flex-[0_1_36px] items-center justify-center gap-1 rounded-[10px] border border-transparent text-[13px] font-bold text-zinc-500 transition dark:text-zinc-400 enabled:hover:bg-brand-green/10 aria-expanded:border-brand-green/25 aria-expanded:bg-brand-green/10 aria-expanded:text-emerald-700 dark:aria-expanded:text-brand-green aria-pressed:border-brand-green/25 aria-pressed:bg-brand-green/10 aria-pressed:text-emerald-700 dark:aria-pressed:text-brand-green disabled:cursor-not-allowed disabled:opacity-40 @min-[808px]:flex-none @min-[808px]:px-1.5';
+  'inline-flex h-8 min-w-6 flex-[0_1_36px] items-center justify-center gap-1 rounded-[10px] border border-transparent text-[13px] font-bold text-zinc-500 transition dark:text-zinc-400 aria-expanded:border-brand-green/25 aria-expanded:bg-brand-green/10 aria-expanded:text-emerald-700 dark:aria-expanded:text-brand-green aria-pressed:border-brand-green/25 aria-pressed:bg-brand-green/10 aria-pressed:text-emerald-700 dark:aria-pressed:text-brand-green disabled:cursor-not-allowed disabled:opacity-40 @min-[808px]:flex-none @min-[808px]:px-1.5';
 export const LABEL = 'hidden @min-[808px]:inline';
 const SWITCH_BTN =
-  'inline-flex h-8 shrink-0 items-center gap-1 rounded-[10px] px-1 text-[13px] font-bold text-zinc-700 transition hover:bg-brand-green/10 dark:text-zinc-200 @min-[808px]:gap-1.5 @min-[808px]:px-2';
+  'inline-flex h-8 shrink-0 items-center gap-1 rounded-[10px] px-1 text-[13px] font-bold text-zinc-700 dark:text-zinc-200 @min-[808px]:gap-1.5 @min-[808px]:px-2';
 
 /* 軌道 flex + items-center，白球由 flex 垂直置中（不靠 top 手算）；開時右移 = 軌道寬 32 − 左右內距各 2 − 球 14 = 14px（translate-x-3.5）。
    開的軌道兩種主題都用 emerald-600：白球對它 3.8:1；深色的 brand-green 太亮，白球只剩 1.9:1 */
@@ -64,11 +64,13 @@ export function SwitchTrack({ on }: { on: boolean }) {
   );
 }
 const MINI_LOOK =
-  'inline-flex items-center justify-center border border-brand-green/25 bg-brand-green/10 font-bold text-emerald-700 transition dark:text-brand-green enabled:hover:bg-brand-green/20 disabled:cursor-not-allowed disabled:opacity-40';
+  'inline-flex items-center justify-center border border-brand-green/25 bg-brand-green/10 font-bold text-emerald-700 transition dark:text-brand-green disabled:cursor-not-allowed disabled:opacity-40';
 const MINI_BTN = `${MINI_LOOK} h-7 rounded-lg px-2.5 text-xs`;
 /* 面板裡的輸入欄與按鈕（存成快捷、取名）同一個高度、圓角、字級 */
 const CTRL = 'h-9 rounded-[10px] text-[13px]';
 const CTRL_BTN = `${MINI_LOOK} ${CTRL} px-3`;
+/* 開關、按鈕下面的一行說明：以前放在 title，要游標停著才看得到，手機和鍵盤都讀不到 */
+const NOTE = 'm-0 -mt-1.5 text-xs leading-relaxed text-zinc-500 dark:text-zinc-400';
 const FIELD = `${CTRL} border border-zinc-200 bg-zinc-100 dark:border-zinc-700 dark:bg-zinc-800`;
 
 // 內部正值＝字幕提早出現。只寫正負號分不出是提早還是晚，滑桿讀數、讀屏文字都直接寫「提前／延後」
@@ -179,7 +181,6 @@ export default function SubtitleToolbar({
           type="button"
           role="switch"
           aria-checked={byVoice}
-          title="主持人紫字、來賓琥珀字，其他白字"
           onClick={() => onChange({ byVoice: !byVoice })}
           className="flex h-6 items-center justify-between gap-2.5 text-[13px]"
         >
@@ -189,11 +190,11 @@ export default function SubtitleToolbar({
           </span>
           <SwitchTrack on={byVoice} />
         </button>
+        <p className={NOTE}>主持人紫字、來賓琥珀字，其他白字</p>
         <button
           type="button"
           role="switch"
           aria-checked={nameTag}
-          title="字幕上方固定掛主持人（左）與來賓（右）的人名，字幕也跟著靠左或靠右"
           onClick={() => onChange({ nameTag: !nameTag })}
           className="flex h-6 items-center justify-between gap-2.5 text-[13px]"
         >
@@ -203,6 +204,7 @@ export default function SubtitleToolbar({
           </span>
           <SwitchTrack on={nameTag} />
         </button>
+        <p className={NOTE}>主持人在左、來賓在右，字幕跟著靠邊</p>
         <SaveSlot state={state} onChange={onChange} />
       </>
     );
@@ -369,7 +371,8 @@ function Slider({
         aria-label={label}
         aria-valuetext={format(value)}
         onChange={e => onChange(Number(e.target.value))}
-        className="h-6 w-full accent-brand-green"
+        className="range-flat h-6 w-full"
+        style={{ '--p': (value - min) / (max - min) } as CSSProperties}
       />
       <output className="whitespace-nowrap text-right font-semibold tabular-nums">{format(value)}</output>
     </label>
@@ -429,7 +432,7 @@ function SaveSlot({ state: { cur, slots, names, def }, onChange }: { state: Subt
 
   if (!naming) {
     return (
-      <div className="flex gap-2 border-t border-zinc-200 pt-2.5 dark:border-zinc-800">
+      <div className="flex flex-wrap gap-2 border-t border-zinc-200 pt-2.5 dark:border-zinc-800">
         <button
           type="button"
           title={def === null ? '還原預設字幕樣式' : `還原成預設快捷：${names[def] || `快捷 ${def + 1}`}`}
@@ -465,6 +468,7 @@ function SaveSlot({ state: { cur, slots, names, def }, onChange }: { state: Subt
         >
           {face('slot', Star, '存成快捷')}
         </button>
+        {free < 0 && <p className="m-0 w-full text-xs leading-relaxed text-zinc-500 dark:text-zinc-400">三格都滿了，到「快捷」清除一格才能再存</p>}
         <span role="status" className="sr-only">
           {flash && FLASH_TEXT[flash]}
         </span>
@@ -545,7 +549,7 @@ function SlotsPanel({ state: { cur, slots, names, def }, onChange }: { state: Su
                   title="點一下改名稱"
                   aria-label={`改名稱：${names[i] || `快捷 ${i + 1}`}`}
                   onClick={() => setEditing(i)}
-                  className="truncate rounded text-left font-bold hover:underline"
+                  className="truncate rounded text-left font-bold underline decoration-zinc-400 underline-offset-2 dark:decoration-zinc-500"
                 >
                   {names[i] || `快捷 ${i + 1}`}
                 </button>
@@ -574,7 +578,6 @@ function SlotsPanel({ state: { cur, slots, names, def }, onChange }: { state: Su
               disabled={!slot}
               aria-pressed={def === i}
               aria-label={`設為預設：快捷 ${i + 1}`}
-              title="設成預設後，樣式面板的「還原」會回到這一組；再按一次取消"
               onClick={() => onChange({ def: def === i ? null : i })}
               className={MINI_BTN}
             >
@@ -586,6 +589,7 @@ function SlotsPanel({ state: { cur, slots, names, def }, onChange }: { state: Su
           </div>
         </div>
       ))}
+      <p className="m-0 text-xs leading-relaxed text-zinc-500 dark:text-zinc-400">點名稱可以改名。設成「預設」後，樣式的「還原」會回到那一組，再按一次取消。</p>
     </div>
   );
 }
