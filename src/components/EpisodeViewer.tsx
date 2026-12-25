@@ -1,21 +1,27 @@
 'use client';
 
-import { useEffect, useState } from 'react';
+import { useEffect, useMemo, useState, type CSSProperties } from 'react';
 import Link from 'next/link';
+import dynamic from 'next/dynamic';
 import type { EpisodeData } from '@/lib/markdown';
 import { toSeconds } from '@/lib/clips';
 import { useHydrated } from '@/lib/client-state';
-import dynamic from 'next/dynamic';
+import { buildSectionSegments, formatMonthDay, type SectionSegment } from '@/lib/notebook';
+import { YouTubeIcon } from './BrandIcons';
+import { renderBalancedHeading } from './NotebookRichText';
+import { MobileSectionIndex, SectionIndexRail } from './SectionIndexRail';
 import TextMode from './TextMode';
 import ClipsMode from './ClipsMode';
-
-const CardMode = dynamic(() => import('./CardMode'), { 
-  ssr: false, 
-  loading: () => <div className="w-full h-[500px] flex items-center justify-center text-zinc-500">載入中...</div> 
-});
-import { LayoutGrid, AlignLeft } from 'lucide-react';
-
 import TranscriptMode from './TranscriptMode';
+
+const CardMode = dynamic(() => import('./CardMode'), {
+  ssr: false,
+  loading: () => (
+    <div className="w-full min-h-[420px] flex items-center justify-center text-[length:var(--fs-body)] text-[var(--nb-sub)]">
+      載入圖卡中...
+    </div>
+  ),
+});
 
 type View = 'summary' | 'lossless' | 'clips' | 'transcript';
 
@@ -36,7 +42,7 @@ function writeUrl(query: string) {
   window.history.replaceState(null, '', query ? `?${query}` : window.location.pathname);
 }
 
-// 畫面視角定位：底部對齊字幕群底下 10px，剛好露出上方影片時間軸（免手動滑動滾輪）
+// 畫面視角定位：底部對齊字幕群底下 10px，剛好露出上方影片時間軸
 function scrollToPlayerStage() {
   const tryScroll = () => {
     const subtitleEl = document.getElementById('transcript-subtitle-group');
@@ -50,8 +56,7 @@ function scrollToPlayerStage() {
       if (playerEl) {
         const playerRect = playerEl.getBoundingClientRect();
         const playerTop = window.scrollY + playerRect.top;
-        const navbarHeight = 64;
-        const minScrollY = playerTop - navbarHeight - 16;
+        const minScrollY = playerTop - 24;
         if (targetScrollY < minScrollY) {
           targetScrollY = minScrollY;
         }
@@ -81,32 +86,37 @@ export interface EpisodeNavItem {
   title: string;
 }
 
-export default function EpisodeViewer({ episode, prev, next }: {
+export default function EpisodeViewer({
+  episode,
+  prev,
+  next,
+}: {
   episode: EpisodeData;
-  /** 上一回（較舊）／下一回（較新），沒有就不顯示 */
+  /** 上一回（較舊）／下一回（較新） */
   prev?: EpisodeNavItem;
   next?: EpisodeNavItem;
 }) {
-  // 開頁時照網址決定分頁；伺服器端一律是精簡總結，hydration 完才換成網址的狀態，兩邊畫面才對得上
   const hydrated = useHydrated();
   const [initial] = useState(() => readUrlState(episode));
   const [viewState, setViewType] = useState<View>(initial.view);
   const viewType: View = hydrated ? viewState : 'summary';
   const [isCardMode, setIsCardMode] = useState(false);
-  // 精華分頁的「查看圖卡」帶過去的起點；自己點分頁或切圖卡／文字就清掉，下次進去從頭
   const [cardStartClip, setCardStartClip] = useState<number>();
-  // 逐字稿看過一次就不卸載，切去別的分頁只是藏起來：卸載會連 YouTube 播放器一起銷毀，回來就從 0 開始
   const [visited, setTranscriptVisited] = useState(initial.view === 'transcript');
   const transcriptVisited = hydrated && visited;
-  // 精華「播放」、段落時間碼 → 切到逐字稿、跳到那一秒開播。n 遞增，同一處連點也會再跳一次
   const [seekRequest, setSeekRequest] = useState<{ sec: number; n: number } | null>(
     initial.t === undefined ? null : { sec: initial.t, n: 1 },
   );
 
-  // 從網址直接進逐字稿：等播放器長出來再把畫面捲過去，跟點分頁進來的位置一樣
+  const segments = useMemo(
+    () => buildSectionSegments(episode.cards, episode.durationSec),
+    [episode.cards, episode.durationSec],
+  );
+  const hasRail = segments.length > 0;
+  const sheetMinHeight = hasRail ? Math.max(720, segments.length * 48) : 0;
+
   useEffect(() => {
     if (initial.view === 'transcript') setTimeout(scrollToPlayerStage, 300);
-    // 首頁搜尋的段落結果（?view=lossless#s-N）：伺服器端 render 的是精簡總結，瀏覽器自己的錨點捲動找不到段落，等段落長出來再捲
     const target = initial.view === 'lossless' && decodeURIComponent(window.location.hash.slice(1));
     if (target) {
       const tryScroll = () => document.getElementById(target)?.scrollIntoView({ block: 'start' });
@@ -122,6 +132,7 @@ export default function EpisodeViewer({ episode, prev, next }: {
     setCardStartClip(undefined);
     writeUrl(view === 'summary' ? '' : `view=${view}`);
   };
+
   const pickCardMode = (on: boolean) => {
     setIsCardMode(on);
     setCardStartClip(undefined);
@@ -132,111 +143,126 @@ export default function EpisodeViewer({ episode, prev, next }: {
     setTimeout(scrollToPlayerStage, 100);
   };
 
-  // 從 mm:ss 那一列的確切時間（可到 0.1 秒）開播；從整秒開始會先閃一下上一列
   const canPlay = !!episode.youtubeUrl && (episode.transcript?.length ?? 0) > 0;
   const playFrom = (time: string) => {
-    const sec = episode.transcript?.find(l => l.time === time)?.seconds ?? toSeconds(time);
-    setSeekRequest(prev => ({ sec, n: (prev?.n ?? 0) + 1 }));
+    const sec = episode.transcript?.find((l) => l.time === time)?.seconds ?? toSeconds(time);
+    setSeekRequest((prevReq) => ({ sec, n: (prevReq?.n ?? 0) + 1 }));
     goTranscript();
     writeUrl(`t=${Number(sec.toFixed(1))}`);
   };
   const onSeekSection = canPlay ? playFrom : undefined;
 
+  const handleSelectSection = (seg: SectionSegment) => {
+    if (viewType === 'transcript' && canPlay) {
+      playFrom(seg.time);
+      return;
+    }
+    const targetId = `s-${seg.index}`;
+    const jump = () => document.getElementById(targetId)?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    if (viewType === 'lossless' && !isCardMode && document.getElementById(targetId)) {
+      jump();
+      return;
+    }
+    setIsCardMode(false);
+    setCardStartClip(undefined);
+    setViewType('lossless');
+    writeUrl(`view=lossless#${targetId}`);
+    setTimeout(jump, 80);
+    setTimeout(jump, 240);
+  };
+
   return (
-    <div className="mx-auto pt-sp-300 sm:pt-sp-500 pb-sp-800 px-4 max-w-4xl">
-      {/* 頁首：標題是第一落點，集數、來賓、日期縮成標題上方一列。整頁共用同一條左緣 */}
-      <header className="mb-sp-300 sm:mb-sp-400 flex flex-col gap-sp-150">
-        <div className="flex flex-wrap items-center gap-sp-100">
-          <span className="px-sp-150 py-sp-050 bg-brand-purple/10 dark:bg-zinc-800 text-brand-purple rounded-full text-sm font-bold tracking-wider">
-            第 {episode.episodeNumber} 回
-          </span>
-          <span className={`px-sp-150 py-sp-050 rounded-full text-sm font-bold tracking-wider ${episode.guest ? 'bg-amber-100 text-amber-800 dark:bg-amber-500/20 dark:text-amber-300' : 'bg-blue-100 text-blue-800 dark:bg-blue-500/20 dark:text-blue-300'}`}>
-            {episode.guest ? `來賓：${episode.guest}` : '個人回'}
-          </span>
-          <p className="ml-sp-050 text-zinc-500 dark:text-zinc-400 text-sm font-medium whitespace-nowrap tabular-nums">
-            {episode.date} 配信
-          </p>
-          <div aria-hidden="true" className="ml-sp-100 h-px flex-1 bg-gradient-to-r from-brand-purple/50 to-transparent"></div>
+    <div className="nb-wrap">
+      {/* 單集標題頁首 */}
+      <header className={`nb-ephead${hasRail ? '' : ' nb-ephead-full'}`}>
+        <div className="nb-meta-line">
+          <span className="nb-ep-badge">第 {episode.episodeNumber} 回</span>
+          <span>{formatMonthDay(episode.date)}</span>
+          <span>{episode.guest ? `來賓 ${episode.guest}` : '一個人播出'}</span>
+          {episode.youtubeUrl && (
+            <a
+              href={episode.youtubeUrl}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="nb-ep-yt"
+            >
+              <YouTubeIcon size={16} />
+              <span>YouTube 收聽</span>
+            </a>
+          )}
         </div>
-        <h1 className="text-[1.75rem] md:text-4xl font-bold leading-snug md:leading-snug text-balance">{episode.title}</h1>
+        <h1 className="nb-ep-title">{renderBalancedHeading(episode.title)}</h1>
       </header>
 
-      {/* 工具列：窄版由上到下是收聽、分頁、圖卡／文字；寬版排成一列，收聽靠右 */}
-      <div className="relative z-10 mb-sp-400 sm:mb-sp-600 flex flex-wrap items-center gap-sp-100 sm:gap-sp-150">
-        {episode.youtubeUrl && (
-          <a
-            href={episode.youtubeUrl}
-            target="_blank"
-            rel="noopener noreferrer"
-            className="w-full sm:w-auto lg:order-last lg:ml-auto inline-flex min-h-13 items-center gap-sp-100 rounded-xl border border-red-200 dark:border-red-500/30 bg-red-50 dark:bg-red-500/10 px-sp-200 text-sm font-bold text-zinc-900 dark:text-zinc-100"
+      {/* 資料夾頁籤列＋圖卡切換 */}
+      <div className={`nb-bar${hasRail ? '' : ' nb-bar-full'}`}>
+        <nav className="nb-tabs" aria-label="這一回的內容">
+          <button
+            type="button"
+            onClick={() => pickView('summary')}
+            aria-pressed={viewType === 'summary'}
+            className="nb-tab"
           >
-            <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true" className="w-5 h-5 shrink-0 text-red-500">
-              <path d="M23.498 6.186a3.016 3.016 0 0 0-2.122-2.136C19.505 3.545 12 3.545 12 3.545s-7.505 0-9.377.505A3.017 3.017 0 0 0 .502 6.186C0 8.07 0 12 0 12s0 3.93.502 5.814a3.016 3.016 0 0 0 2.122 2.136c1.871.505 9.376.505 9.376.505s7.505 0 9.377-.505a3.015 3.015 0 0 0 2.122-2.136C24 15.93 24 12 24 12s0-3.93-.502-5.814zM9.545 15.568V8.432L15.818 12l-6.273 3.568z"/>
-            </svg>
-            官方 YouTube 收聽
-            <span className="ml-auto shrink-0 text-red-700 dark:text-red-400">前往</span>
-          </a>
-        )}
-
-          {/* Content Toggle */}
-          <div className="flex max-[300px]:flex-wrap w-full sm:w-auto bg-zinc-100 dark:bg-zinc-900 p-sp-050 rounded-xl">
+            精簡總結
+          </button>
+          <button
+            type="button"
+            onClick={() => pickView('lossless')}
+            aria-pressed={viewType === 'lossless'}
+            className="nb-tab"
+          >
+            段落紀錄
+          </button>
+          {episode.clips.length > 0 && (
             <button
-              onClick={() => pickView('summary')}
-              aria-pressed={viewType === 'summary'}
-              className={`flex-1 sm:flex-none min-h-11 px-sp-050 sm:px-sp-150 rounded-lg font-bold whitespace-nowrap transition-all text-sm border ${viewType === 'summary' ? 'bg-white dark:bg-zinc-800 text-zinc-900 dark:text-white shadow-sm border-transparent dark:border-zinc-700/50' : 'border-transparent text-zinc-600 dark:text-zinc-400'}`}
+              type="button"
+              onClick={() => pickView('clips')}
+              aria-pressed={viewType === 'clips'}
+              className="nb-tab"
             >
-              精簡總結
+              精華
             </button>
-            <button
-              onClick={() => pickView('lossless')}
-              aria-pressed={viewType === 'lossless'}
-              className={`flex-1 sm:flex-none min-h-11 px-sp-050 sm:px-sp-150 rounded-lg font-bold whitespace-nowrap transition-all text-sm border ${viewType === 'lossless' ? 'bg-white dark:bg-zinc-800 text-zinc-900 dark:text-white shadow-sm border-transparent dark:border-zinc-700/50' : 'border-transparent text-zinc-600 dark:text-zinc-400'}`}
-            >
-              段落紀錄
-            </button>
-            {episode.clips.length > 0 && (
-              <button
-                onClick={() => pickView('clips')}
-                aria-pressed={viewType === 'clips'}
-                className={`flex-1 sm:flex-none min-h-11 px-sp-050 sm:px-sp-150 rounded-lg font-bold whitespace-nowrap transition-all text-sm border ${viewType === 'clips' ? 'bg-white dark:bg-zinc-800 text-zinc-900 dark:text-white shadow-sm border-transparent dark:border-zinc-700/50' : 'border-transparent text-zinc-600 dark:text-zinc-400'}`}
-              >
-                精華
-              </button>
-            )}
-            <button
-              onClick={goTranscript}
-              aria-pressed={viewType === 'transcript'}
-              className={`flex-1 sm:flex-none min-h-11 px-sp-050 sm:px-sp-150 rounded-lg font-bold whitespace-nowrap transition-all text-sm border ${viewType === 'transcript' ? 'bg-white dark:bg-brand-purple/20 text-brand-purple shadow-sm border-transparent dark:border-brand-purple/20' : 'border-transparent text-zinc-600 dark:text-zinc-400'}`}
-            >
-              逐字稿
-            </button>
-          </div>
-
-          {/* 圖卡／文字切換；逐字稿自己有影片下方的工具列，這裡不放 */}
-          {viewType !== 'transcript' && (
-            <div className="flex max-[300px]:flex-wrap w-full sm:w-auto bg-zinc-100 dark:bg-zinc-900 p-sp-050 rounded-xl">
-              <button
-                onClick={() => pickCardMode(true)}
-                aria-pressed={isCardMode}
-                className={`flex-1 sm:flex-none flex items-center justify-center gap-2 min-h-11 px-sp-050 sm:px-sp-150 rounded-lg font-bold whitespace-nowrap transition-all text-sm border ${isCardMode ? 'bg-white dark:bg-brand-purple/20 text-brand-purple shadow-sm border-transparent dark:border-brand-purple/20' : 'border-transparent text-zinc-600 dark:text-zinc-400'}`}
-              >
-                <LayoutGrid size={18} strokeWidth={2.5} className="shrink-0" />
-                <span className="whitespace-nowrap">圖卡</span>
-              </button>
-              <button
-                onClick={() => pickCardMode(false)}
-                aria-pressed={!isCardMode}
-                className={`flex-1 sm:flex-none flex items-center justify-center gap-2 min-h-11 px-sp-050 sm:px-sp-150 rounded-lg font-bold whitespace-nowrap transition-all text-sm border ${!isCardMode ? 'bg-white dark:bg-brand-purple/20 text-brand-purple shadow-sm border-transparent dark:border-brand-purple/20' : 'border-transparent text-zinc-600 dark:text-zinc-400'}`}
-              >
-                <AlignLeft size={18} strokeWidth={2.5} className="shrink-0" />
-                <span className="whitespace-nowrap">文字</span>
-              </button>
-            </div>
           )}
+          <button
+            type="button"
+            onClick={goTranscript}
+            aria-pressed={viewType === 'transcript'}
+            className="nb-tab"
+          >
+            逐字稿
+          </button>
+        </nav>
+
+        {viewType !== 'transcript' && (
+          <button
+            type="button"
+            onClick={() => pickCardMode(!isCardMode)}
+            aria-pressed={isCardMode}
+            className="nb-cardbtn"
+          >
+            圖卡
+          </button>
+        )}
       </div>
 
-      {/* Content Area */}
-      <div className="w-full flex justify-center">
+      {/* 筆記本紙頁主體＋右緣自動書籤 */}
+      <article
+        className={`nb-sheet nb-sheet-body${hasRail ? '' : ' nb-sheet-full'}`}
+        style={sheetMinHeight ? ({ '--sheet-mh': `${sheetMinHeight}px` } as CSSProperties) : undefined}
+      >
+        <SectionIndexRail
+          segments={segments}
+          episodeId={episode.id}
+          sticky
+          onSelect={handleSelectSection}
+        />
+
+        <MobileSectionIndex
+          segments={segments}
+          episodeId={episode.id}
+          onSelect={handleSelectSection}
+        />
+
         {transcriptVisited && (
           <TranscriptMode
             episode={episode}
@@ -245,8 +271,15 @@ export default function EpisodeViewer({ episode, prev, next }: {
             seekRequest={seekRequest}
           />
         )}
+
         {viewType === 'transcript' ? null : isCardMode ? (
-          <CardMode key={viewType} episode={episode} view={viewType} startClip={cardStartClip} onSeekSection={onSeekSection} />
+          <CardMode
+            key={viewType}
+            episode={episode}
+            view={viewType}
+            startClip={cardStartClip}
+            onSeekSection={onSeekSection}
+          />
         ) : viewType === 'clips' ? (
           <ClipsMode
             episode={episode}
@@ -257,29 +290,37 @@ export default function EpisodeViewer({ episode, prev, next }: {
             }}
           />
         ) : (
-          <TextMode episode={episode} isLossless={viewType === 'lossless'} onSeekSection={onSeekSection} />
+          <TextMode
+            episode={episode}
+            isLossless={viewType === 'lossless'}
+            onSeekSection={onSeekSection}
+          />
         )}
-      </div>
+      </article>
 
-      {/* 上一回／下一回：左舊右新，跟首頁由新到舊的順序無關，照時間軸由左往右讀 */}
-      {(prev || next) && (
-        <nav aria-label="其他集數" className="mt-sp-800 grid grid-cols-2 gap-3 sm:gap-4">
-          {[prev, next].map((ep, i) => ep ? (
-            <Link
-              key={ep.id}
-              href={`/episodes/${ep.id}`}
-              className={`block min-w-0 rounded-2xl border border-zinc-200 dark:border-zinc-800 bg-white dark:bg-zinc-900 p-4 sm:p-5 ${i === 1 ? 'col-start-2 text-right' : ''}`}
-            >
-              <span className="block text-xs font-bold tracking-wider text-zinc-500 dark:text-zinc-400">
-                {i === 0 ? `← 上一回・第 ${ep.episodeNumber} 回` : `第 ${ep.episodeNumber} 回・下一回 →`}
-              </span>
-              <span className="mt-sp-100 block text-sm sm:text-base font-bold leading-snug text-zinc-900 dark:text-zinc-100 line-clamp-2">
-                {ep.title}
-              </span>
-            </Link>
-          ) : null)}
-        </nav>
-      )}
+      {/* 上一回／下一回（左舊右新） */}
+      <nav aria-label="前後回" className={`nb-pn${hasRail ? '' : ' nb-pn-full'}`}>
+        {prev ? (
+          <Link href={`/episodes/${prev.id}`} className="nb-pn-cell">
+            <span className="nb-pn-label">上一回　第 {prev.episodeNumber} 回</span>
+            <span>{renderBalancedHeading(prev.title)}</span>
+          </Link>
+        ) : (
+          <div className="nb-pn-cell nb-pn-empty" aria-hidden="true" />
+        )}
+
+        {next ? (
+          <Link href={`/episodes/${next.id}`} className="nb-pn-cell">
+            <span className="nb-pn-label">下一回　第 {next.episodeNumber} 回</span>
+            <span>{renderBalancedHeading(next.title)}</span>
+          </Link>
+        ) : (
+          <div className="nb-pn-cell">
+            <span className="nb-pn-label">下一回</span>
+            <span>還沒收錄</span>
+          </div>
+        )}
+      </nav>
     </div>
   );
 }

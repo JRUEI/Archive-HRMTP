@@ -13,14 +13,13 @@ export async function generateStaticParams() {
   }));
 }
 
-// Ensure the page takes standard Promise-based params for Next.js 15+
 export async function generateMetadata({ params }: { params: Promise<{ id: string }> }): Promise<Metadata> {
   const resolvedParams = await params;
   const episode = getEpisodeData(resolvedParams.id);
-  if (!episode) return { title: '「はるまとぺーじ」アーカイブ' };
+  if (!episode) return { title: 'はるまとぺーじ 非官方紀錄站' };
   return {
-    title: `第${episode.episodeNumber}回 ${episode.title} — 「はるまとぺーじ」アーカイブ`,
-    description: episode.summary[0] || `「はるまとぺーじ」第${episode.episodeNumber}回`,
+    title: `第 ${episode.episodeNumber} 回 ${episode.title} — はるまとぺーじ`,
+    description: episode.summary[0] || `「はるまとぺーじ」第 ${episode.episodeNumber} 回`,
   };
 }
 
@@ -38,8 +37,6 @@ export default async function EpisodePage({ params }: { params: Promise<{ id: st
   const nav = (ep?: EpisodeListItem) => ep && { id: ep.id, episodeNumber: ep.episodeNumber, title: ep.title };
 
   return (
-    <div className="min-h-screen">
-      <EpisodeViewer episode={episode} prev={nav(list[i + 1])} next={nav(list[i - 1])} />
-    </div>
+    <EpisodeViewer episode={episode} prev={nav(list[i + 1])} next={nav(list[i - 1])} />
   );
 }

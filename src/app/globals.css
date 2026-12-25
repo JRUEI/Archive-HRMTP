@@ -918,6 +918,229 @@
   margin-bottom: 4px;
 }
 
+.nb-pn-empty {
+  background: transparent;
+}
+
+.nb-ephead-full,
+.nb-bar-full,
+.nb-pn-full {
+  margin-right: 0;
+}
+
+/* ============================================================================
+   單集頁：精簡總結、段落紀錄、精華片段
+   ============================================================================ */
+
+.nb-ep-title {
+  font-size: var(--fs-h1);
+  font-weight: 900;
+  line-height: 1.26;
+  letter-spacing: -0.01em;
+  margin: 14px 0 0;
+  overflow-wrap: anywhere;
+  text-wrap: balance;
+}
+
+.nb-ep-yt {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 44px;
+  padding: 6px 14px;
+  margin-left: auto;
+  font-size: var(--fs-meta);
+  font-weight: 800;
+  color: var(--nb-ink);
+  box-shadow: inset 0 0 0 2px var(--nb-ink);
+  white-space: nowrap;
+}
+
+.nb-sheet-body {
+  padding: 44px 52px 56px;
+  min-height: var(--sheet-mh, 720px);
+}
+
+/* 精簡總結 */
+.nb-sum {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+.nb-sum li {
+  padding: 22px 0;
+  border-bottom: 2px solid var(--nb-rule);
+  font-size: var(--fs-sub);
+  line-height: 1.85;
+}
+
+.nb-sum li:first-child {
+  padding-top: 0;
+  font-size: var(--fs-h3);
+  line-height: 1.65;
+  font-weight: 700;
+}
+
+.nb-sum li:last-child {
+  border-bottom: 0;
+  padding-bottom: 0;
+}
+
+/* 段落紀錄 */
+.nb-sec {
+  padding: 0 0 42px;
+  scroll-margin-top: 20px;
+}
+
+.nb-sec:last-child {
+  padding-bottom: 0;
+}
+
+.nb-sec-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px;
+  margin-bottom: 6px;
+}
+
+.nb-tm-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 44px;
+  padding: 0 4px 0 0;
+  border: 0;
+  background: transparent;
+  color: var(--nb-ink);
+  font-family: inherit;
+  font-size: var(--fs-body);
+  font-weight: 800;
+  font-variant-numeric: tabular-nums;
+  cursor: pointer;
+}
+
+.nb-tm-line {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  border-bottom: 4px solid var(--nb-lime);
+  line-height: 1.35;
+}
+
+.nb-sec-tag {
+  font-size: var(--fs-meta);
+  font-weight: 700;
+  color: var(--nb-sub);
+}
+
+.nb-sec-h3 {
+  font-size: var(--fs-h3);
+  font-weight: 900;
+  line-height: 1.4;
+  margin: 0 0 14px;
+  text-wrap: balance;
+  overflow-wrap: anywhere;
+}
+
+.nb-dl {
+  display: grid;
+  grid-template-columns: 136px minmax(0, 1fr);
+  border-top: 2px solid var(--nb-rule);
+  margin: 0;
+}
+
+.nb-dl dt,
+.nb-dl dd {
+  padding: 12px 0;
+  border-bottom: 1px solid var(--nb-rule);
+  margin: 0;
+  font-size: var(--fs-body);
+  line-height: 1.75;
+}
+
+.nb-dl dt {
+  font-weight: 800;
+  padding-right: 16px;
+  color: var(--nb-ink);
+}
+
+.nb-dl dd {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+/* 精華片段 */
+.nb-clip {
+  padding: 0 0 38px;
+  border-bottom: 2px solid var(--nb-rule);
+  margin-bottom: 38px;
+}
+
+.nb-clip:last-child {
+  padding-bottom: 0;
+  margin-bottom: 0;
+  border-bottom: 0;
+}
+
+.nb-clip-meta {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px 14px;
+  font-size: var(--fs-body);
+  font-weight: 800;
+  font-variant-numeric: tabular-nums;
+}
+
+.nb-clip-quote {
+  margin: 8px 0 12px;
+  font-size: var(--fs-h2);
+  font-weight: 900;
+  line-height: 1.42;
+  color: var(--nb-ink);
+  overflow-wrap: anywhere;
+}
+
+.nb-clip-h3 {
+  font-size: var(--fs-sub);
+  font-weight: 800;
+  line-height: 1.45;
+  margin: 0 0 12px;
+  color: var(--nb-ink);
+}
+
+.nb-clip-beats {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.nb-clip-beat {
+  display: grid;
+  grid-template-columns: 28px 60px minmax(0, 1fr);
+  align-items: baseline;
+  gap: 8px;
+  font-size: var(--fs-body);
+  line-height: 1.75;
+}
+
+.nb-clip-kind {
+  font-weight: 900;
+  color: var(--nb-accent-text);
+}
+
+.nb-clip-btime {
+  font-size: var(--fs-meta);
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  color: var(--nb-sub);
+}
+
 /* ============================================================================
    平板與手機版斷點（≤ 860px / ≤ 820px）
    ============================================================================ */
@@ -1130,6 +1353,56 @@
 
   .nb-hit-line {
     grid-template-columns: 64px minmax(0, 1fr);
+  }
+
+  .nb-ep-title {
+    line-height: 1.36;
+    margin-top: 10px;
+  }
+
+  .nb-ep-yt {
+    margin-left: 0;
+  }
+
+  .nb-sum li {
+    font-size: var(--fs-body);
+    padding: 16px 0;
+  }
+
+  .nb-sum li:first-child {
+    font-size: var(--fs-sub);
+    line-height: 1.7;
+  }
+
+  .nb-sec {
+    padding-bottom: 32px;
+  }
+
+  .nb-dl {
+    display: block;
+  }
+
+  .nb-dl dt {
+    border: 0;
+    padding: 12px 0 0;
+  }
+
+  .nb-dl dd {
+    padding: 2px 0 12px;
+  }
+
+  .nb-clip-quote {
+    font-size: var(--fs-h3);
+    line-height: 1.45;
+  }
+
+  .nb-clip-beat {
+    grid-template-columns: 24px 54px minmax(0, 1fr);
+    gap: 6px;
+  }
+
+  .nb-pn-empty {
+    display: none;
   }
 }
 

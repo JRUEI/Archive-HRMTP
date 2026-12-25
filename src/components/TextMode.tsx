@@ -1,149 +1,172 @@
 'use client';
 
-import { EpisodeData, EpisodeCard } from '@/lib/markdown';
+import type { EpisodeData, EpisodeCard } from '@/lib/markdown';
 import { motion, useScroll } from 'framer-motion';
-import ReactMarkdown from 'react-markdown';
 import React, { useEffect, useRef, useState } from 'react';
-import { useFocusMode } from './FocusModeProvider';
 import { Play } from 'lucide-react';
+import { useFocusMode } from './FocusModeProvider';
+import { renderBalancedHeading, renderNotebookText } from './NotebookRichText';
 
-// 精簡總結與段落紀錄共用兩欄：左欄 160 放標籤，右欄放內文（18px 約 37 字），切分頁時左緣不跳
-const columns = 'grid md:grid-cols-[10rem_minmax(0,1fr)] md:gap-x-sp-300 md:items-baseline';
-const body = 'text-pretty text-base md:text-lg leading-[1.75] md:leading-[1.75] text-zinc-700 dark:text-zinc-300';
-
-function SectionBlock({ id, card, isFocusMode, onSeek }: { id: string, card: EpisodeCard, isFocusMode: boolean, onSeek?: (time: string) => void }) {
-  const ref = useRef<HTMLDivElement>(null);
+function SectionBlock({
+  id,
+  card,
+  isFocusMode,
+  onSeek,
+}: {
+  id: string;
+  card: EpisodeCard;
+  isFocusMode: boolean;
+  onSeek?: (time: string) => void;
+}) {
+  const ref = useRef<HTMLElement>(null);
   const [isActive, setIsActive] = useState(false);
 
   useEffect(() => {
     if (!isFocusMode) return;
 
-    const observer = new IntersectionObserver(([entry]) => {
-      setIsActive(entry.isIntersecting);
-    }, { rootMargin: '-30% 0px -40% 0px', threshold: 0 });
+    const observer = new IntersectionObserver(
+      ([entry]) => {
+        setIsActive(entry.isIntersecting);
+      },
+      { rootMargin: '-30% 0px -40% 0px', threshold: 0 },
+    );
 
     if (ref.current) observer.observe(ref.current);
     return () => observer.disconnect();
   }, [isFocusMode]);
 
+  const pairs: { term: string; desc: string }[] = [];
+  const extras: { kind: 'bullet' | 'para'; text: string }[] = [];
+
+  for (const line of card.content) {
+    const m = line.match(/^\*\s*\*\*(.*?)\*\*[：:]?\s*(.*)$/);
+    if (m) {
+      pairs.push({ term: m[1], desc: m[2] });
+      continue;
+    }
+    const b = line.match(/^\*\s*(.*)$/);
+    if (b) {
+      extras.push({ kind: 'bullet', text: b[1] });
+      continue;
+    }
+    extras.push({ kind: 'para', text: line });
+  }
+
   return (
-    <div
+    <section
       ref={ref}
       id={id}
-      className={`relative scroll-mt-24 transition-all duration-500 ease-out ${isFocusMode ? 'cursor-pointer' : ''} ${isFocusMode && !isActive ? 'opacity-40 scale-95' : 'opacity-100 scale-100'} ${isFocusMode && isActive ? 'bg-zinc-50 dark:bg-[#1c1924] shadow-[inset_0_0_0_1px_rgba(139,92,246,0.1)] rounded-3xl p-sp-200 md:p-sp-400 -mx-sp-200 md:-mx-sp-400' : ''}`}
+      className={`nb-sec transition-opacity duration-300 ${
+        isFocusMode
+          ? isActive
+            ? 'opacity-100 border-l-4 border-[var(--nb-lime)] pl-4'
+            : 'opacity-45 cursor-pointer'
+          : ''
+      }`}
       onClick={() => isFocusMode && ref.current?.scrollIntoView({ behavior: 'smooth', block: 'center' })}
     >
-      {/* Timeline Line */}
-      <div className={`hidden sm:block absolute top-0 bottom-0 rounded-full transition-all duration-500 w-1.5 left-0 bg-gradient-to-b from-brand-purple to-brand-green shadow-[0_0_12px_rgba(139,92,246,0.6)] ${isFocusMode && isActive ? 'opacity-100' : 'opacity-0'}`} />
-      
-      {/* 標籤＋時間碼在左欄（窄版在標題上方一列），標題對齊右欄內文 */}
-      <div className={`${columns} gap-y-sp-050`}>
-        <div className="flex flex-wrap items-center gap-x-sp-100">
-        {card.tag && (
-          <div className={`inline-flex justify-self-start transition-all duration-500`}>
-            <span className={`text-brand-purple dark:text-[#d8b4fe] border border-brand-purple/50 dark:border-[#a855f7] bg-transparent px-sp-150 py-sp-050 rounded-full text-xs font-bold tracking-wider shadow-[0_0_8px_rgba(168,85,247,0.3)]`}>
-              {card.tag}
-            </span>
-          </div>
-        )}
-        {card.time && onSeek && (
+      <div className="nb-sec-head">
+        {card.time && onSeek ? (
           <button
             type="button"
-            onClick={e => {
+            onClick={(e) => {
               e.stopPropagation();
               onSeek(card.time ?? '');
             }}
-            title="跳到逐字稿這一段，從這裡開始播"
-            className="shrink-0 inline-flex min-h-11 min-w-11 items-center cursor-pointer"
+            aria-label={`跳至逐字稿 ${card.time} 並開始播放`}
+            className="nb-tm-btn"
           >
-            {/* 按鈕本身 44 高，看得到的底色只有裡面這塊 */}
-            <span className="inline-flex items-center gap-sp-075 px-sp-100 py-sp-050 rounded-lg font-mono text-sm font-bold tabular-nums bg-zinc-100 dark:bg-zinc-800 text-zinc-600 dark:text-zinc-400">
-            <Play size={12} fill="currentColor" className="shrink-0" />
-            {card.time}
+            <span className="nb-tm-line">
+              <Play size={14} fill="currentColor" aria-hidden="true" className="shrink-0" />
+              <span>{card.time}</span>
             </span>
           </button>
-        )}
+        ) : card.time ? (
+          <span className="nb-tm-btn cursor-default">
+            <span className="nb-tm-line">{card.time}</span>
+          </span>
+        ) : null}
+        {card.tag && <span className="nb-sec-tag">{card.tag}</span>}
+      </div>
+
+      <h3 className="nb-sec-h3">{renderBalancedHeading(card.title)}</h3>
+
+      {pairs.length > 0 && (
+        <dl className="nb-dl">
+          {pairs.map((pair, idx) => (
+            <React.Fragment key={idx}>
+              <dt>{pair.term}</dt>
+              <dd>{renderNotebookText(pair.desc)}</dd>
+            </React.Fragment>
+          ))}
+        </dl>
+      )}
+
+      {extras.length > 0 && (
+        <div className="mt-3 flex flex-col gap-2 text-[length:var(--fs-body)] leading-relaxed">
+          {extras.map((ex, idx) =>
+            ex.kind === 'bullet' ? (
+              <p key={idx} className="pl-5 relative before:content-['・'] before:absolute before:left-0 before:font-bold">
+                {renderNotebookText(ex.text)}
+              </p>
+            ) : (
+              <p key={idx}>{renderNotebookText(ex.text)}</p>
+            ),
+          )}
         </div>
-        <h3 className="min-w-0 text-xl md:text-2xl leading-snug md:leading-snug text-balance font-bold text-zinc-900 dark:text-zinc-100 m-0 tracking-tight">
-          {card.title}
-        </h3>
-      </div>
-      <div className="mt-sp-200 flex flex-col gap-sp-200">
-        {card.content.map((line, lineIdx) => {
-          const cardMatch = line.match(/^\*\s*\*\*(.*?)\*\*[：:]?\s*(.*)$/);
-          if (cardMatch) {
-            const title = cardMatch[1];
-            const text = cardMatch[2];
-            return (
-              <div key={lineIdx} className={columns}>
-                <div className="text-brand-green-ink text-base font-bold">
-                  {title}
-                </div>
-                <div className={body}>
-                  {text}
-                </div>
-              </div>
-            );
-          }
-
-          // Normal bullet list item (without strong tag at start)
-          const bulletMatch = line.match(/^\*\s*(.*)$/);
-          if (bulletMatch) {
-            return (
-              <ul key={lineIdx} className="md:ml-46">
-                <li className={`${body} ml-sp-250 list-disc marker:text-[#d8b4fe]`}>
-                  {bulletMatch[1]}
-                </li>
-              </ul>
-            );
-          }
-
-          return (
-            <p key={lineIdx} className={`${body} md:ml-46`}>
-              {line}
-            </p>
-          );
-        })}
-      </div>
-    </div>
+      )}
+    </section>
   );
 }
 
-export default function TextMode({ episode, isLossless, onSeekSection }: { episode: EpisodeData, isLossless: boolean, onSeekSection?: (time: string) => void }) {
-  // Note: useScroll runs even in summary mode because React hooks cannot be called conditionally
+export default function TextMode({
+  episode,
+  isLossless,
+  onSeekSection,
+}: {
+  episode: EpisodeData;
+  isLossless: boolean;
+  onSeekSection?: (time: string) => void;
+}) {
+  // useScroll 不可條件呼叫，維持固定順序
   const { scrollYProgress } = useScroll();
   const { isFocusMode } = useFocusMode();
 
   if (!isLossless) {
+    if (!episode.summary.length) {
+      return <p className="text-[length:var(--fs-body)] text-[var(--nb-sub)]">目前尚未收錄精簡總結。</p>;
+    }
     return (
-      <div className={`w-full ${columns} gap-y-sp-200`}>
-        <h2 className="text-xl font-bold text-brand-purple">精簡總結</h2>
-        <ul className="flex flex-col gap-sp-300">
-          {episode.summary.map((item, idx) => (
-            <li key={idx} className={body}>
-              <ReactMarkdown>{item}</ReactMarkdown>
-            </li>
-          ))}
-        </ul>
-      </div>
+      <ul className="nb-sum">
+        {episode.summary.map((item, idx) => (
+          <li key={idx}>{renderNotebookText(item)}</li>
+        ))}
+      </ul>
     );
   }
 
   return (
     <>
       <motion.div
-        className="fixed top-0 left-0 right-0 h-1.5 bg-gradient-to-r from-brand-purple to-brand-green origin-left z-[100]"
+        aria-hidden="true"
+        className="fixed top-0 left-0 right-0 h-1.5 bg-[var(--nb-lime)] border-b border-[var(--nb-ink)] origin-left z-[100]"
         style={{ scaleX: scrollYProgress }}
       />
-      <div className="w-full">
-        <h2 className="text-xl font-bold text-brand-purple mb-sp-300">節目文字全紀錄</h2>
-        
-        <div className="flex flex-col gap-sp-600 md:gap-sp-800">
+      {episode.cards.length === 0 ? (
+        <p className="text-[length:var(--fs-body)] text-[var(--nb-sub)]">目前尚未收錄段落紀錄。</p>
+      ) : (
+        <div>
           {episode.cards.map((card, idx) => (
-            <SectionBlock key={idx} id={`s-${idx}`} card={card} isFocusMode={isFocusMode} onSeek={onSeekSection} />
+            <SectionBlock
+              key={idx}
+              id={`s-${idx}`}
+              card={card}
+              isFocusMode={isFocusMode}
+              onSeek={onSeekSection}
+            />
           ))}
         </div>
-      </div>
+      )}
     </>
   );
 }
