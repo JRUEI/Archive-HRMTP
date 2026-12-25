@@ -1,6 +1,7 @@
 'use client';
 
 import { useEffect } from 'react';
+import Link from 'next/link';
 
 export default function Error({
   error,
@@ -14,24 +15,34 @@ export default function Error({
   }, [error]);
 
   return (
-    <div className="min-h-screen flex items-center justify-center p-4 bg-zinc-50 dark:bg-zinc-950">
-      <div className="bg-white dark:bg-zinc-900 p-8 rounded-2xl shadow-xl max-w-lg w-full border border-red-200 dark:border-red-900">
-        <h2 className="text-2xl font-bold text-red-600 dark:text-red-400 mb-4">發生了未預期的錯誤！</h2>
-        <p className="text-zinc-700 dark:text-zinc-300 mb-6">
-          頁面暫時無法顯示，請稍後再試。若問題持續發生，請將下方錯誤編號提供給管理者。
+    <div className="nb-wrap py-6 sm:py-10">
+      <section className="nb-sheet nb-sheet-first nb-sheet-full max-w-[780px] min-h-0! border-2 border-[var(--nb-ink)]">
+        <p className="nb-meta-line">
+          <span className="nb-ep-badge">錯誤</span>
+          <span className="text-[var(--nb-danger)]">頁面載入失敗</span>
         </p>
+
+        <h1 className="nb-hero-title">發生了未預期的錯誤</h1>
+
+        <p className="text-[length:var(--fs-body)] leading-relaxed text-[var(--nb-sub)] mb-6">
+          頁面暫時無法顯示，請嘗試重新載入。若問題持續發生，請將下方錯誤編號提供給管理者。
+        </p>
+
         {error.digest && (
-          <p className="bg-zinc-100 dark:bg-black p-4 rounded-lg mb-6 text-sm text-zinc-600 dark:text-zinc-400 break-all">
+          <p className="bg-[var(--nb-paper-alt)] border-2 border-[var(--nb-rule)] p-4 mb-6 text-[length:var(--fs-meta)] text-[var(--nb-sub)] break-all font-mono">
             錯誤編號：{error.digest}
           </p>
         )}
-        <button
-          onClick={() => reset()}
-          className="w-full bg-brand-purple text-white py-3 rounded-xl font-bold"
-        >
-          嘗試重新載入
-        </button>
-      </div>
+
+        <div className="nb-go">
+          <button type="button" onClick={() => reset()} className="nb-btn">
+            嘗試重新載入
+          </button>
+          <Link href="/" className="nb-btn nb-btn-outline">
+            返回首頁
+          </Link>
+        </div>
+      </section>
     </div>
   );
 }

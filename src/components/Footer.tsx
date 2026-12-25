@@ -34,7 +34,7 @@ export default function Footer() {
                 href="https://github.com/JRUEI/Archive-HRMTP/issues"
                 target="_blank"
                 rel="noopener noreferrer"
-                className="text-[var(--nb-lime)] underline underline-offset-4 font-bold"
+                className="inline-block py-3 -my-3 text-[var(--nb-lime)] underline underline-offset-4 font-bold"
               >
                 GitHub Issue
               </a>{' '}

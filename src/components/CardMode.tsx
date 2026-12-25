@@ -810,13 +810,13 @@ export default function CardMode({ episode, view, startClip, onSeekSection }: { 
 
       <div className="mx-auto flex flex-col items-center w-full max-w-[520px]">
         {/* 圖卡操作列：左為段落時間跳播、中為翻頁與張數、右為放大全螢幕 */}
-        <div className="w-full flex flex-wrap items-center gap-2 mb-4">
-          <div className="flex-1 flex justify-start">
+        <div className="w-full flex flex-wrap items-center justify-between gap-2 mb-4">
+          <div className="sm:flex-1 flex justify-start">
             {onSeekSection && currentCard?.time && (
               <button
                 type="button"
                 onClick={() => onSeekSection(currentCard.time ?? '')}
-                className="inline-flex min-h-11 items-center gap-1.5 px-3 border-2 border-[var(--nb-ink)] bg-[var(--nb-paper)] text-[var(--nb-ink)] font-extrabold tabular-nums text-[length:var(--fs-meta)] cursor-pointer active:translate-y-px"
+                className="inline-flex min-h-11 items-center gap-1.5 px-3 border-2 border-[var(--nb-ink)] bg-[var(--nb-paper)] text-[var(--nb-ink)] font-extrabold tabular-nums text-[length:var(--fs-meta)] whitespace-nowrap shrink-0 cursor-pointer active:translate-y-px"
                 aria-label={`跳到逐字稿 ${currentCard.time} 並開始播放`}
               >
                 <Play size={14} fill="currentColor" aria-hidden="true" className="shrink-0" />
@@ -825,11 +825,11 @@ export default function CardMode({ episode, view, startClip, onSeekSection }: { 
             )}
           </div>
 
-          <div className="flex items-center gap-1.5">
+          <div className="flex items-center gap-1.5 shrink-0">
             <button type="button" onClick={handlePrev} disabled={currentIndex === 0} aria-label="上一張" className={PAGE_BTN}>
               <ChevronLeft size={20} aria-hidden="true" />
             </button>
-            <div className="inline-flex min-h-11 items-center justify-center px-4 bg-[var(--nb-tab)] text-[var(--nb-ink)] font-extrabold tabular-nums text-[length:var(--fs-meta)]">
+            <div className="inline-flex min-h-11 items-center justify-center px-3.5 bg-[var(--nb-tab)] text-[var(--nb-ink)] font-extrabold tabular-nums text-[length:var(--fs-meta)] whitespace-nowrap">
               {Math.min(currentIndex + 1, cardsToRender.length)} / {cardsToRender.length}
             </div>
             <button type="button" onClick={handleNext} disabled={currentIndex >= cardsToRender.length - 1} aria-label="下一張" className={PAGE_BTN}>
@@ -837,14 +837,14 @@ export default function CardMode({ episode, view, startClip, onSeekSection }: { 
             </button>
           </div>
 
-          <div className="flex-1 flex justify-end">
+          <div className="sm:flex-1 flex justify-end">
             <button
               type="button"
               onClick={() => setIsFullscreen(true)}
-              className="inline-flex min-h-11 items-center gap-1.5 px-3.5 border-2 border-[var(--nb-ink)] bg-[var(--nb-paper)] text-[var(--nb-ink)] font-extrabold text-[length:var(--fs-meta)] cursor-pointer active:translate-y-px"
+              className="inline-flex min-h-11 items-center gap-1.5 px-3.5 border-2 border-[var(--nb-ink)] bg-[var(--nb-paper)] text-[var(--nb-ink)] font-extrabold text-[length:var(--fs-meta)] whitespace-nowrap shrink-0 cursor-pointer active:translate-y-px"
               aria-label="放大全螢幕"
             >
-              <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M8 3H5a2 2 0 0 0-2 2v3m18 0V5a2 2 0 0 0-2-2h-3m0 18h3a2 2 0 0 0 2-2v-3M3 16v3a2 2 0 0 0 2 2h3"></path></svg>
+              <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true" className="shrink-0"><path d="M8 3H5a2 2 0 0 0-2 2v3m18 0V5a2 2 0 0 0-2-2h-3m0 18h3a2 2 0 0 0 2-2v-3M3 16v3a2 2 0 0 0 2 2h3"></path></svg>
               <span>放大</span>
             </button>
           </div>

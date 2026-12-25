@@ -184,7 +184,7 @@ export default function EpisodeViewer({
               href={episode.youtubeUrl}
               target="_blank"
               rel="noopener noreferrer"
-              className="nb-ep-yt"
+              className="nb-ep-yt nb-ep-yt-desktop"
             >
               <YouTubeIcon size={16} />
               <span>YouTube 收聽</span>
@@ -233,15 +233,30 @@ export default function EpisodeViewer({
           </button>
         </nav>
 
-        {viewType !== 'transcript' && (
-          <button
-            type="button"
-            onClick={() => pickCardMode(!isCardMode)}
-            aria-pressed={isCardMode}
-            className="nb-cardbtn"
-          >
-            圖卡
-          </button>
+        {(viewType !== 'transcript' || episode.youtubeUrl) && (
+          <div className="nb-bar-actions">
+            {episode.youtubeUrl && (
+              <a
+                href={episode.youtubeUrl}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="nb-bar-yt-mobile"
+              >
+                <YouTubeIcon size={16} />
+                <span>YouTube 收聽</span>
+              </a>
+            )}
+            {viewType !== 'transcript' && (
+              <button
+                type="button"
+                onClick={() => pickCardMode(!isCardMode)}
+                aria-pressed={isCardMode}
+                className="nb-cardbtn"
+              >
+                圖卡
+              </button>
+            )}
+          </div>
         )}
       </div>
 

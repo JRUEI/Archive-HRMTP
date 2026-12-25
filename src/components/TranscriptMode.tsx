@@ -616,7 +616,7 @@ export default function TranscriptMode({
                           e.stopPropagation();
                           handleSetGroupSize(num);
                         }}
-                        className={`min-h-11 min-w-10 px-2 text-[length:var(--fs-meta)] font-extrabold tabular-nums cursor-pointer ${
+                        className={`min-h-11 min-w-11 px-2 text-[length:var(--fs-meta)] font-extrabold tabular-nums cursor-pointer ${
                           groupSize === num
                             ? 'bg-[var(--nb-lime)] text-[var(--nb-on-lime)]'
                             : 'text-[var(--nb-sub)]'

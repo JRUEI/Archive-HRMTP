@@ -2,20 +2,25 @@ import Link from 'next/link';
 
 export default function NotFound() {
   return (
-    <div className="min-h-screen flex items-center justify-center p-4">
-      <div className="text-center max-w-md">
-        <div className="text-8xl font-black text-brand-purple/20 mb-4">404</div>
-        <h1 className="text-2xl font-bold mb-3 text-zinc-900 dark:text-zinc-100">找不到這個頁面</h1>
-        <p className="text-zinc-500 dark:text-zinc-400 mb-8 leading-relaxed">
-          您要找的頁面可能已經被移除、名稱已經變更，或是暫時無法使用。
+    <div className="nb-wrap py-6 sm:py-10">
+      <section className="nb-sheet nb-sheet-first nb-sheet-full max-w-[780px] min-h-0!">
+        <p className="nb-meta-line">
+          <span className="nb-ep-badge">404</span>
+          <span>找不到這一頁</span>
         </p>
-        <Link
-          href="/"
-          className="inline-flex items-center gap-2 px-6 py-3 bg-brand-purple text-white rounded-xl font-bold shadow-md"
-        >
-          返回首頁
-        </Link>
-      </div>
+
+        <h1 className="nb-hero-title">找不到這個頁面</h1>
+
+        <p className="text-[length:var(--fs-body)] leading-relaxed text-[var(--nb-sub)] mb-7">
+          您要找的頁面可能已經被移除、網址有誤，或是暫時無法使用。
+        </p>
+
+        <div className="nb-go">
+          <Link href="/" className="nb-btn">
+            返回首頁
+          </Link>
+        </div>
+      </section>
     </div>
   );
 }

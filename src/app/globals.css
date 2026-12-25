@@ -11,9 +11,6 @@
   /* 品牌主色（鎖定：紫羅蘭 #B39DDB、青蘋果綠 #B2FF59） */
   --color-brand-purple: #B39DDB;
   --color-brand-green: #B2FF59;
-  --color-brand-gold: #D4AF37;
-  --color-brand-green-ink: #22183B;
-  --color-on-brand-green: #22183B;
 
   /* 影片上的字幕字色：一律疊在半透明黑底上，深淺主題同值 */
   --color-subtitle-host: #d8b4fe;
@@ -52,13 +49,9 @@
   --nb-danger: #b91c1c;
   --nb-focus: #22183b;
 
-  /* 舊版過渡變數（分段改版完成後於最終段移除） */
-  --background: var(--nb-cover);
-  --foreground: var(--nb-ink);
-
   /* 字體：全站圓體 Chiron GoRound TC，失敗時平順退回系統圓體／黑體 */
-  --font-notebook: "Chiron GoRound TC", "Hiragino Maru Gothic ProN", "PingFang TC", var(--font-noto-sans-tc), "Microsoft JhengHei", sans-serif;
-  --font-card-export: -apple-system, BlinkMacSystemFont, "PingFang TC", "Helvetica Neue", var(--font-noto-sans-tc), "Microsoft JhengHei", sans-serif;
+  --font-notebook: "Chiron GoRound TC", "Hiragino Maru Gothic ProN", "PingFang TC", "Noto Sans TC", "Microsoft JhengHei", sans-serif;
+  --font-card-export: -apple-system, BlinkMacSystemFont, "PingFang TC", "Helvetica Neue", "Noto Sans TC", "Microsoft JhengHei", sans-serif;
 
   /* 固定 6 階字級（桌機）：16 / 18 / 21 / 28 / 36 / 52 */
   --fs-meta: 16px;
@@ -75,9 +68,6 @@
 .dark {
   --color-brand-purple: #B39DDB;
   --color-brand-green: #B2FF59;
-  --color-brand-gold: #E8C97A;
-  --color-brand-green-ink: #B2FF59;
-  --color-on-brand-green: #151026;
 
   /* 深色筆記本（夜紫封面＋深紫灰紙頁＋柔白墨字＋青蘋果綠書籤，非單純反相） */
   --nb-cover: #151026;
@@ -108,9 +98,6 @@
   --nb-guest-text: #fcd34d;
   --nb-danger: #fca5a5;
   --nb-focus: #B2FF59;
-
-  --background: var(--nb-cover);
-  --foreground: var(--nb-ink);
 }
 
 /* 固定 5 階字級（手機與窄平板）：16 / 18 / 20 / 22 / 25（內文維持 18px，標題不比改前多折行） */
@@ -131,31 +118,9 @@
   }
 }
 
-@theme {
-  --spacing-sp-025: 2px;
-  --spacing-sp-050: 4px;
-  --spacing-sp-075: 6px;
-  --spacing-sp-100: 8px;
-  --spacing-sp-150: 12px;
-  --spacing-sp-200: 16px;
-  --spacing-sp-250: 20px;
-  --spacing-sp-300: 24px;
-  --spacing-sp-400: 32px;
-  --spacing-sp-500: 40px;
-  --spacing-sp-600: 48px;
-  --spacing-sp-800: 64px;
-  --spacing-sp-1000: 80px;
-  --container-browse: 1184px;
-}
-
 @theme inline {
-  --color-background: var(--background);
-  --color-foreground: var(--foreground);
   --color-brand-purple: var(--color-brand-purple);
   --color-brand-green: var(--color-brand-green);
-  --color-brand-gold: var(--color-brand-gold);
-  --color-brand-green-ink: var(--color-brand-green-ink);
-  --color-on-brand-green: var(--color-on-brand-green);
   --font-sans: var(--font-notebook);
   --font-mono: var(--font-geist-mono);
   --font-serif: var(--font-noto-serif-tc), "Songti TC", "PMingLiU", serif;
@@ -612,6 +577,7 @@
   border-top: 2px solid var(--nb-rule);
   font-size: var(--fs-body);
   line-height: 1.75;
+  text-spacing-trim: trim-start;
 }
 
 .nb-go {
@@ -870,9 +836,15 @@
   color: var(--nb-ink);
 }
 
-.nb-cardbtn {
+.nb-bar-actions {
   margin-left: auto;
   margin-bottom: 6px;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.nb-cardbtn {
   min-height: 44px;
   padding: 0 20px;
   background: transparent;
@@ -883,6 +855,10 @@
   border: 0;
   cursor: pointer;
   white-space: nowrap;
+}
+
+.nb-bar-yt-mobile {
+  display: none;
 }
 
 .nb-cardbtn[aria-pressed="true"] {
@@ -973,6 +949,7 @@
   border-bottom: 2px solid var(--nb-rule);
   font-size: var(--fs-sub);
   line-height: 1.85;
+  text-spacing-trim: trim-start;
 }
 
 .nb-sum li:first-child {
@@ -1253,12 +1230,34 @@
     font-size: var(--fs-meta);
   }
 
-  .nb-cardbtn {
-    align-self: flex-end;
+  .nb-bar-actions {
+    margin-left: 0;
     margin-top: 10px;
     margin-bottom: 10px;
+    justify-content: flex-end;
+  }
+
+  .nb-bar-yt-mobile {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    min-height: 44px;
+    padding: 0 14px;
+    margin-right: auto;
+    font-size: var(--fs-meta);
+    font-weight: 800;
+    color: var(--nb-ink);
+    box-shadow: inset 0 0 0 2px var(--nb-ink);
+    white-space: nowrap;
+  }
+
+  .nb-cardbtn {
     padding: 0 18px;
     font-size: var(--fs-meta);
+  }
+
+  .nb-ep-yt-desktop {
+    display: none;
   }
 
   .nb-pn {

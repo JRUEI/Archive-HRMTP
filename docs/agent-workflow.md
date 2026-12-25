@@ -108,7 +108,7 @@ CDP_PORT=9229 node scripts/card-probe.mjs [輸出.json] [1-12]  # 改用其他 C
 ## 6. 不可亂動
 
 - `src/components/TranscriptMode.tsx` 的 `const isHost = line.speaker === '福嶋晴菜';`
-  （目前 516 與 706 行，字幕群與抽屜各一處）是承重的，改名會讓主持人樣式整組失效。
+  （目前 634 與 816 行，字幕群與抽屜各一處）是承重的，改名會讓主持人樣式整組失效。
 - 說話者標記工具（`SpeakerMarks.tsx` + `src/app/api/speakers/route.dev.ts`）只在 `npm run dev` 出現。
   `.dev.ts` 靠 `next.config.ts` 的 `pageExtensions` 才被當成路由，而且**只能在非 GitHub Actions 時設定**：
   `GITHUB_ACTIONS=1` 建置時就算寫成預設值 `['tsx','ts','jsx','js']`，Turbopack 也會噴 324 個
@@ -117,8 +117,7 @@ CDP_PORT=9229 node scripts/card-probe.mjs [輸出.json] [1-12]  # 改用其他 C
   light/dark 兩組），**不准寫死在 component 裡**。
 - 時間碼統一 `MM:SS`。`timeToSeconds()` 兩種格式都吃，但顯示端只輸出 `MM:SS`，
   寫回 Markdown 時不要又長出小時位。`content/*.ja.vtt` 是 WebVTT 規格，不在此列。
-- 版面基準：首頁卡片間距 `gap-6 sm:gap-8`（桌機 32px）；標語上下留白 16/16
-  （`md:pt-4` + `mb-4`），是使用者選定的值。
+- 版面基準（方向 A「筆記本」）：外框 `.nb-wrap` 最大寬 1184px（桌機左右內距 40px、右緣段落索引軌 256px；≤860px 改為左內距 16px、右緣 26px 比例色條）；全站固定字級集中定義於 `globals.css`（桌機 16／18／21／28／36／52px，手機 16／18／20／22／25px）；全站移除 `:hover` 變化與瀏覽器原生 `title` 提示，保留 `:focus-visible`、已選取與按下狀態。
 
 ## 7. 驗證清單
 
