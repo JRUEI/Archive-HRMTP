@@ -2,39 +2,19 @@
 
 import type { EpisodeData, EpisodeCard } from '@/lib/markdown';
 import { motion, useScroll } from 'framer-motion';
-import React, { useEffect, useRef, useState } from 'react';
+import React from 'react';
 import { Play } from 'lucide-react';
-import { useFocusMode } from './FocusModeProvider';
 import { renderBalancedHeading, renderNotebookText } from './NotebookRichText';
 
 function SectionBlock({
   id,
   card,
-  isFocusMode,
   onSeek,
 }: {
   id: string;
   card: EpisodeCard;
-  isFocusMode: boolean;
   onSeek?: (time: string) => void;
 }) {
-  const ref = useRef<HTMLElement>(null);
-  const [isActive, setIsActive] = useState(false);
-
-  useEffect(() => {
-    if (!isFocusMode) return;
-
-    const observer = new IntersectionObserver(
-      ([entry]) => {
-        setIsActive(entry.isIntersecting);
-      },
-      { rootMargin: '-30% 0px -40% 0px', threshold: 0 },
-    );
-
-    if (ref.current) observer.observe(ref.current);
-    return () => observer.disconnect();
-  }, [isFocusMode]);
-
   const pairs: { term: string; desc: string }[] = [];
   const extras: { kind: 'bullet' | 'para'; text: string }[] = [];
 
@@ -53,26 +33,12 @@ function SectionBlock({
   }
 
   return (
-    <section
-      ref={ref}
-      id={id}
-      className={`nb-sec transition-opacity duration-300 ${
-        isFocusMode
-          ? isActive
-            ? 'opacity-100 border-l-4 border-[var(--nb-lime)] pl-4'
-            : 'opacity-45 cursor-pointer'
-          : ''
-      }`}
-      onClick={() => isFocusMode && ref.current?.scrollIntoView({ behavior: 'smooth', block: 'center' })}
-    >
+    <section id={id} className="nb-sec">
       <div className="nb-sec-head">
         {card.time && onSeek ? (
           <button
             type="button"
-            onClick={(e) => {
-              e.stopPropagation();
-              onSeek(card.time ?? '');
-            }}
+            onClick={() => onSeek(card.time ?? '')}
             aria-label={`跳至逐字稿 ${card.time} 並開始播放`}
             className="nb-tm-btn"
           >
@@ -130,7 +96,6 @@ export default function TextMode({
 }) {
   // useScroll 不可條件呼叫，維持固定順序
   const { scrollYProgress } = useScroll();
-  const { isFocusMode } = useFocusMode();
 
   if (!isLossless) {
     if (!episode.summary.length) {
@@ -161,7 +126,6 @@ export default function TextMode({
               key={idx}
               id={`s-${idx}`}
               card={card}
-              isFocusMode={isFocusMode}
               onSeek={onSeekSection}
             />
           ))}

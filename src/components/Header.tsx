@@ -6,7 +6,6 @@ import { usePathname } from 'next/navigation';
 import { PlayCircle } from 'lucide-react';
 import { XIcon } from './BrandIcons';
 import { useEffect, useState, useRef } from 'react';
-import { useFocusMode } from './FocusModeProvider';
 import { useHomeLayout } from './HomeLayoutProvider';
 import { useHydrated } from '@/lib/client-state';
 
@@ -32,7 +31,6 @@ function MenuSwitch({
 
 export default function Header() {
   const { resolvedTheme, setTheme } = useTheme();
-  const { isFocusMode, toggleFocusMode } = useFocusMode();
   const { isTimeline, setIsTimeline, isDateInside, setIsDateInside, isCompact, setIsCompact } = useHomeLayout();
   const pathname = usePathname();
   const isHome = pathname === '/';
@@ -138,13 +136,6 @@ export default function Header() {
                         onChange={() => setIsCompact(!isCompact)}
                       />
                     </>
-                  )}
-                  {!isHome && (
-                    <MenuSwitch
-                      label="閱讀聚焦"
-                      checked={isFocusMode}
-                      onChange={toggleFocusMode}
-                    />
                   )}
                 </div>
               )}

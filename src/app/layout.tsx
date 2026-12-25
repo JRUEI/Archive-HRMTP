@@ -4,7 +4,6 @@ import "./globals.css";
 import { ThemeProvider } from "@/components/ThemeProvider";
 import Header from "@/components/Header";
 import Footer from "@/components/Footer";
-import { FocusModeProvider } from "@/components/FocusModeProvider";
 import { HomeLayoutProvider } from "@/components/HomeLayoutProvider";
 
 // 等寬字用於時間碼與開發工具、襯線字用於圖卡、Noto Sans TC 用於影片字幕疊層與退回字型，皆延後載入
@@ -129,13 +128,11 @@ export default function RootLayout({
           disableTransitionOnChange
         >
           <HomeLayoutProvider>
-            <FocusModeProvider>
-              <Header />
-              <main className="flex-1">
-                {children}
-              </main>
-              <Footer />
-            </FocusModeProvider>
+            <Header />
+            <main className="flex-1">
+              {children}
+            </main>
+            <Footer />
           </HomeLayoutProvider>
         </ThemeProvider>
       </body>

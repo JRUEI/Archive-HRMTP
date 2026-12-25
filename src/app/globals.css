@@ -49,6 +49,17 @@
   --nb-danger: #b91c1c;
   --nb-focus: #22183b;
 
+  /* 段落紀錄（淺色維持紙面原樣，深色改採標題色帶與柔紫文字層次） */
+  --nb-sec-title-bg: transparent;
+  --nb-sec-title-fg: var(--nb-ink);
+  --nb-sec-title-bar: transparent;
+  --nb-sec-title-bar-w: 0px;
+  --nb-sec-title-pad: 0px;
+  --nb-sec-title-bleed: 0px;
+  --nb-dl-top-rule: 2px solid var(--nb-rule);
+  --nb-dl-dt: var(--nb-ink);
+  --nb-dl-dd: var(--nb-ink);
+
   /* 字體：全站圓體 Chiron GoRound TC，失敗時平順退回系統圓體／黑體 */
   --font-notebook: "Chiron GoRound TC", "Hiragino Maru Gothic ProN", "PingFang TC", "Noto Sans TC", "Microsoft JhengHei", sans-serif;
   --font-card-export: -apple-system, BlinkMacSystemFont, "PingFang TC", "Helvetica Neue", "Noto Sans TC", "Microsoft JhengHei", sans-serif;
@@ -98,6 +109,16 @@
   --nb-guest-text: #fcd34d;
   --nb-danger: #fca5a5;
   --nb-focus: #B2FF59;
+
+  --nb-sec-title-bg: #3a2f66;
+  --nb-sec-title-fg: #ffffff;
+  --nb-sec-title-bar: var(--color-brand-purple);
+  --nb-sec-title-bar-w: 6px;
+  --nb-sec-title-pad: 10px 16px;
+  --nb-sec-title-bleed: 16px;
+  --nb-dl-top-rule: 0;
+  --nb-dl-dt: #b9a3ea;
+  --nb-dl-dd: #d3cbe6;
 }
 
 /* 固定 5 階字級（手機與窄平板）：16 / 18 / 20 / 22 / 25（內文維持 18px，標題不比改前多折行） */
@@ -1016,7 +1037,11 @@
   font-size: var(--fs-h3);
   font-weight: 900;
   line-height: 1.4;
-  margin: 0 0 14px;
+  margin: 0 calc(var(--nb-sec-title-bleed) * -1) 14px;
+  padding: var(--nb-sec-title-pad);
+  background: var(--nb-sec-title-bg);
+  color: var(--nb-sec-title-fg);
+  border-left: var(--nb-sec-title-bar-w) solid var(--nb-sec-title-bar);
   text-wrap: balance;
   overflow-wrap: anywhere;
 }
@@ -1024,7 +1049,7 @@
 .nb-dl {
   display: grid;
   grid-template-columns: 136px minmax(0, 1fr);
-  border-top: 2px solid var(--nb-rule);
+  border-top: var(--nb-dl-top-rule);
   margin: 0;
 }
 
@@ -1040,12 +1065,13 @@
 .nb-dl dt {
   font-weight: 800;
   padding-right: 16px;
-  color: var(--nb-ink);
+  color: var(--nb-dl-dt);
 }
 
 .nb-dl dd {
   min-width: 0;
   overflow-wrap: anywhere;
+  color: var(--nb-dl-dd);
 }
 
 /* 精華片段 */
@@ -1123,6 +1149,11 @@
    ============================================================================ */
 
 @media (max-width: 860px) {
+  .dark {
+    --nb-sec-title-pad: 8px 10px;
+    --nb-sec-title-bleed: 12px;
+  }
+
   .nb-wrap {
     padding: 0 0 0 16px;
   }
