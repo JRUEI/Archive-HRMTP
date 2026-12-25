@@ -49,7 +49,7 @@
   --nb-danger: #b91c1c;
   --nb-focus: #22183b;
 
-  /* 段落紀錄（淺色維持紙面原樣，深色改採標題色帶與柔紫文字層次） */
+  /* 段落紀錄（淺色維持紙面原樣，深色改採標題色帶與柔黃綠小標層次） */
   --nb-sec-title-bg: transparent;
   --nb-sec-title-fg: var(--nb-ink);
   --nb-sec-title-bar: transparent;
@@ -58,6 +58,8 @@
   --nb-sec-title-bleed: 0px;
   --nb-dl-top-rule: 2px solid var(--nb-rule);
   --nb-dl-dt: var(--nb-ink);
+  --nb-dl-dt-weight: 800;
+  --nb-dl-dt-tracking: normal;
   --nb-dl-dd: var(--nb-ink);
 
   /* 字體：全站圓體 Chiron GoRound TC，失敗時平順退回系統圓體／黑體 */
@@ -117,7 +119,9 @@
   --nb-sec-title-pad: 10px 16px;
   --nb-sec-title-bleed: 16px;
   --nb-dl-top-rule: 0;
-  --nb-dl-dt: #b9a3ea;
+  --nb-dl-dt: #c8f06e;
+  --nb-dl-dt-weight: 700;
+  --nb-dl-dt-tracking: 0.02em;
   --nb-dl-dd: #d3cbe6;
 }
 
@@ -1063,7 +1067,8 @@
 }
 
 .nb-dl dt {
-  font-weight: 800;
+  font-weight: var(--nb-dl-dt-weight);
+  letter-spacing: var(--nb-dl-dt-tracking);
   padding-right: 16px;
   color: var(--nb-dl-dt);
 }
