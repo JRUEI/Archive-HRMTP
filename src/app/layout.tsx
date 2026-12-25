@@ -7,7 +7,7 @@ import Footer from "@/components/Footer";
 import { FocusModeProvider } from "@/components/FocusModeProvider";
 import { HomeLayoutProvider } from "@/components/HomeLayoutProvider";
 
-// 等寬字只用在逐字稿、襯線字只用在圖卡，兩者都要點進去才會出現，不必每頁預載
+// 等寬字用於時間碼與開發工具、襯線字用於圖卡、Noto Sans TC 用於影片字幕疊層與退回字型，皆延後載入
 const geistMono = Geist_Mono({
   variable: "--font-geist-mono",
   subsets: ["latin"],
@@ -28,7 +28,7 @@ const notoSans = Noto_Sans_TC({
 });
 
 export const metadata: Metadata = {
-  title: "「はるまとぺーじ」アーカイブ",
+  title: "はるまとぺーじ 非官方紀錄站",
   description: "「はるまとぺーじ」非公式內容整理庫",
   // 個人存檔用途，不希望被搜尋引擎收錄
   robots: {
@@ -49,8 +49,17 @@ export default function RootLayout({
   children: React.ReactNode;
 }>) {
   return (
-    <html lang="zh-TW" translate="no" suppressHydrationWarning>
+    <html lang="zh-Hant" translate="no" suppressHydrationWarning>
       <head>
+        {/* 全站圓體 Chiron GoRound TC（SIL OFL 1.1），由瀏覽器按字區段延遲載入，不增加建置時下載相依；失敗時退回系統圓體／Noto Sans TC */}
+        <link rel="preconnect" href="https://fonts.googleapis.com" />
+        <link rel="preconnect" href="https://fonts.gstatic.com" crossOrigin="anonymous" />
+        {/* eslint-disable-next-line @next/next/no-page-custom-font */}
+        <link
+          rel="stylesheet"
+          href="https://fonts.googleapis.com/css2?family=Chiron+GoRound+TC:wght@500..900&display=swap"
+          crossOrigin="anonymous"
+        />
         {process.env.NODE_ENV === 'development' && (
           <script
             dangerouslySetInnerHTML={{
@@ -111,7 +120,7 @@ export default function RootLayout({
       </head>
       <body
         suppressHydrationWarning
-        className={`${geistMono.variable} ${notoSerif.variable} ${notoSans.variable} font-sans antialiased bg-white dark:bg-zinc-950 text-zinc-900 dark:text-zinc-50 transition-colors duration-300 min-h-screen`}
+        className={`${geistMono.variable} ${notoSerif.variable} ${notoSans.variable} antialiased min-h-screen flex flex-col`}
       >
         <ThemeProvider
           attribute="class"
@@ -122,7 +131,7 @@ export default function RootLayout({
           <HomeLayoutProvider>
             <FocusModeProvider>
               <Header />
-              <main className="min-h-screen">
+              <main className="flex-1">
                 {children}
               </main>
               <Footer />

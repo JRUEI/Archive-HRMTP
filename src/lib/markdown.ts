@@ -4,6 +4,7 @@ import fs from 'fs';
 import path from 'path';
 import matter from 'gray-matter';
 import { toSeconds } from './clips';
+import { buildSectionSegments, computeEpisodeDurationSec, type SectionSegment } from './notebook';
 
 const episodesDirectory = path.join(process.cwd(), 'content', 'episodes');
 
@@ -47,6 +48,7 @@ export interface EpisodeData {
   title: string;
   date: string;
   episodeNumber: number;
+  durationSec: number;
   summary: EpisodeSummary;
   cards: EpisodeCard[];
   clips: EpisodeClip[];
@@ -60,12 +62,13 @@ export interface EpisodeListItem {
   title: string;
   date: string;
   episodeNumber: number;
+  durationSec: number;
   summary: string;
   guest?: string;
-  // 首頁跨集搜尋的索引：總結各行（去掉 **）＋段落標題，陣列位置就是段落錨點 #s-N
-  // ponytail: 直接塞進首頁 props（16 集約 30KB）；要索引段落內文時改成靜態 JSON，聚焦搜尋框才 fetch
+  youtubeUrl?: string;
+  // 首頁跨集搜尋與書籤索引：總結各行（去掉 **）＋段落時間與分類，陣列位置就是段落錨點 #s-N
   summaryLines: string[];
-  sections: { tag: string; title: string }[];
+  sections: SectionSegment[];
 }
 
 function getEpisodeFileNames() {
@@ -175,6 +178,8 @@ export function getEpisodeData(id: string): EpisodeData | null {
       }
     }
 
+  const durationSec = computeEpisodeDurationSec(cards, transcript);
+
   return {
     id,
     title: matterResult.data.title || '',
@@ -184,6 +189,7 @@ export function getEpisodeData(id: string): EpisodeData | null {
         ? matterResult.data.date.toISOString().split('T')[0]
         : '',
     episodeNumber: matterResult.data.episode || parseInt(id.replace('ep', '')),
+    durationSec,
     summary,
     cards,
     clips,
@@ -211,9 +217,11 @@ export function getAllEpisodeListItems(): EpisodeListItem[] {
     title: episode.title,
     date: episode.date,
     episodeNumber: episode.episodeNumber,
+    durationSec: episode.durationSec,
     summary: episode.summary[0] || '',
     guest: episode.guest,
+    youtubeUrl: episode.youtubeUrl,
     summaryLines: episode.summary.map((line) => line.replaceAll('**', '')),
-    sections: episode.cards.map(({ tag, title }) => ({ tag, title })),
+    sections: buildSectionSegments(episode.cards, episode.durationSec),
   }));
 }

@@ -2,34 +2,135 @@
 
 @custom-variant dark (&:where(.dark, .dark *));
 
+/* ============================================================================
+   方向 A「越寫越厚的那一本」筆記本設計系統
+   核心品牌色集中定義於 :root 與 .dark，所有元件透過語意變數取用。
+   ============================================================================ */
+
 :root {
-  --background: #ffffff;
-  --foreground: #111111;
-  --color-brand-purple: #9333ea; /* Tailwind purple-600 for light mode */
-  --color-brand-green: #059669; /* Tailwind emerald-600 for light mode */
+  /* 品牌主色（鎖定：紫羅蘭 #B39DDB、青蘋果綠 #B2FF59） */
+  --color-brand-purple: #B39DDB;
+  --color-brand-green: #B2FF59;
   --color-brand-gold: #D4AF37;
-  /* 綠色當文字或標籤底時用這組：原本的綠在白底只有 3.8:1 */
-  --color-brand-green-ink: #047857; /* emerald-700，白底 5.5:1 */
-  --color-on-brand-green: #ffffff;
-  /* 影片上的字幕字色。字幕底是 75% 黑，壓在全白畫面上約 #404040，
-     字的相對亮度要 ≥ 0.405 才有 4.5:1，所以比名牌的紫、琥珀再亮一階。
-     字幕一律疊在影片上，深淺主題同值，只定義一次 */
-  --color-subtitle-host: #d8b4fe; /* purple-300，名牌紫 #c084fc 亮度只有 0.347 */
-  --color-subtitle-guest: #fbbf24; /* amber-400 */
+  --color-brand-green-ink: #22183B;
+  --color-on-brand-green: #22183B;
+
+  /* 影片上的字幕字色：一律疊在半透明黑底上，深淺主題同值 */
+  --color-subtitle-host: #d8b4fe;
+  --color-subtitle-guest: #fbbf24;
+
+  /* 淺色筆記本（紫羅蘭封面＋白紙＋深墨紫字＋青蘋果綠書籤） */
+  --nb-cover: var(--color-brand-purple);
+  --nb-paper: #ffffff;
+  --nb-paper-alt: #f8f5fd;
+  --nb-paper-tint: #efe9fa;
+  --nb-tab: #e6ddf6;
+  --nb-tab-dim: #d3c5ee;
+  --nb-rule: #d9cff0;
+
+  --nb-ink: #22183b;
+  --nb-sub: #55467a;
+
+  /* 深墨紫介面（選單頁、頁尾封底、書口底頁、開場／結尾索引貼） */
+  --nb-cover-band-bg: #22183b;
+  --nb-cover-band-fg: #ffffff;
+  --nb-cover-band-sub: #d6ccf0;
+  --nb-cover-band-rule: #4a3b70;
+
+  /* 主按鈕（選單、讀這一回、圖卡啟用態） */
+  --nb-btn-bg: #22183b;
+  --nb-btn-fg: #ffffff;
+
+  /* 書籤／單元／搜尋標記高光（青蘋果綠） */
+  --nb-lime: var(--color-brand-green);
+  --nb-on-lime: #22183b;
+  --nb-lime-tint: #eefcd9;
+
+  /* 說話者與狀態文字色（皆符合 WCAG AA ≥ 4.5:1） */
+  --nb-accent-text: #4f3296;
+  --nb-guest-text: #8a4b08;
+  --nb-danger: #b91c1c;
+  --nb-focus: #22183b;
+
+  /* 舊版過渡變數（分段改版完成後於最終段移除） */
+  --background: var(--nb-cover);
+  --foreground: var(--nb-ink);
+
+  /* 字體：全站圓體 Chiron GoRound TC，失敗時平順退回系統圓體／黑體 */
+  --font-notebook: "Chiron GoRound TC", "Hiragino Maru Gothic ProN", "PingFang TC", var(--font-noto-sans-tc), "Microsoft JhengHei", sans-serif;
+  --font-card-export: -apple-system, BlinkMacSystemFont, "PingFang TC", "Helvetica Neue", var(--font-noto-sans-tc), "Microsoft JhengHei", sans-serif;
+
+  /* 固定 6 階字級（桌機）：16 / 18 / 21 / 28 / 36 / 52 */
+  --fs-meta: 16px;
+  --fs-body: 18px;
+  --fs-sub: 21px;
+  --fs-h3: 28px;
+  --fs-h2: 36px;
+  --fs-h1: 52px;
+
+  /* 書頁右緣索引軌寬度 */
+  --nb-rail-w: 256px;
 }
 
 .dark {
-  --background: #09090b;
-  --foreground: #fafafa;
-  --color-brand-purple: #c084fc; /* Tailwind purple-400 for dark mode */
-  --color-brand-green: #34d399; /* Tailwind emerald-400 for dark mode */
+  --color-brand-purple: #B39DDB;
+  --color-brand-green: #B2FF59;
   --color-brand-gold: #E8C97A;
-  --color-brand-green-ink: #34d399;
-  --color-on-brand-green: #022c22; /* 白字壓在亮綠上只有 1.9:1，改墨綠 */
+  --color-brand-green-ink: #B2FF59;
+  --color-on-brand-green: #151026;
+
+  /* 深色筆記本（夜紫封面＋深紫灰紙頁＋柔白墨字＋青蘋果綠書籤，非單純反相） */
+  --nb-cover: #151026;
+  --nb-paper: #1f1936;
+  --nb-paper-alt: #272043;
+  --nb-paper-tint: #2d254d;
+  --nb-tab: #2b234a;
+  --nb-tab-dim: #332a57;
+  --nb-rule: #3f3569;
+
+  --nb-ink: #f3eeff;
+  --nb-sub: #c4b8e2;
+
+  --nb-cover-band-bg: #0e0a1c;
+  --nb-cover-band-fg: #f3eeff;
+  --nb-cover-band-sub: #c4b8e2;
+  --nb-cover-band-rule: #342b57;
+
+  /* 深色主按鈕採品牌薰衣草紫配深墨字（7.7:1），與紙頁及封面明確分離 */
+  --nb-btn-bg: #B39DDB;
+  --nb-btn-fg: #151026;
+
+  --nb-lime: var(--color-brand-green);
+  --nb-on-lime: #151026;
+  --nb-lime-tint: #253624;
+
+  --nb-accent-text: #d6c6ff;
+  --nb-guest-text: #fcd34d;
+  --nb-danger: #fca5a5;
+  --nb-focus: #B2FF59;
+
+  --background: var(--nb-cover);
+  --foreground: var(--nb-ink);
 }
 
-/* 間距刻度：Atlassian Design System，8px 為底（尾數是 8px 的百分比）。
-   0–8 組內、12–24 元件內、32–80 版面。用法：gap-sp-200、p-sp-300 */
+/* 固定 5 階字級（手機與窄平板）：16 / 18 / 20 / 22 / 25（內文維持 18px，標題不比改前多折行） */
+@media (max-width: 820px) {
+  :root {
+    --fs-meta: 16px;
+    --fs-body: 18px;
+    --fs-sub: 20px;
+    --fs-h3: 22px;
+    --fs-h2: 25px;
+    --fs-h1: 25px;
+  }
+}
+
+@media (max-width: 860px) {
+  :root {
+    --nb-rail-w: 26px;
+  }
+}
+
 @theme {
   --spacing-sp-025: 2px;
   --spacing-sp-050: 4px;
@@ -44,7 +145,6 @@
   --spacing-sp-600: 48px;
   --spacing-sp-800: 64px;
   --spacing-sp-1000: 80px;
-  /* 瀏覽頁的外框：內容 1120 + 左右各 32 */
   --container-browse: 1184px;
 }
 
@@ -56,107 +156,743 @@
   --color-brand-gold: var(--color-brand-gold);
   --color-brand-green-ink: var(--color-brand-green-ink);
   --color-on-brand-green: var(--color-on-brand-green);
-  --font-sans: -apple-system, BlinkMacSystemFont, "PingFang TC", "Helvetica Neue", var(--font-noto-sans-tc), "Microsoft JhengHei", sans-serif;
+  --font-sans: var(--font-notebook);
   --font-mono: var(--font-geist-mono);
   --font-serif: var(--font-noto-serif-tc), "Songti TC", "PMingLiU", serif;
 }
 
-/* 字幕面板按鈕按完的回彈 */
+@layer base {
+  html {
+    background: var(--nb-cover);
+    color: var(--nb-ink);
+    -webkit-text-size-adjust: 100%;
+    scroll-padding-top: 20px;
+  }
+
+  body {
+    margin: 0;
+    background: var(--nb-cover);
+    color: var(--nb-ink);
+    font-family: var(--font-notebook);
+    font-size: var(--fs-body);
+    font-weight: 500;
+    line-height: 1.8;
+    -webkit-tap-highlight-color: transparent;
+    overflow-x: clip;
+  }
+
+  ::selection {
+    background: var(--nb-lime);
+    color: var(--nb-on-lime);
+  }
+
+  /* 鍵盤焦點：只在使用鍵盤（Tab）時出現，所有游標停駐皆不改變外觀 */
+  :where(a, button, summary, [tabindex]):focus-visible,
+  .range-flat:focus-visible,
+  label:has(input.sr-only:focus-visible) {
+    outline: 3px solid var(--nb-focus);
+    outline-offset: 2px;
+  }
+}
+
+/* ============================================================================
+   共用版面與筆記本元件
+   ============================================================================ */
+
+.nb-dark-surface {
+  background: var(--nb-cover-band-bg);
+  color: var(--nb-cover-band-fg);
+  --nb-focus: var(--nb-lime);
+}
+
+.nb-wrap {
+  max-width: 1184px;
+  margin: 0 auto;
+  padding: 0 40px;
+}
+
+.nb-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  min-height: 88px;
+}
+
+.nb-logo {
+  display: inline-flex;
+  align-items: baseline;
+  gap: 14px;
+  min-height: 44px;
+  padding: 6px 0;
+  font-size: var(--fs-h3);
+  font-weight: 900;
+  line-height: 1.25;
+  letter-spacing: 0.01em;
+  color: var(--nb-ink);
+  white-space: nowrap;
+}
+
+.nb-logo-sub {
+  font-size: var(--fs-meta);
+  font-weight: 700;
+  color: var(--nb-ink);
+}
+
+/* 選單按鈕與深墨紫選單頁 */
+.nb-menu-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  min-width: 84px;
+  min-height: 44px;
+  padding: 0 20px;
+  background: var(--nb-btn-bg);
+  color: var(--nb-btn-fg);
+  font-size: var(--fs-body);
+  font-weight: 800;
+  border: 0;
+  cursor: pointer;
+}
+
+.nb-menu-btn[aria-expanded="true"] {
+  box-shadow: inset 0 0 0 2px var(--nb-lime);
+}
+
+.nb-menu-panel {
+  position: absolute;
+  right: 0;
+  top: calc(100% + 4px);
+  width: min(300px, calc(100vw - 32px));
+  padding: 16px 22px 20px;
+  z-index: 60;
+  border: 2px solid var(--nb-cover-band-rule);
+}
+
+.nb-menu-section {
+  font-size: var(--fs-meta);
+  font-weight: 800;
+  color: var(--nb-cover-band-sub);
+  padding: 10px 0 6px;
+}
+
+.nb-menu-link {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 44px;
+  padding: 8px 0;
+  font-size: var(--fs-body);
+  font-weight: 700;
+  color: var(--nb-cover-band-fg);
+  border-bottom: 1px solid var(--nb-cover-band-rule);
+}
+
+.nb-menu-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  min-height: 44px;
+  padding: 6px 0;
+  font-size: var(--fs-meta);
+  font-weight: 700;
+  color: var(--nb-cover-band-fg);
+  border-bottom: 1px solid var(--nb-cover-band-rule);
+  cursor: pointer;
+}
+
+.nb-menu-note {
+  margin: 14px 0 0;
+  font-size: var(--fs-meta);
+  line-height: 1.6;
+  color: var(--nb-cover-band-sub);
+}
+
+/* 筆記本紙頁 */
+.nb-sheet {
+  position: relative;
+  background: var(--nb-paper);
+  color: var(--nb-ink);
+  margin-right: var(--nb-rail-w);
+}
+
+.nb-sheet-full {
+  margin-right: 0;
+}
+
+.nb-sheet-first {
+  padding: 44px 52px 48px;
+  min-height: 580px;
+}
+
+.nb-sheet-body {
+  padding: 44px 52px 56px;
+}
+
+/* 集數標記與青蘋果綠書籤名 */
+.nb-meta-line {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 14px;
+  font-size: var(--fs-body);
+  font-weight: 800;
+  line-height: 1.5;
+}
+
+.nb-ep-badge {
+  display: inline-block;
+  background: var(--nb-lime);
+  color: var(--nb-on-lime);
+  padding: 3px 12px;
+  font-weight: 900;
+  font-variant-numeric: tabular-nums;
+}
+
+.nb-siori {
+  display: inline-block;
+  background: var(--nb-lime);
+  color: var(--nb-on-lime);
+  font-weight: 800;
+  line-height: 1.45;
+  padding: 0 18px 0 8px;
+  margin: 0 3px 0 5px;
+  clip-path: polygon(0 0, 100% 0, calc(100% - 9px) 50%, 100% 100%, 0 100%);
+}
+
+/* 按鈕（無圓角膠囊，直落書頁感；皆保留 ≥44px 觸控高度） */
+.nb-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  min-height: 44px;
+  padding: 10px 22px;
+  background: var(--nb-btn-bg);
+  color: var(--nb-btn-fg);
+  font-size: var(--fs-body);
+  font-weight: 800;
+  line-height: 1.3;
+  border: 0;
+  cursor: pointer;
+}
+
+.nb-btn:active {
+  transform: translateY(1px);
+}
+
+.nb-btn:disabled {
+  opacity: 0.4;
+  cursor: not-allowed;
+}
+
+.nb-btn-outline {
+  background: transparent;
+  color: var(--nb-ink);
+  box-shadow: inset 0 0 0 2px var(--nb-ink);
+}
+
+.nb-btn-lime {
+  background: var(--nb-lime);
+  color: var(--nb-on-lime);
+}
+
+.nb-btn-sm {
+  min-height: 44px;
+  padding: 6px 14px;
+  font-size: var(--fs-meta);
+}
+
+/* 自訂開關（不依賴瀏覽器原生樣式，游標移過去無變化） */
+.nb-switch {
+  display: inline-flex;
+  align-items: center;
+  width: 44px;
+  height: 24px;
+  padding: 3px;
+  background: var(--nb-rule);
+  flex-shrink: 0;
+  transition: background-color 0.2s;
+}
+
+.nb-dark-surface .nb-switch {
+  background: var(--nb-cover-band-rule);
+}
+
+.nb-switch[data-on="true"] {
+  background: var(--nb-lime);
+}
+
+.nb-switch-thumb {
+  width: 18px;
+  height: 18px;
+  background: var(--nb-ink);
+  transition: transform 0.2s;
+}
+
+.nb-dark-surface .nb-switch-thumb {
+  background: var(--nb-cover-band-fg);
+}
+
+.nb-switch[data-on="true"] .nb-switch-thumb {
+  background: var(--nb-on-lime);
+  transform: translateX(20px);
+}
+
+/* 右緣段落書籤軌 */
+.nb-rail {
+  position: absolute;
+  left: 100%;
+  top: 0;
+  bottom: 0;
+  width: var(--nb-rail-w);
+}
+
+.nb-idx {
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+  width: 100%;
+}
+
+.nb-rail-sticky .nb-idx-desktop {
+  position: sticky;
+  height: var(--rail-h, 760px);
+  top: min(0px, calc(100vh - var(--rail-h, 760px)));
+}
+
+.nb-idx-edge-strip {
+  display: none;
+}
+
+.nb-idx-item {
+  flex: var(--d, 60) 1 0;
+  min-height: 36px;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  width: 100%;
+  padding: 4px 10px 4px 12px;
+  border: 0;
+  border-bottom: 2px solid var(--nb-cover);
+  font-family: inherit;
+  font-size: var(--fs-meta);
+  line-height: 1.3;
+  font-weight: 700;
+  text-align: left;
+  overflow: hidden;
+  cursor: pointer;
+}
+
+.nb-rail-sticky .nb-idx-item {
+  min-height: 44px;
+}
+
+.nb-idx-talk {
+  background: var(--nb-tab);
+  color: var(--nb-ink);
+}
+
+.nb-idx-unit {
+  background: var(--nb-lime);
+  color: var(--nb-on-lime);
+}
+
+.nb-idx-edge {
+  background: var(--nb-cover-band-bg);
+  color: var(--nb-cover-band-fg);
+}
+
+.nb-idx-current {
+  box-shadow: inset 4px 0 0 0 var(--nb-ink);
+}
+
+.nb-idx-edge.nb-idx-current {
+  box-shadow: inset 4px 0 0 0 var(--nb-lime);
+}
+
+.nb-idx-time {
+  font-variant-numeric: tabular-nums;
+  flex: none;
+  font-weight: 700;
+}
+
+.nb-idx-title {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.nb-rail-sticky .nb-idx-title {
+  white-space: normal;
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+}
+
+.nb-idx-strip-slice {
+  flex: var(--d, 60) 1 0;
+  min-height: 4px;
+  border-bottom: 1px solid var(--nb-cover);
+}
+
+/* 手機／平板展開式書籤（桌面隱藏） */
+.nb-mobile-idx {
+  display: none;
+}
+
+/* 搜尋輸入欄與高光 */
+.nb-input {
+  width: 100%;
+  min-height: 48px;
+  padding: 12px 16px;
+  background: var(--nb-paper);
+  color: var(--nb-ink);
+  font-family: inherit;
+  font-size: var(--fs-body);
+  font-weight: 600;
+  border: 0;
+  border-bottom: 4px solid var(--nb-ink);
+  border-radius: 0;
+}
+
+.nb-input::placeholder {
+  color: var(--nb-sub);
+  opacity: 1;
+}
+
+.nb-input:focus {
+  outline: 3px solid var(--nb-focus);
+  outline-offset: -3px;
+}
+
+.nb-mark {
+  background: var(--nb-lime);
+  color: var(--nb-on-lime);
+  padding: 0 2px;
+  font-weight: 800;
+}
+
+/* 頁尾封底 */
+.nb-footer {
+  margin-top: 72px;
+  border-top: 2px solid var(--nb-cover-band-rule);
+}
+
+.nb-footer-inner {
+  padding-top: 40px;
+  padding-bottom: 48px;
+}
+
+/* 頁籤列（單集頁） */
+.nb-ephead {
+  padding: 12px 0 28px;
+  margin-right: var(--nb-rail-w);
+}
+
+.nb-bar {
+  display: flex;
+  align-items: flex-end;
+  gap: 12px;
+  margin-right: var(--nb-rail-w);
+}
+
+.nb-tabs {
+  display: flex;
+  gap: 6px;
+  flex-wrap: wrap;
+}
+
+.nb-tab {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 48px;
+  padding: 10px 24px;
+  background: var(--nb-tab-dim);
+  color: var(--nb-ink);
+  font-size: var(--fs-body);
+  font-weight: 800;
+  border: 0;
+  cursor: pointer;
+  white-space: nowrap;
+}
+
+.nb-tab[aria-pressed="true"] {
+  background: var(--nb-paper);
+  color: var(--nb-ink);
+}
+
+.nb-cardbtn {
+  margin-left: auto;
+  margin-bottom: 6px;
+  min-height: 44px;
+  padding: 0 20px;
+  background: transparent;
+  color: var(--nb-ink);
+  box-shadow: inset 0 0 0 2px var(--nb-ink);
+  font-size: var(--fs-body);
+  font-weight: 800;
+  border: 0;
+  cursor: pointer;
+  white-space: nowrap;
+}
+
+.nb-cardbtn[aria-pressed="true"] {
+  background: var(--nb-btn-bg);
+  color: var(--nb-btn-fg);
+  box-shadow: none;
+}
+
+/* 上一回／下一回 */
+.nb-pn {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 2px;
+  margin: 2px var(--nb-rail-w) 0 0;
+}
+
+.nb-pn-cell {
+  display: block;
+  min-height: 84px;
+  padding: 20px 26px;
+  background: var(--nb-tab);
+  color: var(--nb-ink);
+  font-size: var(--fs-body);
+  font-weight: 800;
+  line-height: 1.5;
+}
+
+.nb-pn-label {
+  display: block;
+  font-size: var(--fs-meta);
+  font-weight: 700;
+  color: var(--nb-sub);
+  margin-bottom: 4px;
+}
+
+/* ============================================================================
+   平板與手機版斷點（≤ 860px / ≤ 820px）
+   ============================================================================ */
+
+@media (max-width: 860px) {
+  .nb-wrap {
+    padding: 0 0 0 16px;
+  }
+
+  .nb-top {
+    min-height: 60px;
+    padding-right: 16px;
+  }
+
+  .nb-logo {
+    font-size: var(--fs-sub);
+    gap: 8px;
+  }
+
+  .nb-logo-sub {
+    display: none;
+  }
+
+  .nb-menu-btn {
+    min-width: 72px;
+    padding: 0 16px;
+    font-size: var(--fs-meta);
+  }
+
+  .nb-sheet-first {
+    padding: 20px 18px 24px;
+    min-height: 0;
+  }
+
+  .nb-sheet-body {
+    padding: 22px 18px 32px;
+    min-height: 0 !important;
+  }
+
+  .nb-idx-desktop {
+    display: none;
+  }
+
+  .nb-idx-edge-strip {
+    display: flex;
+  }
+
+  .nb-mobile-idx {
+    display: block;
+    margin-bottom: 20px;
+    border: 2px solid var(--nb-rule);
+    background: var(--nb-paper-alt);
+  }
+
+  .nb-mobile-idx-toggle {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    width: 100%;
+    min-height: 44px;
+    padding: 8px 14px;
+    border: 0;
+    background: transparent;
+    color: var(--nb-ink);
+    font-size: var(--fs-meta);
+    font-weight: 800;
+    cursor: pointer;
+  }
+
+  .nb-mobile-idx-list {
+    display: flex;
+    flex-direction: column;
+    border-top: 2px solid var(--nb-rule);
+  }
+
+  .nb-mobile-idx-item {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    width: 100%;
+    min-height: 44px;
+    padding: 8px 14px;
+    border: 0;
+    border-bottom: 1px solid var(--nb-cover);
+    font-size: var(--fs-meta);
+    font-weight: 700;
+    line-height: 1.35;
+    cursor: pointer;
+  }
+
+  .nb-ephead {
+    padding: 6px 0 18px;
+  }
+
+  .nb-bar {
+    flex-direction: column;
+    align-items: stretch;
+    gap: 0;
+  }
+
+  .nb-tabs {
+    gap: 3px;
+    flex-wrap: nowrap;
+  }
+
+  .nb-tab {
+    flex: 1;
+    min-height: 44px;
+    padding: 8px 4px;
+    font-size: var(--fs-meta);
+  }
+
+  .nb-cardbtn {
+    align-self: flex-end;
+    margin-top: 10px;
+    margin-bottom: 10px;
+    padding: 0 18px;
+    font-size: var(--fs-meta);
+  }
+
+  .nb-pn {
+    grid-template-columns: 1fr;
+  }
+
+  .nb-pn-cell {
+    padding: 16px 18px;
+  }
+
+  .nb-footer {
+    margin-top: 48px;
+  }
+
+  .nb-footer-inner {
+    padding-right: 16px;
+    padding-top: 28px;
+    padding-bottom: 36px;
+  }
+}
+
+/* ============================================================================
+   字幕面板與手機橫向播放器（保留核心機制，統一筆記本配色與無 hover 規則）
+   ============================================================================ */
+
 @keyframes btn-pop {
   0% { transform: scale(0.94); }
   50% { transform: scale(1.04); }
   100% { transform: scale(1); }
 }
 
-/* 字幕面板的拉桿：瀏覽器內建的樣式游標移過去會變色，所以軌道和圓鈕自己畫。
-   --p 是目前值的比例（0–1）；圓鈕寬 16px，中心從 8px 走到 100% − 8px，塗色的部分要跟著它 */
+/* 字幕面板拉桿：自己畫軌道與滑塊，避免瀏覽器原生樣式游標停駐變色 */
 .range-flat {
   appearance: none;
   background: transparent;
   --track: linear-gradient(
     to right,
-    var(--color-brand-green) calc(8px + (100% - 16px) * var(--p)),
-    color-mix(in srgb, var(--foreground) 22%, transparent) 0
+    var(--nb-ink) calc(9px + (100% - 18px) * var(--p)),
+    var(--nb-rule) 0
   );
 }
-.range-flat::-webkit-slider-runnable-track {
-  height: 6px;
-  border-radius: 3px;
-  background: var(--track);
-}
-.range-flat::-moz-range-track {
-  height: 6px;
-  border-radius: 3px;
-  background: var(--track);
-}
-.range-flat::-webkit-slider-thumb {
-  appearance: none;
-  width: 16px;
-  height: 16px;
-  margin-top: -5px;
-  border-radius: 50%;
-  background: var(--color-brand-green);
-}
-.range-flat::-moz-range-thumb {
-  width: 16px;
-  height: 16px;
-  border: 0;
-  border-radius: 50%;
-  background: var(--color-brand-green);
+
+.dark .range-flat {
+  --track: linear-gradient(
+    to right,
+    var(--nb-lime) calc(9px + (100% - 18px) * var(--p)),
+    var(--nb-rule) 0
+  );
 }
 
-/* 手機橫向放大：iPhone 的瀏覽器沒有元素全螢幕，只能自己把播放器鋪滿視窗。
-   沒套 @layer，所以壓得過播放器上的 aspect-video／圓角／邊框。
-   直拿時寬高對調再轉 90°（左上角為軸、右移一個視窗寬），橫拿時直接鋪滿；實體轉動手機時 media query 自己切換 */
+.range-flat::-webkit-slider-runnable-track {
+  height: 6px;
+  background: var(--track);
+}
+
+.range-flat::-moz-range-track {
+  height: 6px;
+  background: var(--track);
+}
+
+.range-flat::-webkit-slider-thumb {
+  appearance: none;
+  width: 18px;
+  height: 18px;
+  margin-top: -6px;
+  border: 2px solid var(--nb-ink);
+  background: var(--nb-lime);
+}
+
+.range-flat::-moz-range-thumb {
+  width: 18px;
+  height: 18px;
+  border: 2px solid var(--nb-ink);
+  border-radius: 0;
+  background: var(--nb-lime);
+}
+
+/* 手機橫向放大：鋪滿視窗並於直拿時旋轉 90° */
 .stage-landscape {
   position: fixed;
   top: 0;
   left: 0;
-  z-index: 70; /* 蓋過 Header（z-50）與逐字稿抽屜；圖卡全螢幕另有 z-[9999] */
+  z-index: 70;
   width: 100dvw;
   height: 100dvh;
   aspect-ratio: auto;
   border: 0;
   border-radius: 0;
+  --bar: calc((100dvw - 100dvh * 16 / 9) / 2);
 }
+
 @media (orientation: portrait) {
   .stage-landscape {
     width: 100dvh;
     height: 100dvw;
     transform-origin: top left;
     transform: translateX(100dvw) rotate(90deg);
-  }
-}
-
-/* iframe 維持鋪滿舞台，黑區是 YouTube 在 iframe 裡自己留的，不要縮 iframe 也不要臨時改 viewport-fit：
-   兩者都試過，YouTube 內部算影片位置會跟實際尺寸對不上，影片整個偏一邊。
-   橫向放大時兩側的點擊感應區：寬度＝影片左右黑區（舞台寬 − 高×16/9 再除以 2）；最少 7rem，黑區很窄時仍避得開狀態列。
-   舞台直拿時寬高對調（見上面 .stage-landscape），所以 dvw／dvh 也對調 */
-.stage-landscape {
-  --bar: calc((100dvw - 100dvh * 16 / 9) / 2);
-}
-@media (orientation: portrait) {
-  .stage-landscape {
     --bar: calc((100dvh - 100dvw * 16 / 9) / 2);
   }
 }
+
 .landscape-edge {
   width: max(7rem, var(--bar));
-}
-
-/* 鍵盤焦點：只有按 Tab 移動時才畫，滑鼠點不會出現。放 base 層，元件自己的 outline-none（例如橫向放大的隱形感應區）壓得過。
-   輸入框各自有 focus 樣式，不在此列；設定選單的開關是藏起來的 checkbox，外框畫在整列 label 上 */
-@layer base {
-  :where(a, button, summary, [tabindex]):focus-visible,
-  .range-flat:focus-visible,
-  label:has(input.sr-only:focus-visible) {
-    outline: 2px solid var(--color-brand-purple);
-    outline-offset: 2px;
-  }
-}
-
-body {
-  background: var(--color-background);
-  color: var(--color-foreground);
-  transition: background-color 0.3s, color 0.3s;
 }
