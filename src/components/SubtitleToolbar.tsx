@@ -40,47 +40,32 @@ const TOOLS: { id: Tool; name: string; Icon: LucideIcon }[] = [
   { id: 'slots', name: '快捷', Icon: Star },
 ];
 
-/* 工具列放得下「圖示＋文字」實量要 800.3px，留 8px 餘裕取 808px（見下面的 @min-[808px]），比這窄就只留圖示、按鈕間距 0，
-   名稱在 aria-label 與 title。Tailwind 只認原始碼裡寫死的 class，所以每處都直接寫 @min-[808px]，不能用變數拼。
-   強調色：淺色字用 emerald-700（白底 5.5:1、/10 綠底 4.9:1），brand-green 淺色的 #059669 當字只有 3.8:1 */
 export const BAR_BTN =
-  'inline-flex h-8 min-w-6 flex-[0_1_36px] items-center justify-center gap-1 rounded-[10px] border border-transparent text-[13px] font-bold text-zinc-500 transition dark:text-zinc-400 aria-expanded:border-brand-green/25 aria-expanded:bg-brand-green/10 aria-expanded:text-emerald-700 dark:aria-expanded:text-brand-green aria-pressed:border-brand-green/25 aria-pressed:bg-brand-green/10 aria-pressed:text-emerald-700 dark:aria-pressed:text-brand-green disabled:cursor-not-allowed disabled:opacity-40 @min-[808px]:flex-none @min-[808px]:px-1.5';
-export const LABEL = 'hidden @min-[808px]:inline';
-const SWITCH_BTN =
-  'inline-flex h-8 shrink-0 items-center gap-1 rounded-[10px] px-1 text-[13px] font-bold text-zinc-700 dark:text-zinc-200 @min-[808px]:gap-1.5 @min-[808px]:px-2';
+  'inline-flex min-h-11 min-w-11 items-center justify-center gap-1.5 px-2.5 border border-transparent text-[length:var(--fs-meta)] font-extrabold text-[var(--nb-ink)] cursor-pointer aria-expanded:bg-[var(--nb-lime)] aria-expanded:text-[var(--nb-on-lime)] aria-pressed:bg-[var(--nb-lime)] aria-pressed:text-[var(--nb-on-lime)] disabled:cursor-not-allowed disabled:opacity-40 whitespace-nowrap';
 
-/* 軌道 flex + items-center，白球由 flex 垂直置中（不靠 top 手算）；開時右移 = 軌道寬 32 − 左右內距各 2 − 球 14 = 14px（translate-x-3.5）。
-   開的軌道兩種主題都用 emerald-600：白球對它 3.8:1；深色的 brand-green 太亮，白球只剩 1.9:1 */
+export const LABEL = 'hidden @min-[620px]:inline';
+
+const SWITCH_BTN =
+  'inline-flex min-h-11 shrink-0 items-center gap-2 px-2 text-[length:var(--fs-meta)] font-extrabold text-[var(--nb-ink)] cursor-pointer whitespace-nowrap';
+
 export function SwitchTrack({ on }: { on: boolean }) {
   return (
-    <span
-      aria-hidden="true"
-      className={`flex h-[18px] w-8 shrink-0 items-center rounded-full px-0.5 transition-colors ${
-        on ? 'bg-emerald-600' : 'bg-zinc-300 dark:bg-zinc-600'
-      }`}
-    >
-      <span className={`size-3.5 rounded-full bg-white transition-transform ${on ? 'translate-x-3.5' : ''}`} />
+    <span aria-hidden="true" className="nb-switch" data-on={on ? 'true' : 'false'}>
+      <span className="nb-switch-thumb" />
     </span>
   );
 }
-const MINI_LOOK =
-  'inline-flex items-center justify-center border border-brand-green/25 bg-brand-green/10 font-bold text-emerald-700 transition dark:text-brand-green disabled:cursor-not-allowed disabled:opacity-40';
-const MINI_BTN = `${MINI_LOOK} h-7 rounded-lg px-2.5 text-xs`;
-/* 面板裡的輸入欄與按鈕（存成快捷、取名）同一個高度、圓角、字級 */
-const CTRL = 'h-9 rounded-[10px] text-[13px]';
-const CTRL_BTN = `${MINI_LOOK} ${CTRL} px-3`;
-/* 開關、按鈕下面的一行說明：以前放在 title，要游標停著才看得到，手機和鍵盤都讀不到 */
-const NOTE = 'm-0 -mt-1.5 text-xs leading-relaxed text-zinc-500 dark:text-zinc-400';
-const FIELD = `${CTRL} border border-zinc-200 bg-zinc-100 dark:border-zinc-700 dark:bg-zinc-800`;
 
-// 內部正值＝字幕提早出現。只寫正負號分不出是提早還是晚，滑桿讀數、讀屏文字都直接寫「提前／延後」
+const MINI_BTN =
+  'inline-flex min-h-11 items-center justify-center px-3 border-2 border-[var(--nb-ink)] bg-[var(--nb-paper)] text-[length:var(--fs-meta)] font-extrabold text-[var(--nb-ink)] cursor-pointer aria-pressed:bg-[var(--nb-lime)] aria-pressed:text-[var(--nb-on-lime)] disabled:cursor-not-allowed disabled:opacity-40 whitespace-nowrap';
+
+const NOTE = 'm-0 -mt-1 text-[length:var(--fs-meta)] leading-relaxed text-[var(--nb-sub)]';
+
 const describeOffset = (ms: number) => `${ms > 0 ? '提前' : '延後'} ${(Math.abs(ms) / 1000).toFixed(2)} 秒`;
 const formatOffset = (ms: number) => (ms === 0 ? '0 秒' : describeOffset(ms));
 
 /**
- * 影片下面的工具列：字幕開關、字幕群開關、倒退／快轉、三個字幕設定鈕、上層塞進來的按鈕、全螢幕。
- * 設定鈕各開一個小浮層（absolute，不推擠頁面）；一次只開一個。
- * 狀態與存檔都在上層，這裡只負責畫面。
+ * 影片下方的筆記本工具列：字幕開關、字幕群開關、倒退／快轉、三個字幕設定鈕、畫面定位與完整字幕、全螢幕。
  */
 export default function SubtitleToolbar({
   state,
@@ -93,17 +78,12 @@ export default function SubtitleToolbar({
   children,
 }: {
   state: SubtitleState;
-  /** 影片舞台：字幕疊在它裡面，全螢幕要整個舞台一起，字幕才看得到 */
   stageRef: RefObject<HTMLElement | null>;
-  /** 舞台現在是不是全螢幕，狀態在上層（全螢幕時上層會強制顯示影片上的字幕） */
   isFullscreen: boolean;
   onChange: Change;
-  /** 影片下方「即時字幕群」卡片的開關，狀態在上層 */
   groupOn: boolean;
   onGroupChange: (on: boolean) => void;
-  /** 倒退／快轉鈕，傳入要跳的秒數（負為倒退） */
   onSkip: (delta: number) => void;
-  /** 設定鈕之後、全螢幕之前多放的按鈕（畫面定位、完整字幕） */
   children?: ReactNode;
 }) {
   const { on, cur, offset, byVoice, nameTag } = state;
@@ -112,7 +92,6 @@ export default function SubtitleToolbar({
   const rootRef = useRef<HTMLDivElement>(null);
   const panelRef = useRef<HTMLDivElement>(null);
   const buttonRefs = useRef<Partial<Record<Tool, HTMLButtonElement | null>>>({});
-  // 字幕關掉時設定鈕都停用，浮層也一併收起
   const active = on ? open : null;
 
   useEffect(() => {
@@ -126,7 +105,6 @@ export default function SubtitleToolbar({
       if (rootRef.current?.contains(document.activeElement)) buttonRefs.current[active]?.focus();
       close();
     };
-    // 點到跨網域的 YouTube iframe 時，pointerdown 傳不到這一層，只看得到視窗失焦、焦點落在 iframe 上
     const onBlur = () => {
       if (document.activeElement instanceof HTMLIFrameElement) close();
     };
@@ -140,7 +118,6 @@ export default function SubtitleToolbar({
     };
   }, [active]);
 
-  // 浮層是 absolute，工具列貼近視窗底部時會掉到畫面外：打開後把它捲進可視範圍（已看得到就不動）
   useEffect(() => {
     if (active) panelRef.current?.scrollIntoView({ block: 'nearest', behavior: 'smooth' });
   }, [active]);
@@ -150,9 +127,7 @@ export default function SubtitleToolbar({
     else stageRef.current?.requestFullscreen().catch(() => {});
   };
 
-  // iPhone 不支援把任意元素全螢幕：沒有這顆按鈕
   const canFullscreen = typeof document !== 'undefined' && document.fullscreenEnabled;
-
   const setStyle = (patch: Partial<SubtitleStyle>) => onChange({ cur: { ...cur, ...patch } });
 
   let panel: ReactNode = null;
@@ -164,47 +139,55 @@ export default function SubtitleToolbar({
           Icon={MoveVertical}
           value={cur.sb}
           range={SUBTITLE_RANGE.sb}
-          format={v => `${v}%`}
-          onChange={sb => setStyle({ sb })}
+          format={(v) => `${v}%`}
+          onChange={(sb) => setStyle({ sb })}
         />
         <Slider
           label="字號"
           Icon={CaseSensitive}
           value={cur.sf}
           range={SUBTITLE_RANGE.sf}
-          format={v => v.toFixed(1)}
-          onChange={sf => setStyle({ sf })}
+          format={(v) => v.toFixed(1)}
+          onChange={(sf) => setStyle({ sf })}
         />
-        <Slider label="粗細" Icon={Bold} value={cur.sw} range={SUBTITLE_RANGE.sw} format={String} onChange={sw => setStyle({ sw })} />
-        {/* 不是樣式的一部分：還原、快捷都不動它 */}
+        <Slider
+          label="粗細"
+          Icon={Bold}
+          value={cur.sw}
+          range={SUBTITLE_RANGE.sw}
+          format={String}
+          onChange={(sw) => setStyle({ sw })}
+        />
         <button
           type="button"
           role="switch"
           aria-checked={byVoice}
           onClick={() => onChange({ byVoice: !byVoice })}
-          className="flex h-6 items-center justify-between gap-2.5 text-[13px]"
+          className="flex min-h-11 items-center justify-between gap-3 text-[length:var(--fs-meta)] cursor-pointer"
         >
-          <span className="flex items-center gap-1.5 font-semibold text-zinc-500 dark:text-zinc-400">
-            <Palette size={14} aria-hidden="true" className="shrink-0" />
-            依說話者上色
+          <span className="flex items-center gap-2 font-extrabold text-[var(--nb-ink)]">
+            <Palette size={16} aria-hidden="true" className="shrink-0" />
+            <span>依說話者上色</span>
           </span>
           <SwitchTrack on={byVoice} />
         </button>
         <p className={NOTE}>主持人紫字、來賓琥珀字，其他白字</p>
+
         <button
           type="button"
           role="switch"
           aria-checked={nameTag}
           onClick={() => onChange({ nameTag: !nameTag })}
-          className="flex h-6 items-center justify-between gap-2.5 text-[13px]"
+          className="flex min-h-11 items-center justify-between gap-3 text-[length:var(--fs-meta)] cursor-pointer"
         >
-          <span className="flex items-center gap-1.5 font-semibold text-zinc-500 dark:text-zinc-400">
-            <Tag size={14} aria-hidden="true" className="shrink-0" />
-            常駐人名標
+          <span className="flex items-center gap-2 font-extrabold text-[var(--nb-ink)]">
+            <Tag size={16} aria-hidden="true" className="shrink-0" />
+            <span>常駐人名標</span>
           </span>
           <SwitchTrack on={nameTag} />
         </button>
         <p className={NOTE}>主持人在左、來賓在右，字幕跟著靠邊</p>
+
         <SaveSlot state={state} onChange={onChange} />
       </>
     );
@@ -218,9 +201,9 @@ export default function SubtitleToolbar({
           range={SUBTITLE_RANGE.offset}
           format={formatOffset}
           wide
-          onChange={v => onChange({ offset: v })}
+          onChange={(v) => onChange({ offset: v })}
         />
-        <p className="m-0 grid gap-0.5 text-xs text-zinc-500 dark:text-zinc-400">
+        <p className="m-0 grid gap-1 text-[length:var(--fs-meta)] text-[var(--nb-sub)]">
           <span>字幕比聲音慢 → 往右拉（提前）</span>
           <span>字幕比聲音快 → 往左拉（延後）</span>
         </p>
@@ -231,89 +214,93 @@ export default function SubtitleToolbar({
   }
 
   return (
-    // z-[41]：比右側懸浮的「畫面定位／逐字稿抽屜」(z-40) 高、比站頂 Header (z-50) 低
     <div ref={rootRef} className="@container relative z-[41]">
-      <div className="rounded-2xl border border-zinc-200 bg-white dark:border-zinc-800 dark:bg-zinc-900">
-        <div role="group" aria-label="播放控制" className="flex h-11 items-center px-1 @min-[808px]:gap-0.5">
+      <div className="border-2 border-[var(--nb-ink)] bg-[var(--nb-paper-alt)]">
+        <div role="group" aria-label="播放與字幕控制" className="flex flex-wrap items-center gap-1 p-1.5">
           <button
             type="button"
             role="switch"
             aria-checked={on}
-            aria-label="字幕"
+            aria-label="影片字幕"
             onClick={() => {
               setOpen(null);
               onChange({ on: !on });
             }}
             className={SWITCH_BTN}
           >
-            <Captions size={16} aria-hidden="true" />
+            <Captions size={18} aria-hidden="true" />
             <span className={LABEL}>字幕</span>
             <SwitchTrack on={on} />
           </button>
-          {/* 影片下方卡片的開關，跟「字幕」同一款滑動開關 */}
+
           <button
             type="button"
             role="switch"
             aria-checked={groupOn}
             aria-label="即時字幕群"
-            title="顯示／隱藏影片下方的即時字幕群"
             onClick={() => onGroupChange(!groupOn)}
             className={SWITCH_BTN}
           >
-            <List size={16} aria-hidden="true" />
+            <List size={18} aria-hidden="true" />
             <span className={LABEL}>字幕群</span>
             <SwitchTrack on={groupOn} />
           </button>
 
-          <span className="min-w-0 flex-1" />
+          <span aria-hidden="true" className="hidden @min-[620px]:block h-5 w-0.5 bg-[var(--nb-rule)] mx-0.5" />
 
-          {/* 全部鈕縮到最小 24px 實量要 322px，再窄（320 寬的手機）就收起這兩顆：手機上 YouTube 雙擊左右側本來就能跳 */}
-          <button type="button" onClick={() => onSkip(-SKIP_SECONDS)} aria-label={`倒退 ${SKIP_SECONDS} 秒`} title={`倒退 ${SKIP_SECONDS} 秒`} className={`${BAR_BTN} @max-[322px]:hidden`}>
-            <ChevronLeft size={16} aria-hidden="true" className="shrink-0" />
-            <span className={LABEL}>{SKIP_SECONDS} 秒</span>
+          <button
+            type="button"
+            onClick={() => onSkip(-SKIP_SECONDS)}
+            aria-label={`倒退 ${SKIP_SECONDS} 秒`}
+            className={BAR_BTN}
+          >
+            <ChevronLeft size={18} aria-hidden="true" className="shrink-0" />
+            <span className={LABEL}>{SKIP_SECONDS}秒</span>
           </button>
-          <button type="button" onClick={() => onSkip(SKIP_SECONDS)} aria-label={`快轉 ${SKIP_SECONDS} 秒`} title={`快轉 ${SKIP_SECONDS} 秒`} className={`${BAR_BTN} @max-[322px]:hidden`}>
-            <span className={LABEL}>{SKIP_SECONDS} 秒</span>
-            <ChevronRight size={16} aria-hidden="true" className="shrink-0" />
+          <button
+            type="button"
+            onClick={() => onSkip(SKIP_SECONDS)}
+            aria-label={`快轉 ${SKIP_SECONDS} 秒`}
+            className={BAR_BTN}
+          >
+            <span className={LABEL}>{SKIP_SECONDS}秒</span>
+            <ChevronRight size={18} aria-hidden="true" className="shrink-0" />
           </button>
 
-          <span className="min-w-0 flex-1" />
+          <span aria-hidden="true" className="hidden @min-[620px]:block h-5 w-0.5 bg-[var(--nb-rule)] mx-0.5" />
 
           {TOOLS.map(({ id, name, Icon }) => (
             <button
               key={id}
-              ref={el => {
+              ref={(el) => {
                 buttonRefs.current[id] = el;
               }}
               type="button"
               disabled={!on}
               aria-label={name}
-              title={name}
               aria-expanded={active === id}
               aria-controls={`${uid}-${id}`}
               onClick={() => setOpen(active === id ? null : id)}
               className={BAR_BTN}
             >
-              <Icon size={16} aria-hidden="true" className="shrink-0" />
+              <Icon size={18} aria-hidden="true" className="shrink-0" />
               <span className={LABEL}>{name}</span>
             </button>
           ))}
 
           {children}
-          <span aria-hidden="true" className="mx-1 hidden h-4 w-px shrink-0 bg-zinc-200 @min-[808px]:block dark:bg-zinc-700" />
 
           {canFullscreen && (
             <button
               type="button"
               aria-label={isFullscreen ? '離開全螢幕' : '全螢幕'}
-              title={isFullscreen ? '離開全螢幕' : '全螢幕（字幕會一起放大）'}
               onClick={toggleFullscreen}
-              className={`${BAR_BTN} @max-[807px]:pointer-coarse:hidden`}
+              className={`${BAR_BTN} @max-[619px]:pointer-coarse:hidden`}
             >
               {isFullscreen ? (
-                <Minimize size={16} aria-hidden="true" className="shrink-0" />
+                <Minimize size={18} aria-hidden="true" className="shrink-0" />
               ) : (
-                <Maximize size={16} aria-hidden="true" className="shrink-0" />
+                <Maximize size={18} aria-hidden="true" className="shrink-0" />
               )}
               <span className={LABEL}>全螢幕</span>
             </button>
@@ -326,8 +313,8 @@ export default function SubtitleToolbar({
           ref={panelRef}
           id={`${uid}-${active}`}
           role="group"
-          aria-label={`${TOOLS.find(t => t.id === active)?.name}設定`}
-          className="absolute left-0 top-[calc(100%+1rem)] z-[45] scroll-mb-4 grid w-[min(100%,26rem)] gap-2.5 rounded-2xl border border-zinc-200 bg-white p-3 shadow-xl dark:border-zinc-800 dark:bg-zinc-900"
+          aria-label={`${TOOLS.find((t) => t.id === active)?.name}設定`}
+          className="absolute left-0 top-[calc(100%+8px)] z-[45] scroll-mb-4 grid w-[min(100%,28rem)] gap-3 border-2 border-[var(--nb-ink)] bg-[var(--nb-paper)] p-4 text-[var(--nb-ink)]"
         >
           {panel}
         </div>
@@ -347,7 +334,6 @@ function Slider({
 }: {
   label: string;
   Icon: LucideIcon;
-  /** 讀數是一句話（延遲的「提前 0.50 秒」）時用寬欄，數字讀數用窄欄貼著滑桿 */
   wide?: boolean;
   value: number;
   range: readonly [number, number, number];
@@ -356,11 +342,13 @@ function Slider({
 }) {
   return (
     <label
-      className={`grid items-center gap-2.5 text-[13px] ${wide ? 'grid-cols-[3.4rem_minmax(0,1fr)_4.6rem]' : 'grid-cols-[3.4rem_minmax(0,1fr)_1.8rem]'}`}
+      className={`grid items-center gap-3 min-h-11 text-[length:var(--fs-meta)] ${
+        wide ? 'grid-cols-[4.2rem_minmax(0,1fr)_5.6rem]' : 'grid-cols-[4.2rem_minmax(0,1fr)_2.8rem]'
+      }`}
     >
-      <span className="flex items-center gap-1.5 font-semibold text-zinc-500 dark:text-zinc-400">
-        <Icon size={14} aria-hidden="true" className="shrink-0" />
-        {label}
+      <span className="flex items-center gap-1.5 font-extrabold text-[var(--nb-ink)]">
+        <Icon size={16} aria-hidden="true" className="shrink-0" />
+        <span>{label}</span>
       </span>
       <input
         type="range"
@@ -370,45 +358,48 @@ function Slider({
         value={value}
         aria-label={label}
         aria-valuetext={format(value)}
-        onChange={e => onChange(Number(e.target.value))}
-        className="range-flat h-6 w-full"
+        onChange={(e) => onChange(Number(e.target.value))}
+        className="range-flat h-8 w-full cursor-pointer"
         style={{ '--p': (value - min) / (max - min) } as CSSProperties}
       />
-      <output className="whitespace-nowrap text-right font-semibold tabular-nums">{format(value)}</output>
+      <output className="whitespace-nowrap text-right font-extrabold tabular-nums">{format(value)}</output>
     </label>
   );
 }
 
 const FLASH_TEXT = { reset: '已還原', def: '已設預設', slot: '已存快捷' };
 
-/** 把目前整組樣式存進第一個空的快捷格；按下後出現名稱欄，留空就用預設的「快捷 N」直接存 */
 function SaveSlot({ state: { cur, slots, names, def }, onChange }: { state: SubtitleState; onChange: Change }) {
   const [naming, setNaming] = useState(false);
   const [name, setName] = useState('');
-  // 按完要有回應：按鈕短暫換成打勾＋「已…」，不然看不出有沒有存成功（4 字以內，手機窄按鈕才放得下）
   const [flash, setFlash] = useState<keyof typeof FLASH_TEXT | null>(null);
   const flashTimer = useRef<ReturnType<typeof setTimeout>>(undefined);
   useEffect(() => () => clearTimeout(flashTimer.current), []);
+
   const ping = (k: keyof typeof FLASH_TEXT) => {
     clearTimeout(flashTimer.current);
     setFlash(k);
     flashTimer.current = setTimeout(() => setFlash(null), 1400);
   };
+
   const face = (k: keyof typeof FLASH_TEXT, Icon: LucideIcon, text: string) =>
     flash === k ? (
       <>
-        <Check size={14} strokeWidth={3} aria-hidden="true" />
-        {FLASH_TEXT[k]}
+        <Check size={16} strokeWidth={3} aria-hidden="true" />
+        <span>{FLASH_TEXT[k]}</span>
       </>
     ) : (
       <>
-        <Icon size={14} aria-hidden="true" />
-        {text}
+        <Icon size={16} aria-hidden="true" />
+        <span>{text}</span>
       </>
     );
-  // 閃一下的底色比平常深，字跟著加深一階，對比才維持在 4.5:1 以上
+
   const btn = (k: keyof typeof FLASH_TEXT) =>
-    `${CTRL_BTN} flex-1 gap-1.5 ${flash === k ? 'animate-[btn-pop_0.35s_ease-out] border-brand-green/60 bg-brand-green/35! text-emerald-800! dark:text-emerald-300!' : ''}`;
+    `${MINI_BTN} flex-1 gap-1.5 ${
+      flash === k ? 'animate-[btn-pop_0.35s_ease-out] bg-[var(--nb-lime)] text-[var(--nb-on-lime)]' : ''
+    }`;
+
   const free = slots.indexOf(null);
   const done = () => {
     const n = name.trim().slice(0, SUBTITLE_NAME_MAX);
@@ -422,7 +413,6 @@ function SaveSlot({ state: { cur, slots, names, def }, onChange }: { state: Subt
     ping('slot');
   };
 
-  // 已有預設快捷就覆寫它（名稱保留）；沒有就存進第一個空格並設成預設，不問名字
   const target = def ?? (free < 0 ? null : free);
   const saveDefault = () => {
     if (target === null) return;
@@ -432,10 +422,10 @@ function SaveSlot({ state: { cur, slots, names, def }, onChange }: { state: Subt
 
   if (!naming) {
     return (
-      <div className="flex flex-wrap gap-2 border-t border-zinc-200 pt-2.5 dark:border-zinc-800">
+      <div className="flex flex-wrap gap-2 border-t-2 border-[var(--nb-rule)] pt-3">
         <button
           type="button"
-          title={def === null ? '還原預設字幕樣式' : `還原成預設快捷：${names[def] || `快捷 ${def + 1}`}`}
+          aria-label={def === null ? '還原預設字幕樣式' : `還原成預設快捷：${names[def] || `快捷 ${def + 1}`}`}
           onClick={() => {
             onChange({ cur: (def !== null && slots[def]) || SUBTITLE_DEFAULT_STYLE });
             ping('reset');
@@ -447,13 +437,7 @@ function SaveSlot({ state: { cur, slots, names, def }, onChange }: { state: Subt
         <button
           type="button"
           disabled={target === null}
-          title={
-            target === null
-              ? '三格都滿了，到「快捷」分頁清除一格'
-              : def === null
-                ? '把目前樣式存進空的快捷格，並設成預設（「還原」會回到它）'
-                : `用目前樣式覆寫預設快捷：${names[def] || `快捷 ${def + 1}`}`
-          }
+          aria-label="把目前樣式存成預設快捷"
           onClick={saveDefault}
           className={btn('def')}
         >
@@ -462,45 +446,50 @@ function SaveSlot({ state: { cur, slots, names, def }, onChange }: { state: Subt
         <button
           type="button"
           disabled={free < 0}
-          title={free < 0 ? '三格都滿了，到「快捷」分頁清除一格' : '把目前的位置、字號、粗細存成一組快捷'}
+          aria-label="把目前樣式存成一組快捷"
           onClick={() => setNaming(true)}
           className={btn('slot')}
         >
           {face('slot', Star, '存成快捷')}
         </button>
-        {free < 0 && <p className="m-0 w-full text-xs leading-relaxed text-zinc-500 dark:text-zinc-400">三格都滿了，到「快捷」清除一格才能再存</p>}
+        {free < 0 && (
+          <p className="m-0 w-full text-[length:var(--fs-meta)] leading-relaxed text-[var(--nb-sub)]">
+            三格都滿了，到「快捷」清除一格才能再存。
+          </p>
+        )}
         <span role="status" className="sr-only">
           {flash && FLASH_TEXT[flash]}
         </span>
       </div>
     );
   }
+
   return (
     <form
-      onSubmit={e => {
+      onSubmit={(e) => {
         e.preventDefault();
         done();
       }}
-      className="grid gap-2 border-t border-zinc-200 pt-2.5 dark:border-zinc-800"
+      className="grid gap-2 border-t-2 border-[var(--nb-rule)] pt-3"
     >
-      <label className="text-xs font-semibold text-zinc-500 dark:text-zinc-400" htmlFor="slot-name">
+      <label className="text-[length:var(--fs-meta)] font-extrabold text-[var(--nb-ink)]" htmlFor="slot-name">
         替這組快捷取個名字
       </label>
-      <div className="flex gap-2">
+      <div className="flex flex-wrap gap-2">
         <input
           id="slot-name"
           autoFocus
           value={name}
           maxLength={SUBTITLE_NAME_MAX}
-          onChange={e => setName(e.target.value)}
-          onKeyDown={e => e.key === 'Escape' && (e.stopPropagation(), setNaming(false))}
+          onChange={(e) => setName(e.target.value)}
+          onKeyDown={(e) => e.key === 'Escape' && (e.stopPropagation(), setNaming(false))}
           placeholder={`快捷 ${free + 1}`}
-          className={`${FIELD} min-w-0 flex-1 px-2.5`}
+          className="nb-input min-w-0 flex-1"
         />
-        <button type="submit" className={CTRL_BTN}>
+        <button type="submit" className={`${MINI_BTN} bg-[var(--nb-lime)] text-[var(--nb-on-lime)]`}>
           存好
         </button>
-        <button type="button" onClick={() => setNaming(false)} className={`${CTRL_BTN} border-zinc-200 bg-transparent text-zinc-500 dark:border-zinc-700 dark:text-zinc-400`}>
+        <button type="button" onClick={() => setNaming(false)} className={MINI_BTN}>
           取消
         </button>
       </div>
@@ -511,7 +500,10 @@ function SaveSlot({ state: { cur, slots, names, def }, onChange }: { state: Subt
 function SlotsPanel({ state: { cur, slots, names, def }, onChange }: { state: SubtitleState; onChange: Change }) {
   const [editing, setEditing] = useState<number | null>(null);
   const put = (i: number, value: SubtitleStyle | null) =>
-    onChange({ slots: slots.map((slot, j) => (j === i ? value : slot)), ...(value === null && def === i && { def: null }) });
+    onChange({
+      slots: slots.map((slot, j) => (j === i ? value : slot)),
+      ...(value === null && def === i && { def: null }),
+    });
   const rename = (i: number, name: string) => {
     setEditing(null);
     onChange({
@@ -520,14 +512,14 @@ function SlotsPanel({ state: { cur, slots, names, def }, onChange }: { state: Su
   };
 
   return (
-    <div className="grid gap-2">
+    <div className="grid gap-2.5">
       {slots.map((slot, i) => (
         <div
           key={i}
-          className="flex min-w-0 items-center justify-between gap-2 rounded-xl border border-zinc-200 bg-zinc-50 px-2.5 py-2 dark:border-zinc-800 dark:bg-zinc-800/50"
+          className="flex flex-wrap items-center justify-between gap-2 border-2 border-[var(--nb-rule)] bg-[var(--nb-paper-alt)] p-3"
         >
           <div className="grid min-w-0 gap-0.5">
-            <b className="flex items-center gap-1.5 text-[13px]">
+            <div className="flex items-center gap-1.5 text-[length:var(--fs-meta)]">
               {editing === i ? (
                 <input
                   autoFocus
@@ -535,32 +527,36 @@ function SlotsPanel({ state: { cur, slots, names, def }, onChange }: { state: Su
                   maxLength={SUBTITLE_NAME_MAX}
                   placeholder={`快捷 ${i + 1}`}
                   aria-label={`快捷 ${i + 1} 的名稱`}
-                  onFocus={e => e.currentTarget.select()}
-                  onBlur={e => rename(i, e.currentTarget.value)}
-                  onKeyDown={e => {
+                  onFocus={(e) => e.currentTarget.select()}
+                  onBlur={(e) => rename(i, e.currentTarget.value)}
+                  onKeyDown={(e) => {
                     if (e.key === 'Enter') e.currentTarget.blur();
                     else if (e.key === 'Escape') setEditing(null);
                   }}
-                  className="h-[19.5px] w-28 min-w-0 rounded border border-zinc-400 bg-transparent px-1 py-0 text-[13px] font-bold outline-none focus:border-brand-green"
+                  className="min-h-11 w-32 min-w-0 border-b-2 border-[var(--nb-ink)] bg-transparent px-1 text-[length:var(--fs-meta)] font-extrabold outline-none"
                 />
               ) : (
                 <button
                   type="button"
-                  title="點一下改名稱"
                   aria-label={`改名稱：${names[i] || `快捷 ${i + 1}`}`}
                   onClick={() => setEditing(i)}
-                  className="truncate rounded text-left font-bold underline decoration-zinc-400 underline-offset-2 dark:decoration-zinc-500"
+                  className="min-h-11 truncate text-left font-extrabold underline underline-offset-4 cursor-pointer"
                 >
                   {names[i] || `快捷 ${i + 1}`}
                 </button>
               )}
-            </b>
-            <small className="text-[11px] tabular-nums text-zinc-500 dark:text-zinc-400">
-              {def === i && <span className="mr-1.5 font-bold text-emerald-700 dark:text-brand-green">預設</span>}
+            </div>
+            <span className="text-[length:var(--fs-meta)] tabular-nums text-[var(--nb-sub)]">
+              {def === i && (
+                <span className="mr-2 bg-[var(--nb-lime)] text-[var(--nb-on-lime)] px-1.5 py-0.5 font-extrabold">
+                  預設
+                </span>
+              )}
               {slot ? `${slot.sf.toFixed(1)}・${slot.sw}・${slot.sb}%` : '空'}
-            </small>
+            </span>
           </div>
-          <div className="flex shrink-0 gap-1">
+
+          <div className="flex flex-wrap shrink-0 gap-1.5">
             <button
               type="button"
               disabled={!slot}
@@ -570,7 +566,12 @@ function SlotsPanel({ state: { cur, slots, names, def }, onChange }: { state: Su
             >
               套用
             </button>
-            <button type="button" aria-label={`存入快捷 ${i + 1}`} onClick={() => put(i, { ...cur })} className={MINI_BTN}>
+            <button
+              type="button"
+              aria-label={`存入快捷 ${i + 1}`}
+              onClick={() => put(i, { ...cur })}
+              className={MINI_BTN}
+            >
               存入
             </button>
             <button
@@ -583,13 +584,21 @@ function SlotsPanel({ state: { cur, slots, names, def }, onChange }: { state: Su
             >
               預設
             </button>
-            <button type="button" disabled={!slot} aria-label={`清除快捷 ${i + 1}`} onClick={() => put(i, null)} className={MINI_BTN}>
+            <button
+              type="button"
+              disabled={!slot}
+              aria-label={`清除快捷 ${i + 1}`}
+              onClick={() => put(i, null)}
+              className={MINI_BTN}
+            >
               清
             </button>
           </div>
         </div>
       ))}
-      <p className="m-0 text-xs leading-relaxed text-zinc-500 dark:text-zinc-400">點名稱可以改名。設成「預設」後，樣式的「還原」會回到那一組，再按一次取消。</p>
+      <p className="m-0 text-[length:var(--fs-meta)] leading-relaxed text-[var(--nb-sub)]">
+        點名稱可以改名。設成「預設」後，樣式的「還原」會回到那一組，再按一次取消。
+      </p>
     </div>
   );
 }

@@ -71,7 +71,7 @@ const CARD_STYLES = {
 } as const;
 
 const PAGE_BTN =
-  'relative inline-flex size-8 shrink-0 items-center justify-center rounded-full border border-zinc-200/50 bg-zinc-100 text-zinc-700 shadow-sm after:absolute after:-inset-1.5 disabled:cursor-not-allowed disabled:opacity-40 dark:border-zinc-800/50 dark:bg-zinc-900 dark:text-zinc-300';
+  'inline-flex size-11 shrink-0 items-center justify-center border-2 border-[var(--nb-ink)] bg-[var(--nb-paper)] text-[var(--nb-ink)] disabled:cursor-not-allowed disabled:opacity-40 cursor-pointer';
 
 // --- Color System Mapping ---
 const getTagStyle = (isDark: boolean) => {
@@ -351,7 +351,7 @@ const ExportableCard = ({ card, index, isPreview = false, episode, isDark, total
   // Cover Card
   if (card.type === 'cover') {
     return (
-      <div className={`export-card ${isPreview ? 'absolute inset-0' : 'relative'} w-[1080px] h-[1920px] bg-[#111111] overflow-hidden box-border flex flex-col p-[80px]`}>
+      <div className={`export-card ${isPreview ? 'absolute inset-0' : 'relative'} w-[1080px] h-[1920px] bg-[#111111] overflow-hidden box-border flex flex-col p-[80px]`} style={{ fontFamily: 'var(--font-card-export)' }}>
         <div style={CARD_STYLES.coverGoldBar}></div>
         <div style={{ marginBottom: 'auto' }}>
           <span className="whitespace-nowrap" style={CARD_STYLES.coverBadge}>
@@ -376,7 +376,7 @@ const ExportableCard = ({ card, index, isPreview = false, episode, isDark, total
   // Ending Card
   if (card.type === 'ending') {
     return (
-      <div className={`export-card ${isPreview ? 'absolute inset-0' : 'relative'} w-[1080px] h-[1920px] bg-[#111111] overflow-hidden box-border flex flex-col justify-center p-[80px]`}>
+      <div className={`export-card ${isPreview ? 'absolute inset-0' : 'relative'} w-[1080px] h-[1920px] bg-[#111111] overflow-hidden box-border flex flex-col justify-center p-[80px]`} style={{ fontFamily: 'var(--font-card-export)' }}>
         <div style={{ border: '1px solid rgba(232,201,122,0.3)', borderRadius: '16px', padding: '52px', marginBottom: '80px' }}>
           <div style={{ fontFamily: 'var(--font-serif)', fontSize: '80px', color: 'rgba(232,201,122,0.2)', lineHeight: 0.8, marginBottom: '20px', fontWeight: 900 }}>&ldquo;</div>
           <p style={{ fontFamily: 'var(--font-serif)', fontSize: '38px', fontWeight: 700, color: '#E8C97A', lineHeight: 1.7, margin: '0 0 28px 0' }}>
@@ -397,7 +397,7 @@ const ExportableCard = ({ card, index, isPreview = false, episode, isDark, total
   if (card.type === 'summary') {
     const ss = card.scale ?? 1;
     return (
-      <div className={`export-card ${isPreview ? 'absolute inset-0' : 'relative'} w-[1080px] h-[1920px] overflow-hidden box-border flex flex-col justify-center p-[80px]`} style={{ background: isDark ? '#111' : '#F9FAFB' }}>
+      <div className={`export-card ${isPreview ? 'absolute inset-0' : 'relative'} w-[1080px] h-[1920px] overflow-hidden box-border flex flex-col justify-center p-[80px]`} style={{ background: isDark ? '#111' : '#F9FAFB', fontFamily: 'var(--font-card-export)' }}>
         <div style={{ position: 'absolute', top: '-10%', right: '-10%', width: '800px', height: '800px', background: isDark ? 'radial-gradient(circle, rgba(192,132,252,0.08) 0%, transparent 70%)' : 'radial-gradient(circle, rgba(147,51,234,0.08) 0%, transparent 70%)', borderRadius: '50%' }}></div>
         <div style={{ position: 'absolute', bottom: '-10%', left: '-10%', width: '800px', height: '800px', background: isDark ? 'radial-gradient(circle, rgba(52,211,153,0.08) 0%, transparent 70%)' : 'radial-gradient(circle, rgba(5,150,105,0.08) 0%, transparent 70%)', borderRadius: '50%' }}></div>
         
@@ -443,7 +443,7 @@ const ExportableCard = ({ card, index, isPreview = false, episode, isDark, total
   const s = card.scale ?? 1;
 
   return (
-    <div className={`export-card ${isPreview ? 'absolute inset-0' : 'relative'} w-[1080px] h-[1920px] overflow-hidden box-border flex flex-col p-[72px_80px]`} style={{ background: cardBg }}>
+    <div className={`export-card ${isPreview ? 'absolute inset-0' : 'relative'} w-[1080px] h-[1920px] overflow-hidden box-border flex flex-col p-[72px_80px]`} style={{ background: cardBg, fontFamily: 'var(--font-card-export)' }}>
       
       <div className="whitespace-nowrap" style={{ position: 'absolute', top: '72px', right: '80px', fontSize: '28px', fontWeight: 300, color: '#aaa', letterSpacing: '0.05em' }}>
         {contentIndex} / {totalContent}
@@ -528,7 +528,7 @@ export default function CardMode({ episode, view, startClip, onSeekSection }: { 
     view === 'clips' && startClip !== undefined
       ? Math.max(0, paginateClips(episode.clips, episode).findIndex(c => c.clip === startClip))
       : 0);
-  const { theme } = useTheme();
+  const { resolvedTheme } = useTheme();
   const [isDownloading, setIsDownloading] = useState(false);
   const [downloadProgress, setDownloadProgress] = useState({ current: 0, total: 0 });
   const [scale, setScale] = useState(1);
@@ -675,7 +675,7 @@ export default function CardMode({ episode, view, startClip, onSeekSection }: { 
 
   // Guard against an out-of-bounds index while the card collection changes.
   const currentCard = cardsToRender[currentIndex] || cardsToRender[0];
-  const isDark = theme === 'dark';
+  const isDark = resolvedTheme === 'dark';
 
   const [isDownloadOpen, setIsDownloadOpen] = useState(false);
 
@@ -723,72 +723,71 @@ export default function CardMode({ episode, view, startClip, onSeekSection }: { 
       {/* Fullscreen Overlay */}
       <AnimatePresence>
         {isFullscreen && (
-          <motion.div 
+          <motion.div
             initial={{ opacity: 0 }}
             animate={{ opacity: 1 }}
             exit={{ opacity: 0 }}
-            className="fixed inset-0 z-[9999] bg-zinc-950/98 backdrop-blur-2xl flex flex-col justify-center items-center pt-14 sm:pt-0 overflow-hidden touch-none select-none"
+            className="nb-dark-surface fixed inset-0 z-[9999] bg-[var(--nb-cover-band-bg)]/95 flex flex-col justify-center items-center pt-14 sm:pt-0 overflow-hidden touch-none select-none"
             onClick={() => setIsFullscreen(false)}
             onTouchStart={handleTouchStart}
             onTouchMove={handleTouchMove}
             onTouchEnd={handleTouchEndAction}
           >
-            {/* Top Navigation Bar - Cleanly positioned at top, zero collision with card */}
-            <div 
-              className="absolute top-0 inset-x-0 h-16 z-[10000] flex items-center justify-between px-6 pointer-events-none"
+            {/* Top Navigation Bar */}
+            <div
+              className="absolute top-0 inset-x-0 h-16 z-[10000] flex items-center justify-between px-4 sm:px-6 pointer-events-none"
               onClick={(e) => e.stopPropagation()}
             >
-              {/* Progress counter badge (top-left) */}
-              <div className="pointer-events-auto bg-zinc-900/90 text-zinc-100 text-xs sm:text-sm font-bold px-4 py-1.5 rounded-full border border-zinc-700/60 shadow-lg tracking-wider">
+              <div className="pointer-events-auto bg-[var(--nb-cover-band-bg)] text-[var(--nb-cover-band-fg)] text-[length:var(--fs-meta)] font-extrabold tabular-nums px-4 py-2 border-2 border-[var(--nb-cover-band-rule)]">
                 {Math.min(currentIndex + 1, cardsToRender.length)} / {cardsToRender.length}
               </div>
 
-              {/* Close Button (top-right) */}
-              <button 
+              <button
+                type="button"
                 onClick={() => setIsFullscreen(false)}
-                className="pointer-events-auto bg-zinc-900/90 text-white p-2.5 rounded-full transition-all border border-zinc-700/60 shadow-lg active:scale-95"
-                title="關閉放大 (ESC)"
-                aria-label="Close fullscreen"
+                className="pointer-events-auto inline-flex size-11 items-center justify-center bg-[var(--nb-cover-band-bg)] text-[var(--nb-cover-band-fg)] border-2 border-[var(--nb-cover-band-rule)] cursor-pointer active:translate-y-px"
+                aria-label="關閉放大"
               >
-                <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><line x1="18" y1="6" x2="6" y2="18"></line><line x1="6" y1="6" x2="18" y2="18"></line></svg>
+                <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><line x1="18" y1="6" x2="6" y2="18"></line><line x1="6" y1="6" x2="18" y2="18"></line></svg>
               </button>
             </div>
 
-            {/* Desktop Navigation Arrows (Side controls) */}
+            {/* Desktop Navigation Arrows */}
             {currentIndex > 0 && (
-              <button 
+              <button
+                type="button"
                 onClick={(e) => { e.stopPropagation(); handlePrev(); }}
-                className="hidden sm:flex absolute left-4 lg:left-8 top-1/2 -translate-y-1/2 z-[10000] bg-zinc-900/80 text-white p-3.5 rounded-full transition-all border border-zinc-700/60 shadow-xl active:scale-95"
+                className="hidden sm:inline-flex size-12 items-center justify-center absolute left-4 lg:left-8 top-1/2 -translate-y-1/2 z-[10000] bg-[var(--nb-cover-band-bg)] text-[var(--nb-cover-band-fg)] border-2 border-[var(--nb-cover-band-rule)] cursor-pointer active:translate-y-px"
                 aria-label="上一張"
               >
-                <ChevronLeft size={24} />
+                <ChevronLeft size={24} aria-hidden="true" />
               </button>
             )}
             {currentIndex < cardsToRender.length - 1 && (
-              <button 
+              <button
+                type="button"
                 onClick={(e) => { e.stopPropagation(); handleNext(); }}
-                className="hidden sm:flex absolute right-4 lg:right-8 top-1/2 -translate-y-1/2 z-[10000] bg-zinc-900/80 text-white p-3.5 rounded-full transition-all border border-zinc-700/60 shadow-xl active:scale-95"
+                className="hidden sm:inline-flex size-12 items-center justify-center absolute right-4 lg:right-8 top-1/2 -translate-y-1/2 z-[10000] bg-[var(--nb-cover-band-bg)] text-[var(--nb-cover-band-fg)] border-2 border-[var(--nb-cover-band-rule)] cursor-pointer active:translate-y-px"
                 aria-label="下一張"
               >
-                <ChevronRight size={24} />
+                <ChevronRight size={24} aria-hidden="true" />
               </button>
             )}
 
-            {/* Scaled Container for Fullscreen - 100% Mathematically Centered */}
-            <div 
-              className={`relative overflow-hidden shadow-2xl bg-zinc-950 flex-shrink-0 ${isFullBleed ? '' : 'rounded-2xl sm:rounded-[36px] border border-zinc-800/80'}`}
-              style={{ 
-                width: `${Math.round(1080 * fullScale)}px`, 
-                height: `${Math.round(1920 * fullScale)}px` 
+            {/* Scaled Container for Fullscreen */}
+            <div
+              className={`relative overflow-hidden bg-zinc-950 shrink-0 ${isFullBleed ? '' : 'border-2 border-[var(--nb-cover-band-rule)]'}`}
+              style={{
+                width: `${Math.round(1080 * fullScale)}px`,
+                height: `${Math.round(1920 * fullScale)}px`,
               }}
               onClick={(e) => e.stopPropagation()}
             >
-              {/* Tap Left/Right zones for navigation on mobile / touch */}
               <div className="absolute inset-y-0 left-0 w-1/4 z-30 cursor-w-resize" onClick={(e) => { e.stopPropagation(); handlePrev(); }} />
               <div className="absolute inset-y-0 right-0 w-1/4 z-30 cursor-e-resize" onClick={(e) => { e.stopPropagation(); handleNext(); }} />
 
-              <div 
-                className="absolute top-0 left-0 origin-top-left w-[1080px] h-[1920px]" 
+              <div
+                className="absolute top-0 left-0 origin-top-left w-[1080px] h-[1920px]"
                 style={{ transform: `scale(${fullScale})` }}
               >
                 <AnimatePresence mode="wait">
@@ -809,139 +808,144 @@ export default function CardMode({ episode, view, startClip, onSeekSection }: { 
         )}
       </AnimatePresence>
 
-      <div className="flex flex-col items-center w-full max-w-lg">
-        
-        {/* Controls */}
-        {/* 左右兩格 flex-1 等寬，中間的張數徽章才會真的置中；左格放「跳到逐字稿這一段」 */}
-        <div className="w-full flex items-center mb-4 px-2">
+      <div className="mx-auto flex flex-col items-center w-full max-w-[520px]">
+        {/* 圖卡操作列：左為段落時間跳播、中為翻頁與張數、右為放大全螢幕 */}
+        <div className="w-full flex flex-wrap items-center gap-2 mb-4">
           <div className="flex-1 flex justify-start">
             {onSeekSection && currentCard?.time && (
               <button
                 type="button"
                 onClick={() => onSeekSection(currentCard.time ?? '')}
-                className="flex items-center gap-1.5 px-3 py-1.5 bg-zinc-100 dark:bg-zinc-900 text-zinc-700 dark:text-zinc-300 rounded-full font-bold font-mono tabular-nums text-xs transition-all shadow-sm border border-zinc-200/50 dark:border-zinc-800/50 active:scale-95"
-                aria-label={`跳到逐字稿 ${currentCard.time}，從這一段開始播`}
-                title="跳到逐字稿這一段，從這裡開始播"
+                className="inline-flex min-h-11 items-center gap-1.5 px-3 border-2 border-[var(--nb-ink)] bg-[var(--nb-paper)] text-[var(--nb-ink)] font-extrabold tabular-nums text-[length:var(--fs-meta)] cursor-pointer active:translate-y-px"
+                aria-label={`跳到逐字稿 ${currentCard.time} 並開始播放`}
               >
-                <Play size={12} fill="currentColor" className="shrink-0" />
+                <Play size={14} fill="currentColor" aria-hidden="true" className="shrink-0" />
                 <span>{currentCard.time}</span>
               </button>
             )}
           </div>
-          {/* 翻頁鈕一直看得到，不蓋在卡片上；看得到的圓 32，前後各多 6 的感應區湊到 44 */}
-          <button type="button" onClick={handlePrev} disabled={currentIndex === 0} aria-label="上一張" className={PAGE_BTN}>
-            <ChevronLeft size={18} aria-hidden="true" />
-          </button>
-          <div className="mx-sp-100 shrink-0 text-zinc-500 dark:text-zinc-400 font-bold bg-zinc-100 dark:bg-zinc-900 px-4 py-1.5 rounded-full text-xs sm:text-sm border border-zinc-200/50 dark:border-zinc-800/50 shadow-sm tracking-wider">
-            {Math.min(currentIndex + 1, cardsToRender.length)} / {cardsToRender.length}
-          </div>
-          <button type="button" onClick={handleNext} disabled={currentIndex >= cardsToRender.length - 1} aria-label="下一張" className={PAGE_BTN}>
-            <ChevronRight size={18} aria-hidden="true" />
-          </button>
-          <div className="flex-1 flex justify-end">
-          <button 
-            onClick={() => setIsFullscreen(true)}
-            className="flex items-center gap-1.5 px-3 py-1.5 bg-zinc-100 dark:bg-zinc-900 text-zinc-700 dark:text-zinc-300 rounded-full font-bold text-xs transition-all shadow-sm border border-zinc-200/50 dark:border-zinc-800/50 active:scale-95"
-            aria-label="放大全螢幕"
-            title="放大全螢幕檢視"
-          >
-            <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round"><path d="M8 3H5a2 2 0 0 0-2 2v3m18 0V5a2 2 0 0 0-2-2h-3m0 18h3a2 2 0 0 0 2-2v-3M3 16v3a2 2 0 0 0 2 2h3"></path></svg>
-            <span>放大</span>
-          </button>
-          </div>
-        </div>
 
-        {/* The viewport container that scales down the 1080x1920 card */}
-        <div 
-          ref={containerRef}
-          className="relative w-full aspect-[9/16] box-content bg-zinc-950 dark:bg-zinc-950 rounded-xl sm:rounded-3xl shadow-2xl border-4 border-zinc-800 dark:border-zinc-800 overflow-hidden flex items-center justify-center select-none"
-          onTouchStart={handleTouchStart}
-          onTouchMove={handleTouchMove}
-          onTouchEnd={handleTouchEndAction}
-        >
-          {/* Navigation Overlays */}
-          <div className="absolute inset-y-0 left-0 w-1/6 z-50 cursor-w-resize" onClick={(e) => { e.stopPropagation(); handlePrev(); }} />
-          <div className="absolute inset-y-0 right-0 w-1/6 z-50 cursor-e-resize" onClick={(e) => { e.stopPropagation(); handleNext(); }} />
-          
-          {/* Scaled Container. We use a container that is exactly 1080x1920, and scale it down to fit the parent. */}
-          <div className="absolute top-0 left-0 origin-top-left w-[1080px] h-[1920px] transition-opacity duration-300" 
-               style={{ transform: `scale(${scale})`, opacity: scale > 0 ? 1 : 0 }}
-          >
-             <AnimatePresence mode="wait">
-               <motion.div
-                 key={currentIndex}
-                 initial={{ opacity: 0, x: 100 }}
-                 animate={{ opacity: 1, x: 0 }}
-                 exit={{ opacity: 0, x: -100 }}
-                 transition={{ duration: 0.2 }}
-                 className="w-full h-full"
-               >
-                 <ExportableCard card={currentCard} index={currentIndex} isPreview={true} episode={episode} isDark={isDark} totalCards={cardsToRender.length} />
-               </motion.div>
-             </AnimatePresence>
-          </div>
-        </div>
-
-      {/* --- Hidden Container for Exporting All Cards --- */}
-      <div 
-        ref={hiddenContainerRef} 
-        style={{ position: 'absolute', width: '1080px', visibility: 'hidden', overflow: 'hidden', height: 0, pointerEvents: 'none' }}
-        aria-hidden="true"
-      >
-        {cardsToRender.map((card, i) => (
-          <ExportableCard key={i} card={card} index={i} isPreview={false} episode={episode} isDark={isDark} totalCards={cardsToRender.length} />
-        ))}
-      </div>
-
-      {/* Download Section (Collapsible) */}
-      <div className="w-full mt-8 border border-zinc-200 dark:border-zinc-800 rounded-xl overflow-hidden bg-white dark:bg-zinc-900 shadow-sm">
-        <button 
-          onClick={() => setIsDownloadOpen(!isDownloadOpen)}
-          className="w-full flex justify-between items-center p-4 bg-zinc-50 dark:bg-zinc-900/50"
-        >
-          <div className="flex items-center gap-3">
-            <div className="bg-brand-green/20 text-brand-green p-2 rounded-lg">
-              <Download size={20} />
+          <div className="flex items-center gap-1.5">
+            <button type="button" onClick={handlePrev} disabled={currentIndex === 0} aria-label="上一張" className={PAGE_BTN}>
+              <ChevronLeft size={20} aria-hidden="true" />
+            </button>
+            <div className="inline-flex min-h-11 items-center justify-center px-4 bg-[var(--nb-tab)] text-[var(--nb-ink)] font-extrabold tabular-nums text-[length:var(--fs-meta)]">
+              {Math.min(currentIndex + 1, cardsToRender.length)} / {cardsToRender.length}
             </div>
-            <span className="font-bold text-zinc-900 dark:text-zinc-100">圖卡下載區</span>
-          </div>
-          <div className={`transform transition-transform ${isDownloadOpen ? 'rotate-180' : ''}`}>
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" className="w-5 h-5 text-zinc-500">
-              <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M19 9l-7 7-7-7" />
-            </svg>
-          </div>
-        </button>
-        
-        {isDownloadOpen && (
-          <div className="p-6 border-t border-zinc-200 dark:border-zinc-800">
-            <p className="text-zinc-600 dark:text-zinc-400 text-sm mb-4 leading-relaxed">
-              將會把目前預覽的所有圖卡（共 {cardsToRender.length} 張）打包成單一 ZIP 壓縮檔下載。手機版若跳出提示請允許下載。
-            </p>
-            <button 
-              onClick={downloadAllCards}
-              disabled={isDownloading}
-              className="w-full flex justify-center items-center gap-2 bg-brand-green text-zinc-950 px-6 py-3.5 rounded-xl font-bold transition-all disabled:opacity-50 disabled:cursor-not-allowed shadow-md"
-            >
-              {isDownloading ? (
-                <>
-                  <svg className="animate-spin -ml-1 mr-2 h-5 w-5 text-zinc-950" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24">
-                    <circle className="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" strokeWidth="4"></circle>
-                    <path className="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"></path>
-                  </svg>
-                  {downloadProgress.total > 0 ? `轉換中 ${downloadProgress.current}/${downloadProgress.total}` : '準備中...'}
-                </>
-              ) : (
-                <>
-                  <Download size={20} />
-                  確認下載 {cardsToRender.length} 張圖卡 (ZIP)
-                </>
-              )}
+            <button type="button" onClick={handleNext} disabled={currentIndex >= cardsToRender.length - 1} aria-label="下一張" className={PAGE_BTN}>
+              <ChevronRight size={20} aria-hidden="true" />
             </button>
           </div>
-        )}
-      </div>
 
-    </div>
+          <div className="flex-1 flex justify-end">
+            <button
+              type="button"
+              onClick={() => setIsFullscreen(true)}
+              className="inline-flex min-h-11 items-center gap-1.5 px-3.5 border-2 border-[var(--nb-ink)] bg-[var(--nb-paper)] text-[var(--nb-ink)] font-extrabold text-[length:var(--fs-meta)] cursor-pointer active:translate-y-px"
+              aria-label="放大全螢幕"
+            >
+              <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M8 3H5a2 2 0 0 0-2 2v3m18 0V5a2 2 0 0 0-2-2h-3m0 18h3a2 2 0 0 0 2-2v-3M3 16v3a2 2 0 0 0 2 2h3"></path></svg>
+              <span>放大</span>
+            </button>
+          </div>
+        </div>
+
+        {/* 筆記本圖卡外框：一張夾在紫色本子裡的紙 */}
+        <div className="w-full bg-[var(--nb-cover)] p-3 sm:p-4 border-2 border-[var(--nb-ink)]">
+          <div
+            ref={containerRef}
+            className="relative w-full aspect-[9/16] bg-zinc-950 border-2 border-[var(--nb-ink)] overflow-hidden flex items-center justify-center select-none"
+            onTouchStart={handleTouchStart}
+            onTouchMove={handleTouchMove}
+            onTouchEnd={handleTouchEndAction}
+          >
+            <div className="absolute inset-y-0 left-0 w-1/6 z-50 cursor-w-resize" onClick={(e) => { e.stopPropagation(); handlePrev(); }} />
+            <div className="absolute inset-y-0 right-0 w-1/6 z-50 cursor-e-resize" onClick={(e) => { e.stopPropagation(); handleNext(); }} />
+
+            <div
+              className="absolute top-0 left-0 origin-top-left w-[1080px] h-[1920px] transition-opacity duration-300"
+              style={{ transform: `scale(${scale})`, opacity: scale > 0 ? 1 : 0 }}
+            >
+              <AnimatePresence mode="wait">
+                <motion.div
+                  key={currentIndex}
+                  initial={{ opacity: 0, x: 100 }}
+                  animate={{ opacity: 1, x: 0 }}
+                  exit={{ opacity: 0, x: -100 }}
+                  transition={{ duration: 0.2 }}
+                  className="w-full h-full"
+                >
+                  <ExportableCard card={currentCard} index={currentIndex} isPreview={true} episode={episode} isDark={isDark} totalCards={cardsToRender.length} />
+                </motion.div>
+              </AnimatePresence>
+            </div>
+          </div>
+        </div>
+
+        {/* --- Hidden Container for Exporting All Cards --- */}
+        <div
+          ref={hiddenContainerRef}
+          style={{ position: 'absolute', width: '1080px', visibility: 'hidden', overflow: 'hidden', height: 0, pointerEvents: 'none' }}
+          aria-hidden="true"
+        >
+          {cardsToRender.map((card, i) => (
+            <ExportableCard key={i} card={card} index={i} isPreview={false} episode={episode} isDark={isDark} totalCards={cardsToRender.length} />
+          ))}
+        </div>
+
+        {/* Download Section (Collapsible) */}
+        <div className="w-full mt-6 border-2 border-[var(--nb-ink)] bg-[var(--nb-paper-alt)]">
+          <button
+            type="button"
+            onClick={() => setIsDownloadOpen(!isDownloadOpen)}
+            aria-expanded={isDownloadOpen}
+            className="w-full min-h-12 flex justify-between items-center px-4 py-3 text-[var(--nb-ink)] cursor-pointer"
+          >
+            <span className="flex items-center gap-3">
+              <span className="inline-flex size-8 items-center justify-center bg-[var(--nb-lime)] text-[var(--nb-on-lime)]">
+                <Download size={18} aria-hidden="true" />
+              </span>
+              <span className="font-extrabold text-[length:var(--fs-body)]">圖卡下載區</span>
+            </span>
+            <span className={`transform transition-transform ${isDownloadOpen ? 'rotate-180' : ''}`} aria-hidden="true">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" className="w-5 h-5">
+                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2.5} d="M19 9l-7 7-7-7" />
+              </svg>
+            </span>
+          </button>
+
+          {isDownloadOpen && (
+            <div className="p-5 border-t-2 border-[var(--nb-rule)] bg-[var(--nb-paper)]">
+              <p className="text-[var(--nb-sub)] text-[length:var(--fs-meta)] mb-4 leading-relaxed">
+                將會把目前預覽的所有圖卡（共 {cardsToRender.length} 張）打包成單一 ZIP 壓縮檔下載。手機版若跳出提示請允許下載。
+              </p>
+              <button
+                type="button"
+                onClick={downloadAllCards}
+                disabled={isDownloading}
+                className="nb-btn nb-btn-lime w-full"
+              >
+                {isDownloading ? (
+                  <>
+                    <svg className="animate-spin h-5 w-5" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" aria-hidden="true">
+                      <circle className="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" strokeWidth="4"></circle>
+                      <path className="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"></path>
+                    </svg>
+                    <span>
+                      {downloadProgress.total > 0 ? `轉換中 ${downloadProgress.current}/${downloadProgress.total}` : '準備中...'}
+                    </span>
+                  </>
+                ) : (
+                  <>
+                    <Download size={18} aria-hidden="true" />
+                    <span>確認下載 {cardsToRender.length} 張圖卡 (ZIP)</span>
+                  </>
+                )}
+              </button>
+            </div>
+          )}
+        </div>
+      </div>
     </>
   );
 }
