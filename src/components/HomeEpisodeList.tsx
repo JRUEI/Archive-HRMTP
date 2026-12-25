@@ -1,74 +1,100 @@
 'use client';
 
-import { useState, type ReactNode } from 'react';
+import { useState, type CSSProperties, type ReactNode } from 'react';
 import Link from 'next/link';
-import { ChevronRight, Search, X } from 'lucide-react';
+import { X } from 'lucide-react';
 import type { EpisodeListItem } from '@/lib/markdown';
+import {
+  formatDurationMinutes,
+  formatFullDate,
+  formatMonthDay,
+  type SectionSegment,
+} from '@/lib/notebook';
 import { useHomeLayout } from './HomeLayoutProvider';
+import { renderBalancedHeading, renderNotebookText } from './NotebookRichText';
+import { SectionIndexRail } from './SectionIndexRail';
 
 type Hit = { href: string; label: string; text: string };
 
+const SEG_CLASS: Record<SectionSegment['kind'], string> = {
+  edge: 'nb-seg-slice nb-seg-edge',
+  unit: 'nb-seg-slice nb-seg-unit',
+  talk: 'nb-seg-slice',
+};
+
 // 一集要所有詞都出現才算命中；列出含任一詞的行，最多 5 行。
-// 結果連結是相對路徑的一般 <a>：相對路徑在正式站會自動帶上 /Archive-HRMTP/；
-// 整頁載入才能讓 EpisodeViewer 開頁時從網址讀到 ?view（client 導航讀到的是舊網址）
+// 結果連結使用相對路徑的一般 <a>：在正式站子路徑下會自動帶上 /Archive-HRMTP/，
+// 且整頁載入才能讓 EpisodeViewer 在初始載入即從網址讀到 ?view 與 #s-N。
 function searchEpisodes(episodes: EpisodeListItem[], terms: string[]) {
-  const has = (s: string) => terms.some(t => s.toLowerCase().includes(t));
-  return episodes.flatMap(ep => {
-    const sectionText = ep.sections.map(s => `${s.tag} ${s.title}`);
-    const all = [ep.title, ...ep.summaryLines, ...sectionText].join('\n').toLowerCase();
-    if (!terms.every(t => all.includes(t))) return [];
+  const has = (s: string) => terms.some((t) => s.toLowerCase().includes(t));
+  return episodes.flatMap((ep) => {
+    const sectionText = ep.sections.map((s) => `${s.tag} ${s.title}`);
+    const all = [ep.title, ep.guest || '', ...ep.summaryLines, ...sectionText].join('\n').toLowerCase();
+    if (!terms.every((t) => all.includes(t))) return [];
     const hits: Hit[] = [
-      ...ep.summaryLines.filter(has).map(text => ({ href: `episodes/${ep.id}/`, label: '總結', text })),
-      ...ep.sections.flatMap((s, i) => has(sectionText[i])
-        ? [{ href: `episodes/${ep.id}/?view=lossless#s-${i}`, label: s.tag || '段落', text: s.title }]
-        : []),
+      ...ep.summaryLines.filter(has).map((text) => ({ href: `episodes/${ep.id}/`, label: '總結', text })),
+      ...ep.sections.flatMap((s, i) =>
+        has(sectionText[i])
+          ? [{ href: `episodes/${ep.id}/?view=lossless#s-${i}`, label: s.time || s.tag || '段落', text: s.title }]
+          : [],
+      ),
     ];
     return [{ ep, hits: hits.slice(0, 5) }];
   });
 }
 
 function highlight(text: string, re: RegExp): ReactNode {
-  // split 帶捕捉群組：奇數位置就是命中的字
-  return text.split(re).map((part, i) => i % 2
-    ? <mark key={i} className="rounded-sm bg-brand-green/20 text-inherit">{part}</mark>
-    : part);
+  return text.split(re).map((part, i) =>
+    i % 2 ? (
+      <mark key={i} className="nb-mark">
+        {part}
+      </mark>
+    ) : (
+      part
+    ),
+  );
 }
 
 function SearchResults({ episodes, query }: { episodes: EpisodeListItem[]; query: string }) {
-  const terms = [...new Set(query.toLowerCase().split(/\s+/).filter(Boolean))];
-  const re = new RegExp(`(${terms.map(t => t.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')).join('|')})`, 'gi');
+  const trimmed = query.trim();
+  const terms = [...new Set(trimmed.toLowerCase().split(/\s+/).filter(Boolean))];
+  const re = new RegExp(`(${terms.map((t) => t.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')).join('|')})`, 'gi');
   const results = searchEpisodes(episodes, terms);
 
   if (!results.length) {
     return (
-      <p aria-live="polite" className="py-10 text-center text-sm leading-relaxed text-zinc-500 dark:text-zinc-400">
-        沒有找到含「{query.trim()}」的集數。<br />
-        逐字稿沒有收進這裡的搜尋，請到各集「逐字稿」分頁用「完整字幕」搜尋。
-      </p>
+      <div className="nb-results">
+        <div className="nb-hit" aria-live="polite">
+          <p className="font-bold text-[length:var(--fs-body)]">
+            {episodes.length} 回裡都沒有找到「{trimmed}」。
+          </p>
+          <p className="mt-2 text-[length:var(--fs-meta)] text-[var(--nb-sub)]">
+            換個寫法試試（例如把漢字換成假名）；逐字稿全文請到各集「逐字稿」分頁用「完整字幕」搜尋。
+          </p>
+        </div>
+      </div>
     );
   }
 
   return (
-    <div>
-      <p aria-live="polite" className="mb-3 px-1 text-sm font-medium text-zinc-500 dark:text-zinc-400">找到 {results.length} 回</p>
-      <ul className="flex flex-col gap-4">
+    <div className="nb-results">
+      <p aria-live="polite" className="nb-results-count">
+        {results.length} 回有「{trimmed}」
+      </p>
+      <ul className="nb-stack">
         {results.map(({ ep, hits }) => (
-          <li key={ep.id} className="rounded-2xl border border-zinc-200 dark:border-zinc-800 bg-white dark:bg-zinc-900 p-4 sm:p-5">
-            <a href={`episodes/${ep.id}/`} className="flex min-h-11 items-center gap-3">
-              <span className="shrink-0 rounded-full bg-brand-purple/10 dark:bg-zinc-800 px-3 py-1 text-xs font-bold tracking-wider text-brand-purple">
-                第 {ep.episodeNumber} 回
-              </span>
-              <span className="min-w-0 font-bold leading-snug text-zinc-900 dark:text-zinc-100">
-                {highlight(ep.title, re)}
-              </span>
+          <li key={ep.id} className="nb-hit">
+            <a href={`episodes/${ep.id}/`} className="nb-hit-title">
+              <span className="nb-ep-badge text-[length:var(--fs-meta)]">第 {ep.episodeNumber} 回</span>
+              <span className="min-w-0 flex-1">{highlight(ep.title, re)}</span>
             </a>
             {hits.length > 0 && (
-              <ul className="mt-sp-100 flex flex-col">
+              <ul className="mt-2">
                 {hits.map((hit, i) => (
                   <li key={i}>
-                    <a href={hit.href} className="flex items-baseline gap-3 rounded-lg px-2 py-sp-150 -mx-2">
-                      <span className="shrink-0 w-16 sm:w-20 truncate text-xs font-bold text-zinc-500 dark:text-zinc-400">{highlight(hit.label, re)}</span>
-                      <span className="min-w-0 text-sm leading-relaxed text-zinc-700 dark:text-zinc-300">{highlight(hit.text, re)}</span>
+                    <a href={hit.href} className="nb-hit-line">
+                      <span className="nb-hit-label">{highlight(hit.label, re)}</span>
+                      <span className="min-w-0">{highlight(hit.text, re)}</span>
                     </a>
                   </li>
                 ))}
@@ -81,101 +107,18 @@ function SearchResults({ episodes, query }: { episodes: EpisodeListItem[]; query
   );
 }
 
-// 一集一列。日期、時間軸節點、集數標籤靠格線的 items-baseline 對齊第一行字，
-// 不寫死 padding，標籤大小不同也會自己對上
-function EpisodeRow({ ep, isLatest, isLast, isTimeline, isDateInside, isCompact }: {
-  ep: EpisodeListItem;
-  isLatest: boolean;
-  isLast: boolean;
-  isTimeline: boolean;
-  isDateInside: boolean;
-  isCompact: boolean;
-}) {
-  const dateColumn = isTimeline && !isDateInside;
-  const dateColor = isLatest ? 'text-brand-purple' : 'text-zinc-500 dark:text-zinc-400';
-  const columns = dateColumn
-    ? 'grid-cols-[1.25rem_minmax(0,1fr)] sm:grid-cols-[6rem_1.25rem_minmax(0,1fr)]'
-    : isTimeline ? 'grid-cols-[1.25rem_minmax(0,1fr)]' : 'grid-cols-[minmax(0,1fr)]';
-  const axisColumn = dateColumn ? 'col-start-1 sm:col-start-2' : 'col-start-1';
-  const contentColumn = dateColumn ? 'col-start-2 sm:col-start-3' : isTimeline ? 'col-start-2' : 'col-start-1';
-
+function SegmentBar({ sections }: { sections: SectionSegment[] }) {
+  if (!sections.length) return null;
   return (
-    <li className={`grid gap-x-sp-150 sm:gap-x-sp-300 ${columns} ${isTimeline ? 'items-baseline' : isLatest ? 'lg:col-span-2' : ''}`}>
-      {dateColumn && (
-        <div className={`hidden sm:block col-start-1 row-start-1 text-right text-sm font-medium tabular-nums whitespace-nowrap ${dateColor}`}>
-          {ep.date}
-        </div>
-      )}
-
-      {isTimeline && (
-        <>
-          {/* 線：撐滿整列，再往下跨過列距接到下一集 */}
-          <div aria-hidden="true" className={`row-start-1 self-stretch justify-self-center w-0.5 ${axisColumn} ${
-            isLatest
-              ? '-mb-sp-300 sm:-mb-sp-400 bg-gradient-to-b from-transparent via-brand-green via-20% to-zinc-200 dark:to-zinc-800'
-              : isLast
-                ? 'bg-gradient-to-b from-zinc-200 dark:from-zinc-800 to-transparent'
-                : '-mb-sp-300 sm:-mb-sp-400 bg-zinc-200 dark:bg-zinc-800'
-          }`} />
-          {/* 節點：看不見的字元提供基線，圓點置中在那一行 */}
-          <div aria-hidden="true" className={`relative row-start-1 text-center text-sm before:content-['|'] before:invisible ${axisColumn}`}>
-            <span className={`absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2 rounded-full ring-4 ring-white dark:ring-zinc-950 transition-colors ${
-              isLatest ? 'h-5 w-5 bg-brand-green' : 'h-3 w-3 bg-zinc-300 dark:bg-zinc-600'
-            }`} />
-          </div>
-        </>
-      )}
-
-      <div className={`row-start-1 min-w-0 flex flex-col ${contentColumn}`}>
-        {/* 手機或關掉時間軸時，外部日期自己一行 */}
-        {!isDateInside && (
-          <div className={`mb-sp-100 text-sm font-medium tabular-nums ${isTimeline ? 'sm:hidden' : ''} ${dateColor}`}>
-            {ep.date} {isLatest && <span className="text-xs text-zinc-500 dark:text-zinc-400 font-normal ml-sp-100">最新發布</span>}
-          </div>
-        )}
-
-        {/* 每集一張卡，最新一集只換顏色和標題大小；內距相同，所有文字才會共用一條左緣 */}
-        <Link
-          href={`/episodes/${ep.id}`}
-          className={`flex h-full flex-col gap-y-sp-100 rounded-2xl border p-sp-200 sm:p-sp-300 transition-colors ${
-            isLatest
-              ? 'border-brand-green/40 bg-brand-green/5'
-              : 'border-zinc-200 dark:border-zinc-800 bg-white dark:bg-zinc-900'
-          }`}
-        >
-          <div className="flex items-start gap-sp-100">
-            <div className="flex min-w-0 flex-1 flex-wrap items-center gap-sp-100 font-bold tracking-wider">
-              <span className={`rounded-full px-sp-150 py-sp-050 ${isLatest ? 'text-sm bg-brand-green-ink text-on-brand-green' : 'text-xs bg-brand-purple/10 dark:bg-zinc-800 text-brand-purple'}`}>
-                第 {ep.episodeNumber} 回
-              </span>
-              <span className={`rounded-full px-sp-150 py-sp-050 ${isLatest ? 'text-sm' : 'text-xs'} ${ep.guest ? 'bg-amber-100 text-amber-800 dark:bg-amber-500/20 dark:text-amber-300' : 'bg-blue-100 text-blue-800 dark:bg-blue-500/20 dark:text-blue-300'}`}>
-                {ep.guest ? `來賓：${ep.guest}` : '個人回'}
-              </span>
-              {isDateInside && (
-                <span className={`ml-auto text-sm font-medium tracking-normal tabular-nums whitespace-nowrap dark:text-zinc-400 ${isLatest ? 'text-zinc-600' : 'text-zinc-500'}`}>
-                  {ep.date} {isLatest && <span className="text-xs text-brand-purple ml-sp-050">最新</span>}
-                </span>
-              )}
-            </div>
-            {/* 平常就看得出可以點；高度等於標籤一行，才會對齊第一行 */}
-            <ChevronRight aria-hidden="true" size={18} className={`shrink-0 text-zinc-500 dark:text-zinc-400 ${isLatest ? 'h-7' : 'h-6'}`} />
-          </div>
-
-          <h2 className={`font-bold text-balance wrap-anywhere text-zinc-900 dark:text-zinc-100 ${
-            isLatest && !isCompact ? 'text-2xl sm:text-[2rem] leading-snug sm:leading-snug' : 'text-xl leading-snug'
-          }`}>
-            {ep.title}
-          </h2>
-
-          {/* trim-start：摘要開頭的『 左半是空的，不收掉會看起來縮排 */}
-          {!isCompact && (
-            <p className="line-clamp-2 sm:line-clamp-3 max-w-[40em] leading-[1.75] text-base text-zinc-600 dark:text-zinc-400 [text-spacing-trim:trim-start]">
-              {ep.summary || '點擊查看本集精華與完整文字紀錄。'}
-            </p>
-          )}
-        </Link>
-      </div>
-    </li>
+    <span className="nb-seg" aria-hidden="true">
+      {sections.map((seg) => (
+        <i
+          key={seg.index}
+          className={SEG_CLASS[seg.kind]}
+          style={{ '--d': seg.durationSec } as CSSProperties}
+        />
+      ))}
+    </span>
   );
 }
 
@@ -183,51 +126,173 @@ export default function HomeEpisodeList({ episodes }: { episodes: EpisodeListIte
   const { isTimeline, isDateInside, isCompact } = useHomeLayout();
   const [query, setQuery] = useState('');
 
-  // The episodes are already sorted from the source
+  if (!episodes.length) {
+    return (
+      <section className="nb-sheet nb-sheet-first nb-sheet-full">
+        <p className="text-[length:var(--fs-body)]">目前尚未收錄任何集數。</p>
+      </section>
+    );
+  }
+
+  const latest = episodes[0];
+  const older = episodes.slice(1);
+  const oldest = episodes[episodes.length - 1];
+  const latestPoints = latest.summaryLines.slice(0, 3);
+  const hasLatestSections = latest.sections.length > 0;
+  const heroMinHeight = hasLatestSections ? Math.max(580, latest.sections.length * 40) : 0;
 
   return (
-    <div className="flex flex-col gap-sp-300 sm:gap-sp-400">
-      {/* 跨集搜尋：標題、精簡總結、段落標題（逐字稿不收） */}
-      <div className="relative">
-        <Search size={18} aria-hidden="true" className="absolute left-4 top-1/2 -translate-y-1/2 text-zinc-400" />
-        <input
-          type="search"
-          value={query}
-          onChange={e => setQuery(e.target.value)}
-          aria-label="搜尋各集"
-          placeholder="搜尋各集標題、總結、段落（如：鯛飯、合宿）"
-          className="w-full rounded-2xl border border-zinc-200 dark:border-zinc-800 bg-white dark:bg-zinc-900 py-sp-150 pl-sp-600 pr-sp-200 text-base text-ellipsis text-zinc-900 dark:text-zinc-100 placeholder-zinc-500 dark:placeholder-zinc-400 shadow-sm transition focus:outline-none focus:border-brand-green [&::-webkit-search-cancel-button]:appearance-none not-placeholder-shown:pr-sp-600"
-        />
-        {query && (
-          <button
-            type="button"
-            onClick={() => setQuery('')}
-            aria-label="清除搜尋"
-            title="清除搜尋"
-            className="absolute right-0.5 top-1/2 -translate-y-1/2 flex h-11 w-11 items-center justify-center rounded-full text-zinc-400"
-          >
-            <X size={16} />
-          </button>
-        )}
-      </div>
-
-      {query.trim() ? <SearchResults episodes={episodes} query={query} /> : (
-        // 列距 24/32 是既定基準；卡片內只用 8。
-        // 電腦版兩欄，順序是先左右再往下；打開時間軸時線要連續，改回單欄
-        <ol className={`grid grid-cols-[minmax(0,1fr)] gap-sp-300 sm:gap-sp-400 ${isTimeline ? '' : 'lg:grid-cols-2'}`}>
-          {episodes.map((ep, index) => (
-            <EpisodeRow
-              key={ep.id}
-              ep={ep}
-              isLatest={index === 0}
-              isLast={index === episodes.length - 1}
-              isTimeline={isTimeline}
-              isDateInside={isDateInside}
-              isCompact={isCompact}
-            />
-          ))}
-        </ol>
+    <div>
+      {/* 最新一回：打開筆記本的第一頁，右緣是照真實時間排的段落索引貼 */}
+      {!isDateInside && (
+        <p className="nb-ext-date">
+          {formatFullDate(latest.date)} ・ 最新一回
+        </p>
       )}
+      <section
+        className={`nb-sheet nb-sheet-first${hasLatestSections ? '' : ' nb-sheet-full'}`}
+        style={heroMinHeight ? ({ '--hero-mh': `${heroMinHeight}px` } as CSSProperties) : undefined}
+      >
+        <SectionIndexRail segments={latest.sections} episodeId={latest.id} />
+
+        <p className="nb-meta-line">
+          <span className="nb-ep-badge">第 {latest.episodeNumber} 回</span>
+          {isDateInside && <span>{formatMonthDay(latest.date)}</span>}
+          <span>{latest.guest ? `來賓 ${latest.guest}` : '一個人播出'}</span>
+        </p>
+
+        <h1 className="nb-hero-title">
+          <Link href={`/episodes/${latest.id}`}>
+            {renderBalancedHeading(latest.title)}
+          </Link>
+        </h1>
+
+        {!isCompact && latestPoints.length > 0 && (
+          <ul className="nb-pts">
+            {latestPoints.map((pt, idx) => (
+              <li key={idx}>{renderNotebookText(pt)}</li>
+            ))}
+          </ul>
+        )}
+
+        <div className="nb-go">
+          <Link href={`/episodes/${latest.id}`} className="nb-btn">
+            讀這一回
+          </Link>
+          {latest.youtubeUrl && (
+            <a
+              href={latest.youtubeUrl}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="nb-btn nb-btn-outline"
+            >
+              YouTube 收聽
+            </a>
+          )}
+        </div>
+      </section>
+
+      {/* 書口疊頁與全站搜尋 */}
+      <section aria-labelledby="stack-heading">
+        <div className="nb-stackhead">
+          <div>
+            <h2 id="stack-heading" className="nb-h2">
+              已經累積 {episodes.length} 頁
+            </h2>
+            <p className="nb-stack-desc">
+              紙越厚，那一回越長。頁緣的綠色是節目單元佔的時間。
+            </p>
+          </div>
+
+          <form
+            className="nb-stackhead-search"
+            role="search"
+            onSubmit={(e) => e.preventDefault()}
+          >
+            <label htmlFor="home-search" className="nb-search-label">
+              搜尋全部 {episodes.length} 回
+            </label>
+            <div className="relative">
+              <input
+                id="home-search"
+                type="search"
+                value={query}
+                onChange={(e) => setQuery(e.target.value)}
+                autoComplete="off"
+                placeholder="例如：素麵、キラキラ、今泉りおな"
+                className="nb-input pr-12 [&::-webkit-search-cancel-button]:appearance-none"
+              />
+              {query && (
+                <button
+                  type="button"
+                  onClick={() => setQuery('')}
+                  aria-label="清除搜尋"
+                  className="absolute right-0 top-1/2 -translate-y-1/2 inline-flex size-11 items-center justify-center text-[var(--nb-ink)] cursor-pointer"
+                >
+                  <X size={18} aria-hidden="true" />
+                </button>
+              )}
+            </div>
+          </form>
+        </div>
+
+        {query.trim() ? (
+          <SearchResults episodes={episodes} query={query} />
+        ) : (
+          <div>
+            <ol className="nb-stack">
+              {older.map((ep) => {
+                const minutes = formatDurationMinutes(ep.durationSec);
+                const pageLink = (
+                  <Link
+                    href={`/episodes/${ep.id}`}
+                    className="nb-pg"
+                    style={{ '--len': (ep.durationSec / 60).toFixed(1) } as CSSProperties}
+                  >
+                    <span className="nb-pg-n">{ep.episodeNumber}</span>
+                    <span className="nb-pg-t">{renderBalancedHeading(ep.title)}</span>
+                    <span className="nb-pg-d">
+                      {isDateInside && (
+                        <>
+                          <span>{formatMonthDay(ep.date)}</span>
+                          <br className="nb-pg-d-br" />
+                        </>
+                      )}
+                      <span>{minutes} 分鐘</span>
+                    </span>
+                    <SegmentBar sections={ep.sections} />
+                    {ep.guest && <span className="nb-guest">{ep.guest}</span>}
+                  </Link>
+                );
+
+                return (
+                  <li key={ep.id}>
+                    {!isDateInside && (
+                      <p className="nb-ext-date">{formatFullDate(ep.date)}</p>
+                    )}
+                    {isTimeline ? (
+                      <div className="nb-timeline-row">
+                        <div className="nb-timeline-rail" aria-hidden="true">
+                          <span className="nb-timeline-line" />
+                          <span className="nb-timeline-dot" />
+                        </div>
+                        <div className="min-w-0">{pageLink}</div>
+                      </div>
+                    ) : (
+                      pageLink
+                    )}
+                  </li>
+                );
+              })}
+            </ol>
+
+            <p className="nb-cover-band nb-dark-surface">
+              {oldest?.date ? `${formatFullDate(oldest.date)}從第 ${oldest.episodeNumber} 頁開始。` : ''}
+              每月第 2、4 個週六播出。
+            </p>
+          </div>
+        )}
+      </section>
     </div>
   );
 }

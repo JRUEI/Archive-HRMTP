@@ -324,7 +324,7 @@
 
 .nb-sheet-first {
   padding: 44px 52px 48px;
-  min-height: 580px;
+  min-height: var(--hero-mh, 580px);
 }
 
 .nb-sheet-body {
@@ -587,6 +587,250 @@
   padding-bottom: 48px;
 }
 
+/* ============================================================================
+   首頁：最新一回紙頁、書口疊頁、來賓書籤與搜尋結果
+   ============================================================================ */
+
+.nb-hero-title {
+  font-size: var(--fs-h1);
+  font-weight: 900;
+  line-height: 1.26;
+  letter-spacing: -0.01em;
+  margin: 18px 0 26px;
+  overflow-wrap: anywhere;
+  text-wrap: balance;
+}
+
+.nb-pts {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+.nb-pts li {
+  padding: 14px 0 13px;
+  border-top: 2px solid var(--nb-rule);
+  font-size: var(--fs-body);
+  line-height: 1.75;
+}
+
+.nb-go {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 14px;
+  margin-top: 22px;
+}
+
+.nb-stackhead {
+  display: grid;
+  grid-template-columns: 1fr 420px;
+  align-items: end;
+  gap: 40px;
+  padding: 76px 0 24px;
+}
+
+.nb-h2 {
+  font-size: var(--fs-h2);
+  font-weight: 900;
+  line-height: 1.3;
+  margin: 0;
+}
+
+.nb-stack-desc {
+  margin: 6px 0 0;
+  font-size: var(--fs-body);
+  line-height: 1.65;
+  color: var(--nb-ink);
+}
+
+.nb-search-label {
+  display: block;
+  font-size: var(--fs-body);
+  font-weight: 800;
+  margin-bottom: 6px;
+}
+
+.nb-stack {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+.nb-pg {
+  position: relative;
+  display: grid;
+  grid-template-columns: 74px minmax(0, 1fr) 136px;
+  align-items: center;
+  gap: 20px;
+  min-height: clamp(78px, calc(var(--len, 45) * 2px), 160px);
+  padding: 12px 28px 22px;
+  margin-right: var(--nb-rail-w);
+  background: var(--nb-paper);
+  color: var(--nb-ink);
+  border-bottom: 2px solid var(--nb-rule);
+}
+
+.nb-stack > li:nth-child(even) .nb-pg {
+  background: var(--nb-paper-alt);
+}
+
+.nb-pg-n {
+  font-size: var(--fs-h2);
+  font-weight: 900;
+  line-height: 1;
+  font-variant-numeric: tabular-nums;
+}
+
+.nb-pg-t {
+  font-size: var(--fs-sub);
+  font-weight: 700;
+  line-height: 1.45;
+  text-wrap: balance;
+  overflow-wrap: anywhere;
+}
+
+.nb-pg-d {
+  font-size: var(--fs-meta);
+  font-weight: 600;
+  line-height: 1.45;
+  text-align: right;
+  color: var(--nb-sub);
+  font-variant-numeric: tabular-nums;
+}
+
+.nb-seg {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  height: 12px;
+  display: flex;
+  gap: 2px;
+}
+
+.nb-seg-slice {
+  flex: var(--d, 60) 1 0;
+  background: var(--nb-tab-dim);
+}
+
+.nb-seg-unit {
+  background: var(--nb-lime);
+}
+
+.nb-seg-edge {
+  background: var(--nb-cover-band-bg);
+}
+
+.nb-guest {
+  position: absolute;
+  left: 100%;
+  top: 12px;
+  bottom: 12px;
+  min-width: 132px;
+  display: flex;
+  align-items: center;
+  padding: 0 30px 0 18px;
+  background: var(--nb-lime);
+  color: var(--nb-on-lime);
+  font-size: var(--fs-meta);
+  font-weight: 800;
+  white-space: nowrap;
+  clip-path: polygon(0 0, 100% 0, calc(100% - 13px) 50%, 100% 100%, 0 100%);
+}
+
+.nb-cover-band {
+  margin-right: var(--nb-rail-w);
+  padding: 24px 28px 28px;
+  font-size: var(--fs-meta);
+  font-weight: 600;
+  line-height: 1.6;
+}
+
+/* 搜尋結果 */
+.nb-results {
+  margin-right: var(--nb-rail-w);
+}
+
+.nb-results-count {
+  font-size: var(--fs-sub);
+  font-weight: 800;
+  margin: 0 0 14px;
+}
+
+.nb-hit {
+  background: var(--nb-paper);
+  color: var(--nb-ink);
+  padding: 22px 28px;
+  border-bottom: 2px solid var(--nb-rule);
+}
+
+.nb-hit-title {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 10px;
+  min-height: 44px;
+  padding: 4px 0;
+  font-size: var(--fs-sub);
+  font-weight: 900;
+  line-height: 1.45;
+}
+
+.nb-hit-line {
+  display: grid;
+  grid-template-columns: 76px minmax(0, 1fr);
+  gap: 10px;
+  align-items: baseline;
+  min-height: 44px;
+  padding: 8px 0;
+  border-top: 1px solid var(--nb-rule);
+  font-size: var(--fs-meta);
+  line-height: 1.65;
+}
+
+.nb-hit-label {
+  font-weight: 800;
+  color: var(--nb-sub);
+  font-variant-numeric: tabular-nums;
+}
+
+/* 保留的時間軸模式（在筆記本語彙下以左緣書脊線呈現） */
+.nb-timeline-row {
+  display: grid;
+  grid-template-columns: 28px minmax(0, 1fr);
+  gap: 14px;
+  align-items: stretch;
+}
+
+.nb-timeline-rail {
+  position: relative;
+  display: flex;
+  justify-content: center;
+}
+
+.nb-timeline-line {
+  width: 3px;
+  height: 100%;
+  background: var(--nb-ink);
+}
+
+.nb-timeline-dot {
+  position: absolute;
+  top: 28px;
+  width: 14px;
+  height: 14px;
+  background: var(--nb-lime);
+  border: 3px solid var(--nb-ink);
+}
+
+.nb-ext-date {
+  margin: 14px var(--nb-rail-w) 6px 0;
+  font-size: var(--fs-meta);
+  font-weight: 800;
+  font-variant-numeric: tabular-nums;
+  color: var(--nb-ink);
+}
+
 /* 頁籤列（單集頁） */
 .nb-ephead {
   padding: 12px 0 28px;
@@ -810,6 +1054,82 @@
     padding-right: 16px;
     padding-top: 28px;
     padding-bottom: 36px;
+  }
+
+  .nb-hero-title {
+    line-height: 1.36;
+    margin: 12px 0 14px;
+  }
+
+  .nb-pts li {
+    padding: 10px 0;
+    line-height: 1.7;
+  }
+
+  .nb-go .nb-btn {
+    flex: 1 1 0;
+    padding: 10px 10px;
+    font-size: var(--fs-meta);
+  }
+
+  .nb-stackhead {
+    display: block;
+    padding: 48px 16px 20px 0;
+  }
+
+  .nb-stackhead-search {
+    margin-top: 18px;
+  }
+
+  .nb-pg {
+    grid-template-columns: 44px minmax(0, 1fr);
+    gap: 4px 10px;
+    min-height: clamp(84px, calc(var(--len, 45) * 2.1px), 180px);
+    padding: 14px 14px 24px;
+    align-content: center;
+  }
+
+  .nb-pg-n {
+    align-self: start;
+    padding-top: 2px;
+  }
+
+  .nb-pg-t {
+    font-size: var(--fs-body);
+    line-height: 1.5;
+  }
+
+  .nb-pg-d {
+    grid-column: 2;
+    text-align: left;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px 12px;
+  }
+
+  .nb-pg-d-br {
+    display: none;
+  }
+
+  .nb-guest {
+    position: static;
+    grid-column: 2;
+    justify-self: start;
+    min-width: 0;
+    margin-top: 4px;
+    padding: 2px 24px 2px 10px;
+  }
+
+  .nb-cover-band {
+    padding: 20px 18px;
+  }
+
+  .nb-hit {
+    padding: 18px;
+  }
+
+  .nb-hit-line {
+    grid-template-columns: 64px minmax(0, 1fr);
   }
 }
 
