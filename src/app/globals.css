@@ -62,9 +62,15 @@
   --nb-dl-dt-tracking: normal;
   --nb-dl-dd: var(--nb-ink);
 
+  /* 匯出圖卡輔助色（依深淺筆記本同步切換） */
+  --nb-card-sheet-border: rgba(34, 24, 59, 0.22);
+  --nb-card-num-bg: #efe9fa;
+  --nb-card-num-fg: #4f3296;
+  --nb-card-rail-active-bg: #c6b2ed;
+  --nb-card-rail-active-bar: #22183b;
+
   /* 字體：全站圓體 Chiron GoRound TC，失敗時平順退回系統圓體／黑體 */
   --font-notebook: "Chiron GoRound TC", "Hiragino Maru Gothic ProN", "PingFang TC", "Noto Sans TC", "Microsoft JhengHei", sans-serif;
-  --font-card-export: -apple-system, BlinkMacSystemFont, "PingFang TC", "Helvetica Neue", "Noto Sans TC", "Microsoft JhengHei", sans-serif;
 
   /* 固定 6 階字級（桌機）：16 / 18 / 21 / 28 / 36 / 52 */
   --fs-meta: 16px;
@@ -123,6 +129,12 @@
   --nb-dl-dt-weight: 700;
   --nb-dl-dt-tracking: 0.02em;
   --nb-dl-dd: #d3cbe6;
+
+  --nb-card-sheet-border: #342b57;
+  --nb-card-num-bg: #3a2f66;
+  --nb-card-num-fg: #c8f06e;
+  --nb-card-rail-active-bg: #6752a8;
+  --nb-card-rail-active-bar: #ffffff;
 }
 
 /* 固定 5 階字級（手機與窄平板）：16 / 18 / 20 / 22 / 25（內文維持 18px，標題不比改前多折行） */

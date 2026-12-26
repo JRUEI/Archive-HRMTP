@@ -1,18 +1,19 @@
-// 圖卡溢出量測：逐集切到「圖卡 → 段落紀錄」與「精簡總結」，量隱藏匯出容器裡每張 1080×1920 原尺寸卡。
+// 圖卡溢出量測：逐集切到「圖卡 → 段落紀錄」、「精簡總結」與「精華」，量隱藏匯出容器裡每張 1080×1920 原尺寸卡。
 // 先開 headless 瀏覽器（--remote-debugging-port=9222）與 npm run dev，見 docs/agent-workflow.md §2。
-//   [CDP_PORT=9222] node scripts/card-probe.mjs [輸出.json] [1-12]
-// 有內容卡溢出或精簡總結餘裕 < 0 時 exit 1。JSON 有每個條目的實際行數，可拿來對照 CardMode.tsx 的 lineCount。
+//   [CDP_PORT=9222] [THEME=dark|light] node scripts/card-probe.mjs [輸出.json] [1-18]
+// 有內容卡、精華卡或精簡總結溢出，或餘裕 < 0 時 exit 1。JSON 含每個條目的實際行數，可對照 CardMode.tsx 的 lineCount。
 import { writeFileSync } from 'node:fs';
 
 const BASE = process.env.BASE || 'http://localhost:3000';
+const THEME = process.env.THEME === 'light' ? 'light' : 'dark';
 const CDP_PORT = Number(process.env.CDP_PORT || 9222);
 if (!Number.isInteger(CDP_PORT) || CDP_PORT < 1 || CDP_PORT > 65535) {
   console.error(`CDP_PORT 無效（收到「${process.env.CDP_PORT}」），請填入 1–65535 的整數埠號。`);
   process.exit(1);
 }
 const CDP_ORIGIN = `http://127.0.0.1:${CDP_PORT}`;
-const OUT = process.argv[2];
-const [a, b] = (process.argv[3] || '1-12').split('-').map(Number);
+const OUT = process.argv[2] && process.argv[2] !== '-' ? process.argv[2] : undefined;
+const [a, b] = (process.argv[3] || '1-18').split('-').map(Number);
 const eps = [];
 for (let i = a; i <= (b || a); i++) eps.push(i);
 
@@ -59,33 +60,54 @@ const send = (method, params = {}) => new Promise((resolve, reject) => {
   ws.send(JSON.stringify({ id, method, params }));
 });
 const once = method => new Promise(resolve => waiters.push({ method, resolve }));
-// 把函式原始碼丟進頁面執行（函式內不能用外面的變數）
+
 async function evaluate(fn, ...args) {
   const r = await send('Runtime.evaluate', {
     expression: `(${fn.toString()})(...${JSON.stringify(args)})`,
-    awaitPromise: true, returnByValue: true,
+    awaitPromise: true,
+    returnByValue: true,
   });
   if (r.exceptionDetails) throw new Error(r.exceptionDetails.exception?.description || r.exceptionDetails.text);
   return r.result.value;
 }
 
 // --- 頁面內執行 ---
+async function setTheme(theme) {
+  const isLight = theme === 'light';
+  const currentlyLight = !document.documentElement.classList.contains('dark');
+  if (isLight === currentlyLight) return;
+  const menuBtn = [...document.querySelectorAll('button')].find(x => x.textContent.trim() === '選單');
+  if (!menuBtn) throw new Error('找不到選單按鈕');
+  menuBtn.click();
+  await new Promise(r => setTimeout(r, 250));
+  const label = [...document.querySelectorAll('label')].find(x => x.textContent.includes('亮色主題'));
+  if (!label) throw new Error('找不到亮色主題開關');
+  label.click();
+  await new Promise(r => setTimeout(r, 250));
+  menuBtn.click();
+  await new Promise(r => setTimeout(r, 250));
+}
+
 async function switchTo(labels, mode) {
   const btn = t => [...document.querySelectorAll('button')].find(x => x.textContent.trim() === t);
   const hidden = () => [...document.querySelectorAll('div[aria-hidden="true"]')].find(d => d.querySelector('.export-card'));
   for (const l of labels) {
     const el = btn(l);
-    if (!el) throw new Error('找不到按鈕 ' + l);
+    if (!el) return false;
     el.click();
-    await new Promise(r => setTimeout(r, 400));
+    await new Promise(r => setTimeout(r, 350));
   }
   for (let i = 0; i < 150; i++) {
-    const n = hidden()?.querySelectorAll(':scope > .export-card').length ?? 0;
-    if (mode === 'summary' ? n === 1 : n > 2) break;
+    const cards = hidden()?.querySelectorAll(':scope > .export-card') ?? [];
+    const n = cards.length;
+    if (mode === 'summary' && n === 1 && cards[0].querySelector('[data-card-body="summary"]')) break;
+    if (mode === 'lossless' && n > 2 && cards[1]?.querySelector('[data-card-body="content"]')) break;
+    if (mode === 'clips' && n >= 1 && cards[0]?.querySelector('[data-card-body="content"]')) break;
     await new Promise(r => setTimeout(r, 100));
   }
   await document.fonts.ready;
-  await new Promise(r => setTimeout(r, 800));
+  await new Promise(r => setTimeout(r, 500));
+  return true;
 }
 
 function measureCards() {
@@ -97,38 +119,70 @@ function measureCards() {
     const lh = px(cs.lineHeight);
     return { fs: px(cs.fontSize), lines: Math.round(el.getBoundingClientRect().height / lh), w: el.clientWidth };
   };
+
   return cards.map(card => {
-    const out = { overflow: card.scrollHeight - card.clientHeight };
-    const h2 = card.querySelector('h2');
-    if (!h2) {
-      // 精簡總結：裝飾圓會撐大 scrollHeight，改看 z-index 10 內層的餘裕
-      const inner = [...card.children].find(c => c.style.zIndex === '10');
-      if (!inner) return { ...out, type: 'other' };
-      const h1 = inner.querySelector('h1');
+    const sheet = card.querySelector('[data-card-sheet="true"]');
+    const footer = card.querySelector('[data-card-footer="true"]');
+    const cardOverflow = card.scrollHeight - card.clientHeight;
+    const sheetOverflow = sheet ? sheet.scrollHeight - sheet.clientHeight : 0;
+    const overflow = Math.max(cardOverflow, sheetOverflow);
+
+    const sumBody = card.querySelector('[data-card-body="summary"]');
+    if (sumBody) {
+      const h1 = card.querySelector('h1');
+      const margin = footer ? Math.round(footer.offsetTop - (sumBody.offsetTop + sumBody.offsetHeight)) : 0;
       return {
-        ...out, type: 'summary', margin: card.clientHeight - 160 - inner.offsetHeight,
-        title: { text: h1.textContent, ...linesOf(h1) },
-        items: [...inner.querySelectorAll('li')].map(li => {
+        overflow,
+        type: 'summary',
+        margin,
+        title: h1 ? { text: h1.textContent, ...linesOf(h1) } : null,
+        items: [...sumBody.querySelectorAll('li')].map(li => {
           const d = li.querySelector('div');
           return { kind: 'sum', text: d.textContent, ...linesOf(d) };
         }),
       };
     }
-    const body = h2.parentElement.children[2];
-    const kids = [...body.children];
-    const items = [];
-    for (const k of kids) {
-      if (k.tagName === 'UL') {
-        for (const li of k.children) items.push({ kind: 'li', text: li.textContent, ...linesOf(li.querySelector('p') || li) });
-      } else if (k.tagName === 'P') items.push({ kind: 'p', text: k.textContent, ...linesOf(k) });
-      else { const p = k.querySelector('p') || k; items.push({ kind: 'quote', text: p.textContent, ...linesOf(p) }); }
+
+    const contentBody = card.querySelector('[data-card-body="content"]');
+    if (!contentBody) {
+      return { overflow, type: 'other' };
     }
-    // 內文框內距以內，最後一個條目（含 margin）底下還剩多少
-    const top = body.getBoundingClientRect().top + 48;
-    const last = kids[kids.length - 1];
-    const used = last ? last.getBoundingClientRect().bottom + px(getComputedStyle(last).marginBottom) - top : 0;
-    const avail = card.getBoundingClientRect().top + 1920 - 72 - card.lastElementChild.offsetHeight - 32 - 48 - top;
-    return { ...out, type: 'content', title: { text: h2.textContent, ...linesOf(h2) }, items, slack: avail - used };
+
+    const h2 = card.querySelector('h2');
+    const items = [];
+    for (const child of contentBody.children) {
+      if (child.tagName === 'DL') {
+        const terms = [...child.children];
+        for (let i = 0; i < terms.length; i += 2) {
+          const dt = terms[i];
+          const dd = terms[i + 1];
+          if (dt && dd) {
+            items.push({
+              kind: 'dl',
+              term: dt.textContent,
+              dtLines: linesOf(dt).lines,
+              text: dd.textContent,
+              ...linesOf(dd),
+            });
+          }
+        }
+      } else if (child.tagName === 'DIV') {
+        for (const p of child.children) {
+          items.push({ kind: 'clip', text: p.textContent, ...linesOf(p) });
+        }
+      } else {
+        items.push({ kind: 'p', text: child.textContent, ...linesOf(child) });
+      }
+    }
+
+    const slack = footer ? Math.round(footer.offsetTop - (contentBody.offsetTop + contentBody.offsetHeight)) : 0;
+    return {
+      overflow,
+      type: 'content',
+      title: h2 ? { text: h2.textContent, ...linesOf(h2) } : null,
+      items,
+      slack,
+    };
   });
 }
 
@@ -137,31 +191,56 @@ await send('Page.enable');
 await send('Runtime.enable');
 await send('Emulation.setDeviceMetricsOverride', { width: 1280, height: 900, deviceScaleFactor: 1, mobile: false });
 
-const result = { base: BASE, eps: [] };
+const result = { base: BASE, theme: THEME, eps: [] };
 let bad = 0;
-const total = { cards: 0, split: 0 };
+const total = { cards: 0, split: 0, clipCards: 0, maxOverflow: 0, minSlack: Infinity, minSumMargin: Infinity };
+
+console.log(`開始量測（主題：${THEME}，集數：${eps[0]}–${eps[eps.length - 1]}）`);
 for (const ep of eps) {
   const nn = String(ep).padStart(2, '0');
   const loaded = once('Page.loadEventFired');
-  await send('Page.navigate', { url: `${BASE}/episodes/ep${nn}/` }); // trailingSlash：少了結尾 / 會 308
+  await send('Page.navigate', { url: `${BASE}/episodes/ep${nn}/` });
   await loaded;
-  await sleep(2500);
+  await sleep(1800);
+  await evaluate(setTheme, THEME);
+
   await evaluate(switchTo, ['圖卡', '段落紀錄'], 'lossless');
   const lossless = await evaluate(measureCards);
+
   await evaluate(switchTo, ['精簡總結'], 'summary');
   const summary = (await evaluate(measureCards))[0];
-  result.eps.push({ ep, lossless, summary });
+
+  const hasClips = await evaluate(switchTo, ['精華'], 'clips');
+  const clips = hasClips ? await evaluate(measureCards) : [];
+
+  result.eps.push({ ep, lossless, summary, clips });
 
   const content = lossless.filter(c => c.type === 'content');
-  const split = content.filter(c => / \(1\/\d+\)$/.test(c.title.text)).length;
-  const overflow = Math.max(...lossless.map(c => c.overflow));
+  const split = content.filter(c => / \(1\/\d+\)$/.test(c.title?.text || '')).length;
+  const losslessOverflow = Math.max(0, ...lossless.map(c => c.overflow));
+  const clipsOverflow = clips.length ? Math.max(0, ...clips.map(c => c.overflow)) : 0;
+  const maxEpOverflow = Math.max(losslessOverflow, clipsOverflow, summary.overflow);
+  const minContentSlack = Math.min(...content.map(c => c.slack));
+  const minClipsSlack = clips.length ? Math.min(...clips.map(c => c.slack)) : Infinity;
+  const minSlack = Math.min(minContentSlack, minClipsSlack);
+
   total.cards += content.length;
   total.split += split;
-  if (overflow > 0 || summary.margin < 0) bad++;
-  console.log(`ep${nn}: 內容卡 ${content.length}，被切開的段落 ${split}，最大溢出 ${overflow}，`
-    + `最小餘裕 ${Math.min(...content.map(c => c.slack)).toFixed(1)}，精簡總結餘裕 ${summary.margin}`);
+  total.clipCards += clips.length;
+  total.maxOverflow = Math.max(total.maxOverflow, maxEpOverflow);
+  total.minSlack = Math.min(total.minSlack, minSlack);
+  total.minSumMargin = Math.min(total.minSumMargin, summary.margin);
+
+  if (maxEpOverflow > 0 || summary.margin < 0 || minSlack < 0) bad++;
+  console.log(
+    `ep${nn}: 內容卡 ${content.length}（切開 ${split}），精華卡 ${clips.length}，` +
+    `最大溢出 ${maxEpOverflow}，最小餘裕 ${minSlack}，精簡總結餘裕 ${summary.margin}`
+  );
 }
-console.log(`合計：內容卡 ${total.cards}，被切開的段落 ${total.split}，有問題的集數 ${bad}`);
+console.log(
+  `合計（${THEME}）：內容卡 ${total.cards}，被切開的段落 ${total.split}，精華卡 ${total.clipCards}，` +
+  `最大溢出 ${total.maxOverflow}，最小內容餘裕 ${total.minSlack}，最小總結餘裕 ${total.minSumMargin}，有問題的集數 ${bad}`
+);
 if (OUT) writeFileSync(OUT, JSON.stringify(result, null, 1), 'utf8');
 await fetch(`${CDP_ORIGIN}/json/close/${tab.id}`);
 ws.close();
