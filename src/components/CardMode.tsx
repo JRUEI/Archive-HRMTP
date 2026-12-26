@@ -730,6 +730,7 @@ const ExportableCard = ({
                 marginBottom: '40px',
                 fontSize: '31px',
                 fontWeight: 600,
+                letterSpacing: isDark ? '0.01em' : 'normal',
                 lineHeight: 1.7,
                 color: 'var(--nb-dl-dd)',
               }}
@@ -852,7 +853,8 @@ const ExportableCard = ({
             <p
               style={{
                 fontSize: '32px',
-                fontWeight: 500,
+                fontWeight: isDark ? 600 : 500,
+                letterSpacing: isDark ? '0.01em' : 'normal',
                 lineHeight: 1.72,
                 color: 'var(--nb-dl-dd)',
                 margin: '0 0 36px',
@@ -988,7 +990,8 @@ const ExportableCard = ({
                   gap: '20px',
                   alignItems: 'start',
                   fontSize: `${fs}px`,
-                  fontWeight: isLead ? 700 : 500,
+                  fontWeight: isLead ? 700 : isDark ? 600 : 500,
+                  letterSpacing: !isLead && isDark ? '0.01em' : 'normal',
                   lineHeight: lh,
                   color: isLead ? 'var(--nb-ink)' : 'var(--nb-dl-dd)',
                   background: isLead ? 'var(--nb-paper-alt)' : 'transparent',
@@ -1232,7 +1235,8 @@ const ExportableCard = ({
                     fontSize: `${C_FS}px`,
                     lineHeight: C_LH,
                     color: 'var(--nb-dl-dd)',
-                    fontWeight: 500,
+                    fontWeight: isDark ? 600 : 500,
+                    letterSpacing: isDark ? '0.01em' : 'normal',
                     margin: `0 0 ${C_MARGIN}px`,
                   }}
                 >
@@ -1282,7 +1286,8 @@ const ExportableCard = ({
                           fontSize: `${rowFs}px`,
                           lineHeight: P_LH,
                           color: 'var(--nb-dl-dd)',
-                          fontWeight: 500,
+                          fontWeight: isDark ? 600 : 500,
+                          letterSpacing: isDark ? '0.01em' : 'normal',
                           minWidth: 0,
                           overflowWrap: 'anywhere',
                         }}
@@ -1304,7 +1309,8 @@ const ExportableCard = ({
                   fontSize: `${rowFs}px`,
                   lineHeight: P_LH,
                   color: 'var(--nb-dl-dd)',
-                  fontWeight: 500,
+                  fontWeight: isDark ? 600 : 500,
+                  letterSpacing: isDark ? '0.01em' : 'normal',
                   position: 'relative',
                 }}
               >

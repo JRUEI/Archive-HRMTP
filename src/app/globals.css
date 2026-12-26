@@ -61,6 +61,8 @@
   --nb-dl-dt-weight: 800;
   --nb-dl-dt-tracking: normal;
   --nb-dl-dd: var(--nb-ink);
+  --nb-dl-dd-weight: 500;
+  --nb-dl-dd-tracking: normal;
 
   /* 匯出圖卡輔助色（依深淺筆記本同步切換） */
   --nb-card-sheet-border: rgba(34, 24, 59, 0.22);
@@ -128,7 +130,9 @@
   --nb-dl-dt: #c8f06e;
   --nb-dl-dt-weight: 700;
   --nb-dl-dt-tracking: 0.02em;
-  --nb-dl-dd: #d3cbe6;
+  --nb-dl-dd: #f2effa;
+  --nb-dl-dd-weight: 600;
+  --nb-dl-dd-tracking: 0.01em;
 
   --nb-card-sheet-border: #342b57;
   --nb-card-num-bg: #3a2f66;
@@ -1089,6 +1093,8 @@
   min-width: 0;
   overflow-wrap: anywhere;
   color: var(--nb-dl-dd);
+  font-weight: var(--nb-dl-dd-weight);
+  letter-spacing: var(--nb-dl-dd-tracking);
 }
 
 /* 精華片段 */
