@@ -125,7 +125,8 @@ CDP_PORT=9229 node scripts/card-probe.mjs [輸出.json] [1-12]  # 改用其他 C
 
 ```bash
 GITHUB_ACTIONS=1 npm run verify    # lint + typecheck + prebuild（validate:content）+ 正式版靜態匯出到 out/，要零 error、零 warning
-grep -rl "noindex" out --include="*.html" | wc -l  # 要等於 HTML 頁數（目前 22）；不加 --include 會連 RSC 的 .txt 一起算，zsh 裡 *.html 要加引號
+grep -rl "noindex" out --include="*.html" | wc -l  # 要等於 HTML 頁數（目前 23，含 /stats）；不加 --include 會連 RSC 的 .txt 一起算，zsh 裡 *.html 要加引號
+npm run stats:fetch                # 以 yt-dlp --no-cookies 抓取公開 YouTube 數據更新 content/stats.json（同日重跑冪等不重複堆疊快照）
 git push                           # 推上 main 前先取得擁有者同意
 gh run watch                       # build ✓ 且 deploy ✓
 curl -sI https://jruei.github.io/Archive-HRMTP/

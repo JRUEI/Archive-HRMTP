@@ -17,6 +17,7 @@
     "lint": "eslint",
     "typecheck": "tsc --noEmit",
     "validate:content": "node scripts/validate-content.mjs",
+    "stats:fetch": "node scripts/fetch-youtube-stats.mjs",
     "subtitles:check": "node scripts/validate-ass.mjs",
     "glossary:dry-run": "node scripts/glossary-dry-run.mjs",
     "verify": "npm run lint && npm run typecheck && npm run build"

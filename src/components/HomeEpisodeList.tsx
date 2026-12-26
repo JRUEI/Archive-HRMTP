@@ -2,7 +2,7 @@
 
 import { useState, type CSSProperties, type ReactNode } from 'react';
 import Link from 'next/link';
-import { X } from 'lucide-react';
+import { BarChart3, X } from 'lucide-react';
 import type { EpisodeListItem } from '@/lib/markdown';
 import {
   formatDurationMinutes,
@@ -189,6 +189,10 @@ export default function HomeEpisodeList({ episodes }: { episodes: EpisodeListIte
               YouTube 收聽
             </a>
           )}
+          <Link href="/stats" className="nb-btn nb-btn-outline nb-go-stats">
+            <BarChart3 size={18} aria-hidden="true" className="shrink-0" />
+            <span>節目數據</span>
+          </Link>
         </div>
       </section>
 

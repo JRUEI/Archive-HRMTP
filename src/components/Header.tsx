@@ -3,7 +3,7 @@
 import Link from 'next/link';
 import { useTheme } from 'next-themes';
 import { usePathname } from 'next/navigation';
-import { PlayCircle } from 'lucide-react';
+import { BarChart3, PlayCircle } from 'lucide-react';
 import { XIcon } from './BrandIcons';
 import { useEffect, useState, useRef } from 'react';
 import { useHomeLayout } from './HomeLayoutProvider';
@@ -89,6 +89,10 @@ export default function Header() {
               <nav aria-label="站內與外部連結">
                 <Link href="/" onClick={() => setIsOpen(false)} className="nb-menu-link">
                   全部集數
+                </Link>
+                <Link href="/stats" onClick={() => setIsOpen(false)} className="nb-menu-link">
+                  <BarChart3 size={18} aria-hidden="true" className="shrink-0" />
+                  <span>節目數據</span>
                 </Link>
                 <a
                   href="https://www.youtube.com/playlist?list=PLR2DEPLZ9lvFrj9JFZJtRgCSS1gJb3Dvd"

@@ -1,0 +1,197 @@
+{
+  "updatedAt": "2026-12-27T01:49:25+08:00",
+  "playlistId": "PLR2DEPLZ9lvFrj9JFZJtRgCSS1gJb3Dvd",
+  "source": "youtube-public-metadata",
+  "episodes": [
+    {
+      "episode": 1,
+      "episodeId": "ep01",
+      "videoId": "7lObpL10-RY",
+      "views": 7831,
+      "likes": 296,
+      "comments": 8,
+      "duration": 2462
+    },
+    {
+      "episode": 2,
+      "episodeId": "ep02",
+      "videoId": "zfGYhMjytyM",
+      "views": 5164,
+      "likes": 168,
+      "comments": 6,
+      "duration": 3204
+    },
+    {
+      "episode": 3,
+      "episodeId": "ep03",
+      "videoId": "Hg-cECrTHaA",
+      "views": 3002,
+      "likes": 132,
+      "comments": 8,
+      "duration": 2481
+    },
+    {
+      "episode": 4,
+      "episodeId": "ep04",
+      "videoId": "lU0jwugP8U8",
+      "views": 4746,
+      "likes": 140,
+      "comments": 5,
+      "duration": 3089
+    },
+    {
+      "episode": 5,
+      "episodeId": "ep05",
+      "videoId": "7ZHKhOV59Os",
+      "views": 2503,
+      "likes": 92,
+      "comments": 8,
+      "duration": 2957
+    },
+    {
+      "episode": 6,
+      "episodeId": "ep06",
+      "videoId": "LkHpkk-IqG0",
+      "views": 7375,
+      "likes": 259,
+      "comments": 14,
+      "duration": 2869
+    },
+    {
+      "episode": 7,
+      "episodeId": "ep07",
+      "videoId": "8LSUPKjnYmo",
+      "views": 2171,
+      "likes": 85,
+      "comments": 8,
+      "duration": 2514
+    },
+    {
+      "episode": 8,
+      "episodeId": "ep08",
+      "videoId": "tCatupRDFqE",
+      "views": 2545,
+      "likes": 98,
+      "comments": 3,
+      "duration": 2653
+    },
+    {
+      "episode": 9,
+      "episodeId": "ep09",
+      "videoId": "jyfPmkY1Cr4",
+      "views": 1908,
+      "likes": 79,
+      "comments": 2,
+      "duration": 2908
+    },
+    {
+      "episode": 10,
+      "episodeId": "ep10",
+      "videoId": "PX3SDlggibA",
+      "views": 4071,
+      "likes": 112,
+      "comments": 5,
+      "duration": 2854
+    },
+    {
+      "episode": 11,
+      "episodeId": "ep11",
+      "videoId": "K4Vpd0i4T4o",
+      "views": 5857,
+      "likes": 87,
+      "comments": 3,
+      "duration": 3246
+    },
+    {
+      "episode": 12,
+      "episodeId": "ep12",
+      "videoId": "UXwBkauf72s",
+      "views": 6018,
+      "likes": 141,
+      "comments": 5,
+      "duration": 2829
+    },
+    {
+      "episode": 13,
+      "episodeId": "ep13",
+      "videoId": "SJVGEVrv_m0",
+      "views": 3768,
+      "likes": 72,
+      "comments": 4,
+      "duration": 2639
+    },
+    {
+      "episode": 14,
+      "episodeId": "ep14",
+      "videoId": "HVU_1k_y4Zk",
+      "views": 3042,
+      "likes": 75,
+      "comments": 1,
+      "duration": 2679
+    },
+    {
+      "episode": 15,
+      "episodeId": "ep15",
+      "videoId": "lH6WAPZ_Wrk",
+      "views": 1930,
+      "likes": 64,
+      "comments": 2,
+      "duration": 2677
+    },
+    {
+      "episode": 16,
+      "episodeId": "ep16",
+      "videoId": "juzdf1YYWHk",
+      "views": 4864,
+      "likes": 114,
+      "comments": 2,
+      "duration": 3088
+    },
+    {
+      "episode": 17,
+      "episodeId": "ep17",
+      "videoId": "caDHnhn9Hzg",
+      "views": 2302,
+      "likes": 71,
+      "comments": 5,
+      "duration": 3080
+    },
+    {
+      "episode": 18,
+      "episodeId": "ep18",
+      "videoId": "Qj5LqnYbXj0",
+      "views": 933,
+      "likes": 44,
+      "comments": 1,
+      "duration": 2923
+    }
+  ],
+  "snapshots": [
+    {
+      "date": "2026-12-27",
+      "totalViews": 70030,
+      "totalLikes": 2129,
+      "episodeCount": 18,
+      "byEpisode": {
+        "1": 7831,
+        "2": 5164,
+        "3": 3002,
+        "4": 4746,
+        "5": 2503,
+        "6": 7375,
+        "7": 2171,
+        "8": 2545,
+        "9": 1908,
+        "10": 4071,
+        "11": 5857,
+        "12": 6018,
+        "13": 3768,
+        "14": 3042,
+        "15": 1930,
+        "16": 4864,
+        "17": 2302,
+        "18": 933
+      }
+    }
+  ]
+}
