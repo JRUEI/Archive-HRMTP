@@ -1,5 +1,5 @@
 {
-  "updatedAt": "2026-12-27T01:49:25+08:00",
+  "updatedAt": "2026-12-28T09:04:34+08:00",
   "playlistId": "PLR2DEPLZ9lvFrj9JFZJtRgCSS1gJb3Dvd",
   "source": "youtube-public-metadata",
   "episodes": [
@@ -7,7 +7,7 @@
       "episode": 1,
       "episodeId": "ep01",
       "videoId": "7lObpL10-RY",
-      "views": 7831,
+      "views": 7845,
       "likes": 296,
       "comments": 8,
       "duration": 2462
@@ -16,7 +16,7 @@
       "episode": 2,
       "episodeId": "ep02",
       "videoId": "zfGYhMjytyM",
-      "views": 5164,
+      "views": 5167,
       "likes": 168,
       "comments": 6,
       "duration": 3204
@@ -25,7 +25,7 @@
       "episode": 3,
       "episodeId": "ep03",
       "videoId": "Hg-cECrTHaA",
-      "views": 3002,
+      "views": 3004,
       "likes": 132,
       "comments": 8,
       "duration": 2481
@@ -34,7 +34,7 @@
       "episode": 4,
       "episodeId": "ep04",
       "videoId": "lU0jwugP8U8",
-      "views": 4746,
+      "views": 4752,
       "likes": 140,
       "comments": 5,
       "duration": 3089
@@ -43,7 +43,7 @@
       "episode": 5,
       "episodeId": "ep05",
       "videoId": "7ZHKhOV59Os",
-      "views": 2503,
+      "views": 2504,
       "likes": 92,
       "comments": 8,
       "duration": 2957
@@ -52,7 +52,7 @@
       "episode": 6,
       "episodeId": "ep06",
       "videoId": "LkHpkk-IqG0",
-      "views": 7375,
+      "views": 7393,
       "likes": 259,
       "comments": 14,
       "duration": 2869
@@ -61,7 +61,7 @@
       "episode": 7,
       "episodeId": "ep07",
       "videoId": "8LSUPKjnYmo",
-      "views": 2171,
+      "views": 2173,
       "likes": 85,
       "comments": 8,
       "duration": 2514
@@ -70,7 +70,7 @@
       "episode": 8,
       "episodeId": "ep08",
       "videoId": "tCatupRDFqE",
-      "views": 2545,
+      "views": 2552,
       "likes": 98,
       "comments": 3,
       "duration": 2653
@@ -79,7 +79,7 @@
       "episode": 9,
       "episodeId": "ep09",
       "videoId": "jyfPmkY1Cr4",
-      "views": 1908,
+      "views": 1913,
       "likes": 79,
       "comments": 2,
       "duration": 2908
@@ -88,7 +88,7 @@
       "episode": 10,
       "episodeId": "ep10",
       "videoId": "PX3SDlggibA",
-      "views": 4071,
+      "views": 4078,
       "likes": 112,
       "comments": 5,
       "duration": 2854
@@ -97,7 +97,7 @@
       "episode": 11,
       "episodeId": "ep11",
       "videoId": "K4Vpd0i4T4o",
-      "views": 5857,
+      "views": 5858,
       "likes": 87,
       "comments": 3,
       "duration": 3246
@@ -106,7 +106,7 @@
       "episode": 12,
       "episodeId": "ep12",
       "videoId": "UXwBkauf72s",
-      "views": 6018,
+      "views": 6032,
       "likes": 141,
       "comments": 5,
       "duration": 2829
@@ -115,7 +115,7 @@
       "episode": 13,
       "episodeId": "ep13",
       "videoId": "SJVGEVrv_m0",
-      "views": 3768,
+      "views": 3769,
       "likes": 72,
       "comments": 4,
       "duration": 2639
@@ -124,7 +124,7 @@
       "episode": 14,
       "episodeId": "ep14",
       "videoId": "HVU_1k_y4Zk",
-      "views": 3042,
+      "views": 3051,
       "likes": 75,
       "comments": 1,
       "duration": 2679
@@ -133,7 +133,7 @@
       "episode": 15,
       "episodeId": "ep15",
       "videoId": "lH6WAPZ_Wrk",
-      "views": 1930,
+      "views": 1939,
       "likes": 64,
       "comments": 2,
       "duration": 2677
@@ -142,8 +142,8 @@
       "episode": 16,
       "episodeId": "ep16",
       "videoId": "juzdf1YYWHk",
-      "views": 4864,
-      "likes": 114,
+      "views": 4893,
+      "likes": 116,
       "comments": 2,
       "duration": 3088
     },
@@ -151,7 +151,7 @@
       "episode": 17,
       "episodeId": "ep17",
       "videoId": "caDHnhn9Hzg",
-      "views": 2302,
+      "views": 2319,
       "likes": 71,
       "comments": 5,
       "duration": 3080
@@ -160,9 +160,9 @@
       "episode": 18,
       "episodeId": "ep18",
       "videoId": "Qj5LqnYbXj0",
-      "views": 933,
-      "likes": 44,
-      "comments": 1,
+      "views": 2000,
+      "likes": 63,
+      "comments": 4,
       "duration": 2923
     }
   ],
@@ -191,6 +191,32 @@
         "16": 4864,
         "17": 2302,
         "18": 933
+      }
+    },
+    {
+      "date": "2026-12-28",
+      "totalViews": 71242,
+      "totalLikes": 2150,
+      "episodeCount": 18,
+      "byEpisode": {
+        "1": 7845,
+        "2": 5167,
+        "3": 3004,
+        "4": 4752,
+        "5": 2504,
+        "6": 7393,
+        "7": 2173,
+        "8": 2552,
+        "9": 1913,
+        "10": 4078,
+        "11": 5858,
+        "12": 6032,
+        "13": 3769,
+        "14": 3051,
+        "15": 1939,
+        "16": 4893,
+        "17": 2319,
+        "18": 2000
       }
     }
   ]
