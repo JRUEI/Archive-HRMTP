@@ -21,6 +21,8 @@ jobs:
     steps:
       - name: Checkout
         uses: actions/checkout@v4
+        with:
+          fetch-depth: 20
       - name: Setup Node
         uses: actions/setup-node@v4
         with:
@@ -32,6 +34,8 @@ jobs:
         run: npm ci
       - name: Build with Next.js
         run: npm run build
+      - name: Pre-deploy site checks
+        run: python3 scripts/check_site.py
       - name: Upload artifact
         uses: actions/upload-pages-artifact@v3
         with:
